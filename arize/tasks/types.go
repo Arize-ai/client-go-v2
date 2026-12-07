@@ -27,8 +27,8 @@ type (
 	// ListTaskRuns is the cursor-paginated run list response shape.
 	ListTaskRuns = generated.ListTaskRunsResponse
 
-	// TaskType is the task kind: TEMPLATE_EVALUATION, CODE_EVALUATION, or
-	// RUN_EXPERIMENT.
+	// TaskType is the task kind: TEMPLATE_EVALUATION, CODE_EVALUATION,
+	// RUN_EXPERIMENT, or DECISION_JUDGE_EVALUATION.
 	TaskType = generated.TaskType
 
 	// TaskRunStatus is the lifecycle status of a task run.
@@ -83,15 +83,17 @@ type (
 )
 
 const (
-	TaskTypeTemplateEvaluation TaskType = generated.TaskTypeTEMPLATEEVALUATION
-	TaskTypeCodeEvaluation     TaskType = generated.TaskTypeCODEEVALUATION
-	TaskTypeRunExperiment      TaskType = generated.TaskTypeRUNEXPERIMENT
+	TaskTypeTemplateEvaluation      TaskType = generated.TaskTypeTEMPLATEEVALUATION
+	TaskTypeCodeEvaluation          TaskType = generated.TaskTypeCODEEVALUATION
+	TaskTypeRunExperiment           TaskType = generated.TaskTypeRUNEXPERIMENT
+	TaskTypeDecisionJudgeEvaluation TaskType = generated.TaskTypeDECISIONJUDGEEVALUATION
 
-	TaskRunStatusPending   TaskRunStatus = generated.TaskRunStatusPENDING
-	TaskRunStatusRunning   TaskRunStatus = generated.TaskRunStatusRUNNING
-	TaskRunStatusCompleted TaskRunStatus = generated.TaskRunStatusCOMPLETED
-	TaskRunStatusFailed    TaskRunStatus = generated.TaskRunStatusFAILED
-	TaskRunStatusCancelled TaskRunStatus = generated.TaskRunStatusCANCELLED
+	TaskRunStatusPending          TaskRunStatus = generated.TaskRunStatusPENDING
+	TaskRunStatusRunning          TaskRunStatus = generated.TaskRunStatusRUNNING
+	TaskRunStatusCompleted        TaskRunStatus = generated.TaskRunStatusCOMPLETED
+	TaskRunStatusFailed           TaskRunStatus = generated.TaskRunStatusFAILED
+	TaskRunStatusCancelled        TaskRunStatus = generated.TaskRunStatusCANCELLED
+	TaskRunStatusPartialCompleted TaskRunStatus = generated.TaskRunStatusPARTIALCOMPLETED
 )
 
 // EvaluatorInput is the sealed interface for per-evaluator attachment shapes.
@@ -219,6 +221,44 @@ type CreateEvaluationTaskRequest struct {
 	// When non-nil, 1–5 filters with unique A–E ids must be provided.
 	// Mutually exclusive with QueryFilter. When nil, no query filters are sent.
 	QueryFilters *TaskQueryFilters
+}
+
+// CreateDecisionJudgeEvaluationTaskRequest describes a new
+// DECISION_JUDGE_EVALUATION task, which runs Decision Judge evaluators on the
+// spans of a project or on the experiments of a dataset. Exactly one of
+// Project or Dataset must be set. The trace/session shape is not supported.
+type CreateDecisionJudgeEvaluationTaskRequest struct {
+	// Name is the task's name (must be unique within the space).
+	Name string
+	// Project accepts either a project name or ID. Required when Dataset is
+	// not set; mutually exclusive with Dataset. Space is required when
+	// Project is a name; ignored when Project is an ID.
+	Project string
+	// Dataset accepts either a dataset name or ID. Required when Project is
+	// not set; mutually exclusive with Project. Space is required when
+	// Dataset is a name; ignored when Dataset is an ID.
+	Dataset string
+	// Space accepts either a space name or ID. Required when Project or
+	// Dataset is a name; ignored when they are IDs.
+	Space string
+	// ExperimentIDs are experiment IDs (base64) to evaluate. Required when
+	// Dataset is set (at least one entry); must be empty for project-based
+	// tasks.
+	ExperimentIDs []string
+	// Evaluators are the Decision Judge evaluators to attach. At least one
+	// is required, and every one must be a DECISION_JUDGE evaluator.
+	Evaluators []SpanEvaluatorInput
+	// SamplingRate is the optional sampling rate between 0 and 1. Only
+	// supported on project-based tasks. When zero, no sampling rate is sent
+	// and the server applies its default.
+	SamplingRate float32
+	// IsContinuous optionally makes the task run continuously on incoming
+	// spans. Only supported on project-based tasks. When false, the field is
+	// omitted and the server default (false) applies.
+	IsContinuous bool
+	// QueryFilter is an optional task-level query filter applied to all
+	// evaluated spans. When empty, no filter is applied.
+	QueryFilter string
 }
 
 // CreateRunExperimentTaskRequest describes a new RUN_EXPERIMENT task.

@@ -30,6 +30,7 @@ func main() {
 	)
 
 	listEvaluators(ctx, client)
+	listTemplates(ctx, client)
 
 	ev := createEvaluator(ctx, client, evaluatorName, space, aiIntegration)
 	getEvaluator(ctx, client, evaluatorName, space)
@@ -50,6 +51,18 @@ func listEvaluators(ctx context.Context, client *arize.Client) {
 	}
 	if resp.Pagination.HasMore {
 		fmt.Println("  (more pages — pass NextCursor as Cursor in the next ListRequest)")
+	}
+}
+
+// listTemplates prints the built-in LLM-as-a-judge templates. The catalog is
+// not paginated.
+func listTemplates(ctx context.Context, client *arize.Client) {
+	resp, err := client.Evaluators.ListTemplates(ctx)
+	if err != nil {
+		log.Fatalf("list evaluator templates: %v", err)
+	}
+	for _, t := range resp.EvaluatorTemplates {
+		fmt.Printf("  %s\t%s\n", t.ColumnName, t.DisplayName)
 	}
 }
 

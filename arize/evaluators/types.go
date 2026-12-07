@@ -9,6 +9,13 @@ type (
 	// ListEvaluators is the cursor-paginated list response shape.
 	ListEvaluators = generated.ListEvaluatorsResponse
 
+	// EvaluatorTemplate is one built-in LLM-as-a-judge template: the judge
+	// prompt, its labels and scores, optimization direction, and granularity.
+	EvaluatorTemplate = generated.EvaluatorTemplate
+
+	// ListEvaluatorTemplates is the (unpaginated) built-in template catalog.
+	ListEvaluatorTemplates = generated.ListEvaluatorTemplatesResponse
+
 	// EvaluatorWithVersion is an evaluator together with one of its versions
 	// (the latest, or a specific version when GetRequest.VersionID is set).
 	EvaluatorWithVersion = generated.EvaluatorWithVersion
@@ -16,7 +23,8 @@ type (
 	// EvaluatorVersion is a versioned snapshot of an evaluator's
 	// configuration. It is a oneOf: read the active variant with
 	// ValueByDiscriminator and a type switch over EvaluatorVersionTemplate /
-	// EvaluatorVersionCode / EvaluatorVersionHarness / EvaluatorVersionRemote.
+	// EvaluatorVersionCode / EvaluatorVersionHarness / EvaluatorVersionRemote /
+	// EvaluatorVersionDecisionJudge.
 	EvaluatorVersion = generated.EvaluatorVersion
 
 	// ListEvaluatorVersions is the cursor-paginated version list response shape.
@@ -45,7 +53,76 @@ type (
 	// defines the endpoint for this version.
 	EvaluatorVersionRemote = generated.EvaluatorVersionRemote
 
-	// EvaluatorType is the evaluator kind: TEMPLATE, CODE, HARNESS, or REMOTE.
+	// EvaluatorVersionDecisionJudge is the Decision Judge variant of an
+	// EvaluatorVersion, returned by
+	// EvaluatorVersion.AsEvaluatorVersionDecisionJudge.
+	EvaluatorVersionDecisionJudge = generated.EvaluatorVersionDecisionJudge
+
+	// DecisionJudgeConfig is the configuration read back on a Decision Judge
+	// evaluator version (EvaluatorVersionDecisionJudge.DecisionJudgeConfig).
+	DecisionJudgeConfig = generated.DecisionJudgeConfig
+
+	// DecisionJudgeQuestion is one question of a Decision Judge evaluator. It
+	// is a oneOf: read the active variant with ValueByDiscriminator and a type
+	// switch over DecisionJudgeBooleanQuestion / DecisionJudgeChoiceQuestion /
+	// DecisionJudgeScoreQuestion.
+	DecisionJudgeQuestion = generated.DecisionJudgeQuestion
+
+	// DecisionJudgeBooleanQuestion is a question with a yes or no answer.
+	DecisionJudgeBooleanQuestion = generated.DecisionJudgeBooleanQuestion
+
+	// DecisionJudgeChoiceQuestion is a question whose answer is one option
+	// from a fixed set.
+	DecisionJudgeChoiceQuestion = generated.DecisionJudgeChoiceQuestion
+
+	// DecisionJudgeScoreQuestion is a question whose answer is one level from
+	// an ordered scale.
+	DecisionJudgeScoreQuestion = generated.DecisionJudgeScoreQuestion
+
+	// DecisionJudgeBooleanCriteria holds the optional answer descriptions read
+	// back on a DecisionJudgeBooleanQuestion.
+	DecisionJudgeBooleanCriteria = generated.DecisionJudgeBooleanCriteria
+
+	// DecisionJudgeChoiceCriteria holds the options read back on a
+	// DecisionJudgeChoiceQuestion.
+	DecisionJudgeChoiceCriteria = generated.DecisionJudgeChoiceCriteria
+
+	// DecisionJudgeScoreCriteria holds the levels read back on a
+	// DecisionJudgeScoreQuestion.
+	DecisionJudgeScoreCriteria = generated.DecisionJudgeScoreCriteria
+
+	// DecisionJudgeBooleanQuestionInput is a question with a yes or no answer
+	// in a write request. Assign it to DecisionJudgeQuestionInput.Boolean;
+	// the SDK sets its type discriminator automatically. Criteria is optional.
+	DecisionJudgeBooleanQuestionInput = generated.DecisionJudgeBooleanQuestionInput
+
+	// DecisionJudgeChoiceQuestionInput is a question whose answer is one
+	// option from a fixed set, in a write request. Assign it to
+	// DecisionJudgeQuestionInput.Choice; the SDK sets its type discriminator
+	// automatically. Criteria.Options needs 2 to 255 entries.
+	DecisionJudgeChoiceQuestionInput = generated.DecisionJudgeChoiceQuestionInput
+
+	// DecisionJudgeScoreQuestionInput is a question whose answer is one level
+	// from an ordered scale, in a write request. Assign it to
+	// DecisionJudgeQuestionInput.Score; the SDK sets its type discriminator
+	// automatically. Criteria.Levels needs 2 to 10 entries, lowest first.
+	// Direction is optional and defaults to MAXIMIZE on the server.
+	DecisionJudgeScoreQuestionInput = generated.DecisionJudgeScoreQuestionInput
+
+	// DecisionJudgeBooleanCriteriaInput holds the optional answer
+	// descriptions of a DecisionJudgeBooleanQuestionInput.
+	DecisionJudgeBooleanCriteriaInput = generated.DecisionJudgeBooleanCriteriaInput
+
+	// DecisionJudgeChoiceCriteriaInput holds the options of a
+	// DecisionJudgeChoiceQuestionInput: option label to when it applies.
+	DecisionJudgeChoiceCriteriaInput = generated.DecisionJudgeChoiceCriteriaInput
+
+	// DecisionJudgeScoreCriteriaInput holds the levels of a
+	// DecisionJudgeScoreQuestionInput, from lowest to highest.
+	DecisionJudgeScoreCriteriaInput = generated.DecisionJudgeScoreCriteriaInput
+
+	// EvaluatorType is the evaluator kind: TEMPLATE, CODE, HARNESS, REMOTE, or
+	// DECISION_JUDGE.
 	EvaluatorType = generated.EvaluatorType
 
 	// TemplateConfig is the template configuration read back on a template
@@ -117,11 +194,14 @@ const (
 	EvaluatorTypeHarness EvaluatorType = generated.EvaluatorTypeHARNESS
 	// EvaluatorTypeRemote is a remote evaluator.
 	EvaluatorTypeRemote EvaluatorType = generated.EvaluatorTypeREMOTE
+	// EvaluatorTypeDecisionJudge is a Decision Judge evaluator.
+	EvaluatorTypeDecisionJudge EvaluatorType = generated.EvaluatorTypeDECISIONJUDGE
 )
 
 // VersionConfig is the configuration payload for a new evaluator version,
 // used by both Create (initial version) and CreateVersion. Set exactly one of
-// Template, Code, or Remote; the evaluator's type is derived from which is set.
+// Template, Code, Remote, or DecisionJudge; the evaluator's type is derived
+// from which is set.
 type VersionConfig struct {
 	// CommitMessage describes the change introduced by this version. Required.
 	CommitMessage string
@@ -134,8 +214,46 @@ type VersionConfig struct {
 	// Remote configures a remote version that calls a customer-hosted HTTP
 	// endpoint. Set IntegrationId to the global ID of an EVALUATOR integration
 	// created via the Integrations API. Set exactly one of Template, Code, or
-	// Remote. Requires the enableRemoteEvalTasks feature flag on the account.
+	// Remote. Requires an Enterprise account.
 	Remote *RemoteConfigInput
+	// DecisionJudge configures a Decision Judge version that asks typed
+	// questions about each span. Set exactly one of Template, Code, Remote,
+	// or DecisionJudge. Requires Decision Judge to be enabled for the account.
+	DecisionJudge *DecisionJudgeConfigInput
+}
+
+// DecisionJudgeConfigInput is the configuration of a Decision Judge evaluator
+// version. Decision Judge evaluators run on spans only; each question writes
+// its own result, named "eval.<evaluator name> <question name>.label" and
+// ".score".
+type DecisionJudgeConfigInput struct {
+	// AIIntegrationID is the ID of the AI integration that runs the evaluator.
+	// Its provider must support Decision Judge, and it must be available in
+	// the evaluator's space. Required.
+	AIIntegrationID string
+	// ModelName is the Decision Judge model to call. It must be a Decision
+	// Judge model of the integration's provider (e.g. "gpt-6-luna" for
+	// OpenAI). Required.
+	ModelName string
+	// StateTemplate is the template of the state sent to the model, with
+	// {variable} placeholders filled from span attributes. Required.
+	StateTemplate string
+	// Questions are the questions to ask, between 1 and 64. Question names
+	// must be unique within the evaluator (case-insensitive). Required.
+	Questions []DecisionJudgeQuestionInput
+}
+
+// DecisionJudgeQuestionInput is the oneOf input for one Decision Judge
+// question. Set exactly one of Boolean, Choice, or Score; the SDK sets the
+// type discriminator automatically.
+type DecisionJudgeQuestionInput struct {
+	// Boolean configures a question with a yes or no answer.
+	Boolean *DecisionJudgeBooleanQuestionInput
+	// Choice configures a question whose answer is one option from a fixed set.
+	Choice *DecisionJudgeChoiceQuestionInput
+	// Score configures a question whose answer is one level from an ordered
+	// scale.
+	Score *DecisionJudgeScoreQuestionInput
 }
 
 // CodeConfig is the oneOf input for a code evaluator version. Set exactly one
@@ -160,6 +278,11 @@ type ListRequest struct {
 	// the given case-insensitive substring. When empty, no name filtering is
 	// applied.
 	Name string
+	// Type, when non-empty, returns only evaluators of that type. When empty,
+	// evaluators of every type except EvaluatorTypeDecisionJudge are
+	// returned; pass EvaluatorTypeDecisionJudge to list Decision Judge
+	// evaluators.
+	Type EvaluatorType
 	// Limit is the optional maximum number of items to return. When zero, the
 	// SDK applies a default of 50. Server max is 100.
 	Limit int
@@ -302,9 +425,24 @@ type CreateRemoteEvaluatorRequest struct {
 	// CommitMessage describes the change introduced by the initial version. Required.
 	CommitMessage string
 	// IntegrationID is the global ID of an EVALUATOR integration (created via
-	// the Integrations API). Required. Requires the enableRemoteEvalTasks
-	// feature flag on the account.
+	// the Integrations API). Required. Requires an Enterprise account.
 	IntegrationID string
+}
+
+// CreateDecisionJudgeEvaluatorRequest is the request shape for
+// Client.CreateDecisionJudgeEvaluator. It creates a DECISION_JUDGE evaluator
+// with its initial version in one call.
+type CreateDecisionJudgeEvaluatorRequest struct {
+	// Space is the parent space's name or ID. Required.
+	Space string
+	// Name is the evaluator's name; must be unique within the space. Required.
+	Name string
+	// Description is an optional description. When empty, no description is set.
+	Description string
+	// CommitMessage describes the change introduced by the initial version. Required.
+	CommitMessage string
+	// Config is the Decision Judge version configuration. Required.
+	Config DecisionJudgeConfigInput
 }
 
 // CreateTemplateVersionRequest is the request shape for
@@ -350,6 +488,22 @@ type CreateRemoteVersionRequest struct {
 	CommitMessage string
 	// IntegrationID is the global ID of an EVALUATOR integration. Required.
 	IntegrationID string
+}
+
+// CreateDecisionJudgeVersionRequest is the request shape for
+// Client.CreateDecisionJudgeVersion. It appends a new DECISION_JUDGE version
+// to an existing Decision Judge evaluator. The version replaces the whole
+// configuration, including every question.
+type CreateDecisionJudgeVersionRequest struct {
+	// Evaluator is the evaluator's name or ID. Required.
+	Evaluator string
+	// Space is the parent space's name or ID. Required when Evaluator is a
+	// name; ignored when Evaluator is an ID.
+	Space string
+	// CommitMessage describes the change introduced by this version. Required.
+	CommitMessage string
+	// Config is the Decision Judge version configuration. Required.
+	Config DecisionJudgeConfigInput
 }
 
 // DeleteVersionsRequest is the request shape for Client.DeleteVersions.

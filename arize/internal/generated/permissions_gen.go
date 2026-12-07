@@ -105,6 +105,7 @@ var Permissions = struct {
 	ProjectSpanAnnotate             Permission
 	ProjectSpanCreate               Permission
 	ProjectSpanDelete               Permission
+	ProjectSpanEvalFeedbackUpdate   Permission
 	ProjectSpanRead                 Permission
 	ProjectSpanUpdate               Permission
 	ProjectUpdate                   Permission
@@ -256,6 +257,7 @@ var Permissions = struct {
 	ProjectSpanAnnotate:             PermissionPROJECTSPANANNOTATE,
 	ProjectSpanCreate:               PermissionPROJECTSPANCREATE,
 	ProjectSpanDelete:               PermissionPROJECTSPANDELETE,
+	ProjectSpanEvalFeedbackUpdate:   PermissionPROJECTSPANEVALFEEDBACKUPDATE,
 	ProjectSpanRead:                 PermissionPROJECTSPANREAD,
 	ProjectSpanUpdate:               PermissionPROJECTSPANUPDATE,
 	ProjectUpdate:                   PermissionPROJECTUPDATE,

@@ -135,6 +135,31 @@ func (c *Client) Update(
 	if req.IsPrivate != nil {
 		body["is_private"] = *req.IsPrivate
 	}
+	if req.DefaultLLMIntegration != nil && req.ClearDefaultLLMIntegration {
+		return nil, fmt.Errorf("spaces: DefaultLLMIntegration and ClearDefaultLLMIntegration cannot both be set")
+	}
+	if req.DefaultLLMIntegration != nil {
+		body["default_llm_integration"] = req.DefaultLLMIntegration
+	} else if req.ClearDefaultLLMIntegration {
+		body["default_llm_integration"] = nil
+	}
+	if req.MlModelsEnabled != nil {
+		body["ml_models_enabled"] = *req.MlModelsEnabled
+	}
+	if req.GradientStartColor != nil {
+		body["gradient_start_color"] = *req.GradientStartColor
+	}
+	if req.GradientEndColor != nil {
+		body["gradient_end_color"] = *req.GradientEndColor
+	}
+	if req.DefaultAgentRuntime != nil && req.ClearDefaultAgentRuntime {
+		return nil, fmt.Errorf("spaces: DefaultAgentRuntime and ClearDefaultAgentRuntime cannot both be set")
+	}
+	if req.DefaultAgentRuntime != nil {
+		body["default_agent_runtime"] = req.DefaultAgentRuntime
+	} else if req.ClearDefaultAgentRuntime {
+		body["default_agent_runtime"] = nil
+	}
 	raw, err := json.Marshal(body)
 	if err != nil {
 		return nil, fmt.Errorf("spaces: marshal update body: %w", err)

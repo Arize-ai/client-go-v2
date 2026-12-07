@@ -88,7 +88,10 @@ func (c *Client) CreateServiceKey(
 ) (*CreatedServiceApiKey, error) {
 	prerelease.Warn("apikeys.create_service_key", prerelease.Beta)
 	if len(req.Orgs) == 0 {
-		return nil, fmt.Errorf("apikeys: at least one organization binding with at least one space is required")
+		role, err := req.AccountRole.ValueByDiscriminator()
+		if predefined, ok := role.(generated.PredefinedUserRoleAssignment); err != nil || !ok || predefined.Name != generated.UserRoleADMIN {
+			return nil, fmt.Errorf("apikeys: at least one organization binding with at least one space is required")
+		}
 	}
 
 	orgBindings := make([]generated.ServiceKeyOrgAssignment, 0, len(req.Orgs))

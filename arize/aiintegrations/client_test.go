@@ -1005,3 +1005,81 @@ func TestAIIntegrations(t *testing.T) {
 		})
 	}
 }
+
+func TestAIIntegrations_DecisionJudgeProviders(t *testing.T) {
+	const accountID = "0123456789abcdef0123456789abcdef"
+	createdJSON := `{"id":"ai-cf","name":"cloudflare","provider":"CLOUDFLARE","has_api_key":true,"model_names":[],"enable_default_models":false,"function_calling_enabled":false,"auth_type":"DEFAULT","provider_metadata":{"kind":"CLOUDFLARE","account_id":"` + accountID + `"},"created_at":"2026-10-20T15:04:05Z","updated_at":"2026-10-20T15:04:05Z"}`
+
+	t.Run("Create_CloudflareMetadata", func(t *testing.T) {
+		client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			var raw map[string]any
+			b, _ := io.ReadAll(r.Body)
+			_ = json.Unmarshal(b, &raw)
+			if raw["provider"] != "CLOUDFLARE" || raw["api_key"] != "cf-token" {
+				t.Errorf("unexpected body: %v", raw)
+			}
+			meta, _ := raw["provider_metadata"].(map[string]any)
+			if meta["kind"] != "CLOUDFLARE" || meta["account_id"] != accountID {
+				t.Errorf("provider_metadata: got %v", raw["provider_metadata"])
+			}
+			if _, ok := raw["function_calling_enabled"]; ok {
+				t.Errorf("function_calling_enabled must not be sent")
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(createdJSON))
+		})
+		got, err := client.AIIntegrations.Create(context.Background(), aiintegrations.CreateRequest{
+			Name:     "cloudflare",
+			Provider: aiintegrations.AIIntegrationProviderCloudflare,
+			APIKey:   "cf-token",
+			ProviderMetadata: &aiintegrations.ProviderMetadata{
+				Cloudflare: &aiintegrations.CloudflareProviderMetadata{AccountId: accountID},
+			},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Provider != aiintegrations.AIIntegrationProviderCloudflare {
+			t.Errorf("provider: got %q", got.Provider)
+		}
+	})
+
+	t.Run("ProviderMetadata_RejectsTwoVariants", func(t *testing.T) {
+		_, err := json.Marshal(aiintegrations.ProviderMetadata{
+			GCP:        &aiintegrations.GCPProviderMetadata{},
+			Cloudflare: &aiintegrations.CloudflareProviderMetadata{AccountId: accountID},
+		})
+		if err == nil || !strings.Contains(err.Error(), "mutually exclusive") {
+			t.Fatalf("want mutually exclusive error, got %v", err)
+		}
+	})
+
+	t.Run("List_ProviderFilter", func(t *testing.T) {
+		client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			if got := r.URL.Query().Get("provider"); got != "TYPE_SAFE_AI" {
+				t.Errorf("provider: got %q, want TYPE_SAFE_AI", got)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"ai_integrations":[],"pagination":{"has_more":false}}`))
+		})
+		if _, err := client.AIIntegrations.List(context.Background(), aiintegrations.ListRequest{
+			Provider: aiintegrations.AIIntegrationProviderTypeSafeAi,
+		}); err != nil {
+			t.Fatal(err)
+		}
+	})
+
+	t.Run("List_NoProviderByDefault", func(t *testing.T) {
+		client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Query().Has("provider") {
+				t.Errorf("provider must be absent")
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"ai_integrations":[],"pagination":{"has_more":false}}`))
+		})
+		if _, err := client.AIIntegrations.List(context.Background(), aiintegrations.ListRequest{}); err != nil {
+			t.Fatal(err)
+		}
+	})
+}

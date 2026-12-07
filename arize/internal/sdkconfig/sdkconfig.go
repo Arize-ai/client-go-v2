@@ -98,10 +98,13 @@ func envFloat(name string, def float64) (float64, error) {
 type Region string
 
 const (
-	RegionUSCentral Region = "us-central-1a"
-	RegionEUWest    Region = "eu-west-1a"
-	RegionCACentral Region = "ca-central-1a"
-	RegionUSEast    Region = "us-east-1b"
+	RegionUS Region = "us-central-1a"
+	RegionEU Region = "eu-west-1a"
+	RegionCA Region = "ca-central-1a"
+
+	RegionUSCentral = RegionUS
+	RegionEUWest    = RegionEU
+	RegionCACentral = RegionCA
 )
 
 const (
@@ -130,10 +133,9 @@ type RegionEndpoints struct {
 // and IsValidRegion both derive from this slice, so adding a new region is a
 // one-line change.
 var knownRegions = []Region{
-	RegionUSCentral,
-	RegionEUWest,
-	RegionCACentral,
-	RegionUSEast,
+	RegionUS,
+	RegionEU,
+	RegionCA,
 }
 
 // defaultRegionEndpoints maps each known region to its default endpoint
@@ -156,22 +158,36 @@ func regionEndpoints(r Region) RegionEndpoints {
 	}
 }
 
-// IsValidRegion reports whether r is one of the known Arize regions.
+func normalizeRegion(r Region) Region {
+	switch strings.ToUpper(string(r)) {
+	case "US":
+		return RegionUS
+	case "EU":
+		return RegionEU
+	case "CA":
+		return RegionCA
+	default:
+		return r
+	}
+}
+
+// IsValidRegion reports whether r is a public region or an accepted alias.
 func IsValidRegion(r Region) bool {
-	return slices.Contains(knownRegions, r)
+	return slices.Contains(knownRegions, normalizeRegion(r))
 }
 
 // RegionEndpointsFor returns the default endpoint configuration for r.
 // The second return is false if r is not a known region. The returned struct
 // is a value copy; mutating it does not affect future lookups.
 func RegionEndpointsFor(r Region) (RegionEndpoints, bool) {
-	e, ok := defaultRegionEndpoints[r]
+	e, ok := defaultRegionEndpoints[normalizeRegion(r)]
 	return e, ok
 }
 
 var (
 	ErrMissingAPIKey             = errors.New("api_key is required; set Config.APIKey or ARIZE_API_KEY env var")
 	ErrMultipleEndpointOverrides = errors.New("only one of Region, SingleHost, or BaseDomain may be set")
+	ErrIncompleteClientCert      = errors.New("client_cert and client_key must be set together; set both Config.ClientCert and Config.ClientKey (or ARIZE_CLIENT_CERT and ARIZE_CLIENT_KEY), or neither")
 )
 
 // Config holds all configuration for the Arize client.
@@ -210,6 +226,16 @@ type Config struct {
 	// presents its own certificate. Mutually exclusive with InsecureSkipVerify.
 	// Resolution order: ARIZE_SSL_CA_CERT → SSL_CERT_FILE → "" (system CAs).
 	SSLCACert string
+
+	// ClientCert is the path to a PEM file holding the client certificate (and
+	// optionally its chain) presented to servers that require mutual TLS.
+	// Must be set together with ClientKey. Env: ARIZE_CLIENT_CERT.
+	ClientCert string
+
+	// ClientKey is the path to the unencrypted PEM private key for ClientCert.
+	// Encrypted keys are not supported. Must be set together with ClientCert.
+	// Env: ARIZE_CLIENT_KEY.
+	ClientKey string
 
 	// ProxyURL is an HTTP(S) egress proxy URL for REST API calls
 	// (e.g. "http://proxy.corp:8080"). When empty, Go's default transport
@@ -287,6 +313,10 @@ func (c Config) Resolve() (Config, error) {
 	if c.Region == "" {
 		c.Region = Region(os.Getenv("ARIZE_REGION"))
 	}
+	c.Region = normalizeRegion(c.Region)
+	if c.Region != "" && !IsValidRegion(c.Region) {
+		return Config{}, fmt.Errorf("region %q is not supported; use US, EU, or CA", c.Region)
+	}
 	if c.SingleHost == "" {
 		c.SingleHost = os.Getenv("ARIZE_SINGLE_HOST")
 	}
@@ -307,6 +337,14 @@ func (c Config) Resolve() (Config, error) {
 	}
 	if c.SSLCACert == "" {
 		c.SSLCACert = envStrFallback("", "ARIZE_SSL_CA_CERT", "SSL_CERT_FILE")
+	}
+	c.ClientCert = strings.TrimSpace(c.ClientCert)
+	c.ClientKey = strings.TrimSpace(c.ClientKey)
+	if c.ClientCert == "" {
+		c.ClientCert = envStr("ARIZE_CLIENT_CERT", "")
+	}
+	if c.ClientKey == "" {
+		c.ClientKey = envStr("ARIZE_CLIENT_KEY", "")
 	}
 	if c.ProxyURL == "" {
 		c.ProxyURL = envStr("ARIZE_PROXY_URL", "")
@@ -423,10 +461,19 @@ func (c Config) Validate() error {
 		return fmt.Errorf("otlp_scheme must be one of [http https], got %q", c.OTLPScheme)
 	}
 	if c.Region != "" && !IsValidRegion(c.Region) {
-		return fmt.Errorf("region %q is not a known region", c.Region)
+		return fmt.Errorf("region %q is not supported; use US, EU, or CA", c.Region)
 	}
 	if c.SSLCACert != "" && c.InsecureSkipVerify {
 		return fmt.Errorf("ssl_ca_cert and insecure_skip_verify are mutually exclusive: set one or the other, not both")
+	}
+	if (c.ClientCert == "") != (c.ClientKey == "") {
+		return ErrIncompleteClientCert
+	}
+	if containsPEM(c.ClientCert) {
+		return fmt.Errorf("client_cert must be a path to a PEM file, not the PEM content itself")
+	}
+	if containsPEM(c.ClientKey) {
+		return fmt.Errorf("client_key must be a path to a PEM file, not the PEM content itself")
 	}
 	if c.MaxHTTPPayloadSizeMB < 1 {
 		return fmt.Errorf("max_http_payload_size_mb must be >= 1, got %v", c.MaxHTTPPayloadSizeMB)
@@ -466,6 +513,15 @@ func maskSecret(s string) string {
 	return s[:6] + "***"
 }
 
+// maskPEM hides a value that holds PEM content instead of a file path, so a
+// misconfigured private key never reaches logs.
+func maskPEM(s string) string {
+	if containsPEM(s) {
+		return "***"
+	}
+	return s
+}
+
 // String implements fmt.Stringer and masks sensitive fields (APIKey) so
 // fmt.Println / %v / %+v / log lines do not leak the API key.
 func (c Config) String() string {
@@ -473,12 +529,12 @@ func (c Config) String() string {
 		"Config{APIKey:%s, APIHost:%q, APIScheme:%q, APIPort:%d, OTLPHost:%q, OTLPScheme:%q, OTLPPort:%d, "+
 			"FlightHost:%q, FlightPort:%d, FlightScheme:%q, "+
 			"Region:%q, SingleHost:%q, SinglePort:%d, BaseDomain:%q, "+
-			"InsecureSkipVerify:%t, SSLCACert:%q, ProxyURL:%q, HTTPTimeout:%s, "+
+			"InsecureSkipVerify:%t, SSLCACert:%q, ClientCert:%q, ClientKey:%q, ProxyURL:%q, HTTPTimeout:%s, "+
 			"MaxHTTPPayloadSizeMB:%v, ArizeDirectory:%q, DisableCaching:%t, MaxPastYears:%d}",
 		maskSecret(c.APIKey), c.APIHost, c.APIScheme, c.APIPort, c.OTLPHost, c.OTLPScheme, c.OTLPPort,
 		c.FlightHost, c.FlightPort, c.FlightScheme,
 		c.Region, c.SingleHost, c.SinglePort, c.BaseDomain,
-		c.InsecureSkipVerify, c.SSLCACert, maskURL(c.ProxyURL), c.HTTPTimeout,
+		c.InsecureSkipVerify, c.SSLCACert, maskPEM(c.ClientCert), maskPEM(c.ClientKey), maskURL(c.ProxyURL), c.HTTPTimeout,
 		c.MaxHTTPPayloadSizeMB, c.ArizeDirectory, c.DisableCaching, c.MaxPastYears,
 	)
 }

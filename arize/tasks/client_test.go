@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -1385,18 +1386,11 @@ func TestTasks(t *testing.T) {
 	}
 }
 
-func TestTasks_CreateEvaluationTask_CustomCodeEvaluatorLimit(t *testing.T) {
-	const errorMessage = "Only one custom code evaluator runs per task. Create one task per custom evaluator."
+func TestTasks_CreateEvaluationTask_SurfacesValidationDetail(t *testing.T) {
+	const errorMessage = "evaluators[1].column_mappings: unknown variable \"answer\""
 	_, client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost || r.URL.Path != "/v2/tasks" {
 			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
-		}
-		var body wireCreateEval
-		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			t.Fatalf("decode body: %v", err)
-		}
-		if len(body.Evaluators) != 2 {
-			t.Errorf("evaluators: want 2, got %d", len(body.Evaluators))
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusUnprocessableEntity)
@@ -1409,7 +1403,7 @@ func TestTasks_CreateEvaluationTask_CustomCodeEvaluatorLimit(t *testing.T) {
 	})
 
 	_, err := client.Tasks.CreateEvaluationTask(context.Background(), tasks.CreateEvaluationTaskRequest{
-		Name: "two-custom-evaluators",
+		Name: "invalid-task",
 		Type: tasks.TaskTypeCodeEvaluation,
 		Evaluators: []tasks.EvaluatorInput{
 			tasks.SpanEvaluatorInput{EvaluatorID: "custom-1"},
@@ -1608,6 +1602,19 @@ func TestTasks_WaitForRun(t *testing.T) {
 			},
 		},
 		{
+			name:     "ReturnsPartialCompletedRun",
+			statuses: []tasks.TaskRunStatus{tasks.TaskRunStatusRunning, tasks.TaskRunStatusPartialCompleted},
+			req:      tasks.WaitForRunRequest{RunID: runID, PollInterval: time.Millisecond, Timeout: time.Minute},
+			check: func(t *testing.T, got *tasks.TaskRun, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if got.Status != tasks.TaskRunStatusPartialCompleted {
+					t.Errorf("unexpected status: %s", got.Status)
+				}
+			},
+		},
+		{
 			name:     "Timeout",
 			statuses: []tasks.TaskRunStatus{tasks.TaskRunStatusPending},
 			req:      tasks.WaitForRunRequest{RunID: runID, PollInterval: time.Millisecond, Timeout: 5 * time.Millisecond},
@@ -1674,6 +1681,330 @@ func TestTasks_WaitForRun(t *testing.T) {
 			}
 			got, err := client.Tasks.WaitForRun(ctx, tt.req)
 			tt.check(t, got, err)
+		})
+	}
+}
+
+func TestTasks_DecisionJudgeEvaluation(t *testing.T) {
+	tID := taskID("dj-task")
+	runID := taskRunID("dj-run")
+	pID := projectID("p-1")
+	ctx := context.Background()
+
+	t.Run("CreateDecisionJudgeEvaluationTask", func(t *testing.T) {
+		_, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodPost || r.URL.Path != "/v2/tasks" {
+				t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
+			}
+			var body map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Fatalf("decode body: %v", err)
+			}
+			want := map[string]any{
+				"type":          "DECISION_JUDGE_EVALUATION",
+				"name":          "judge-task",
+				"project_id":    pID,
+				"sampling_rate": 0.5,
+				"is_continuous": true,
+				"query_filter":  "status_code = 'OK'",
+				"evaluators": []any{
+					map[string]any{
+						"evaluator_id":    "ev-1",
+						"column_mappings": map[string]any{"input": "attributes.input.value"},
+					},
+					map[string]any{
+						"evaluator_id":         "ev-2",
+						"evaluator_version_id": "ver-2",
+						"query_filter":         "x = 1",
+					},
+				},
+			}
+			if !reflect.DeepEqual(body, want) {
+				t.Errorf("body:\n got  %v\n want %v", body, want)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			json.NewEncoder(w).Encode(tasks.Task{Id: tID, Name: "judge-task", Type: tasks.TaskTypeDecisionJudgeEvaluation})
+		})
+
+		task, err := c.Tasks.CreateDecisionJudgeEvaluationTask(ctx, tasks.CreateDecisionJudgeEvaluationTaskRequest{
+			Name:    "judge-task",
+			Project: pID,
+			Evaluators: []tasks.SpanEvaluatorInput{
+				{EvaluatorID: "ev-1", ColumnMappings: map[string]string{"input": "attributes.input.value"}},
+				{EvaluatorID: "ev-2", EvaluatorVersionID: "ver-2", QueryFilter: "x = 1"},
+			},
+			SamplingRate: 0.5,
+			IsContinuous: true,
+			QueryFilter:  "status_code = 'OK'",
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if task.Type != tasks.TaskTypeDecisionJudgeEvaluation {
+			t.Errorf("type: want %q, got %q", tasks.TaskTypeDecisionJudgeEvaluation, task.Type)
+		}
+	})
+
+	t.Run("CreateDecisionJudgeEvaluationTask_DatasetBased", func(t *testing.T) {
+		dsID := datasetID("ds-1")
+		_, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodPost || r.URL.Path != "/v2/tasks" {
+				t.Fatalf("unexpected request: %s %s", r.Method, r.URL.Path)
+			}
+			var body map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+				t.Fatalf("decode body: %v", err)
+			}
+			want := map[string]any{
+				"type":           "DECISION_JUDGE_EVALUATION",
+				"name":           "judge-task",
+				"dataset_id":     dsID,
+				"experiment_ids": []any{"exp-1"},
+				"evaluators":     []any{map[string]any{"evaluator_id": "ev-1"}},
+			}
+			if !reflect.DeepEqual(body, want) {
+				t.Errorf("body:\n got  %v\n want %v", body, want)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			json.NewEncoder(w).Encode(tasks.Task{Id: tID, Name: "judge-task", Type: tasks.TaskTypeDecisionJudgeEvaluation})
+		})
+
+		_, err := c.Tasks.CreateDecisionJudgeEvaluationTask(ctx, tasks.CreateDecisionJudgeEvaluationTaskRequest{
+			Name:          "judge-task",
+			Dataset:       dsID,
+			ExperimentIDs: []string{"exp-1"},
+			Evaluators:    []tasks.SpanEvaluatorInput{{EvaluatorID: "ev-1"}},
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("CreateDecisionJudgeEvaluationTask_Validation", func(t *testing.T) {
+		_, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		})
+		evals := []tasks.SpanEvaluatorInput{{EvaluatorID: "ev-1"}}
+		dsID := datasetID("ds-1")
+		tests := []struct {
+			name string
+			req  tasks.CreateDecisionJudgeEvaluationTaskRequest
+			want string
+		}{
+			{
+				name: "MissingName",
+				req:  tasks.CreateDecisionJudgeEvaluationTaskRequest{Project: pID, Evaluators: evals},
+				want: "Name is required",
+			},
+			{
+				name: "MissingEvaluators",
+				req:  tasks.CreateDecisionJudgeEvaluationTaskRequest{Name: "n", Project: pID},
+				want: "at least one evaluator",
+			},
+			{
+				name: "NeitherProjectNorDataset",
+				req:  tasks.CreateDecisionJudgeEvaluationTaskRequest{Name: "n", Evaluators: evals},
+				want: "exactly one of Project or Dataset",
+			},
+			{
+				name: "BothProjectAndDataset",
+				req: tasks.CreateDecisionJudgeEvaluationTaskRequest{
+					Name: "n", Project: pID, Dataset: dsID, ExperimentIDs: []string{"exp-1"}, Evaluators: evals,
+				},
+				want: "exactly one of Project or Dataset",
+			},
+			{
+				name: "DatasetWithoutExperimentIDs",
+				req:  tasks.CreateDecisionJudgeEvaluationTaskRequest{Name: "n", Dataset: dsID, Evaluators: evals},
+				want: "require at least one entry in ExperimentIDs",
+			},
+			{
+				name: "ProjectWithExperimentIDs",
+				req: tasks.CreateDecisionJudgeEvaluationTaskRequest{
+					Name: "n", Project: pID, ExperimentIDs: []string{"exp-1"}, Evaluators: evals,
+				},
+				want: "ExperimentIDs only applies to dataset-based tasks",
+			},
+			{
+				name: "DatasetWithSamplingRate",
+				req: tasks.CreateDecisionJudgeEvaluationTaskRequest{
+					Name: "n", Dataset: dsID, ExperimentIDs: []string{"exp-1"}, SamplingRate: 0.5, Evaluators: evals,
+				},
+				want: "only apply to project-based tasks",
+			},
+			{
+				name: "DatasetWithIsContinuous",
+				req: tasks.CreateDecisionJudgeEvaluationTaskRequest{
+					Name: "n", Dataset: dsID, ExperimentIDs: []string{"exp-1"}, IsContinuous: true, Evaluators: evals,
+				},
+				want: "only apply to project-based tasks",
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				_, err := c.Tasks.CreateDecisionJudgeEvaluationTask(ctx, tt.req)
+				if err == nil || !strings.Contains(err.Error(), tt.want) {
+					t.Fatalf("want error containing %q, got %v", tt.want, err)
+				}
+			})
+		}
+	})
+
+	t.Run("List_TypeFilter", func(t *testing.T) {
+		_, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			if got := r.URL.Query().Get("type"); got != "DECISION_JUDGE_EVALUATION" {
+				t.Errorf("type query: want DECISION_JUDGE_EVALUATION, got %q", got)
+			}
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(tasks.ListTasks{
+				Tasks: []tasks.Task{{Id: tID, Name: "judge-task", Type: tasks.TaskTypeDecisionJudgeEvaluation}},
+			})
+		})
+		resp, err := c.Tasks.List(ctx, tasks.ListRequest{Type: tasks.TaskTypeDecisionJudgeEvaluation})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if len(resp.Tasks) != 1 || resp.Tasks[0].Type != tasks.TaskTypeDecisionJudgeEvaluation {
+			t.Errorf("unexpected tasks: %+v", resp.Tasks)
+		}
+	})
+
+	t.Run("Get_ByNameFallsBackToDecisionJudgeTasks", func(t *testing.T) {
+		var listTypes []string
+		_, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			switch {
+			case r.Method == http.MethodGet && r.URL.Path == "/v2/tasks":
+				taskType := r.URL.Query().Get("type")
+				listTypes = append(listTypes, taskType)
+				list := tasks.ListTasks{Tasks: []tasks.Task{}}
+				if taskType == "DECISION_JUDGE_EVALUATION" {
+					list.Tasks = []tasks.Task{{Id: tID, Name: "judge-task", Type: tasks.TaskTypeDecisionJudgeEvaluation}}
+				}
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(list)
+			case r.Method == http.MethodGet && r.URL.Path == "/v2/tasks/"+tID:
+				serveTask(t, w, tID, tasks.TaskTypeDecisionJudgeEvaluation)
+			default:
+				t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+				w.WriteHeader(http.StatusInternalServerError)
+			}
+		})
+		task, err := c.Tasks.Get(ctx, tasks.GetRequest{Task: "judge-task", Space: spaceID("sp-1")})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if task.Id != tID {
+			t.Errorf("id: want %q, got %q", tID, task.Id)
+		}
+		if want := []string{"", "DECISION_JUDGE_EVALUATION"}; !reflect.DeepEqual(listTypes, want) {
+			t.Errorf("list type queries: want %v, got %v", want, listTypes)
+		}
+	})
+
+	t.Run("Update_UsesEvaluationBody", func(t *testing.T) {
+		_, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			switch {
+			case r.Method == http.MethodGet && r.URL.Path == "/v2/tasks/"+tID:
+				serveTask(t, w, tID, tasks.TaskTypeDecisionJudgeEvaluation)
+			case r.Method == http.MethodPatch && r.URL.Path == "/v2/tasks/"+tID:
+				var body wireUpdateEval
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Fatalf("decode body: %v", err)
+				}
+				if body.Name == nil || *body.Name != "renamed" {
+					t.Errorf("body name: want renamed, got %v", body.Name)
+				}
+				if body.Evaluators == nil || len(*body.Evaluators) != 1 || (*body.Evaluators)[0].EvaluatorId != "ev-1" {
+					t.Errorf("unexpected evaluators: %v", body.Evaluators)
+				}
+				serveTask(t, w, tID, tasks.TaskTypeDecisionJudgeEvaluation)
+			default:
+				t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+				w.WriteHeader(http.StatusInternalServerError)
+			}
+		})
+		name := "renamed"
+		if _, err := c.Tasks.Update(ctx, tasks.UpdateRequest{
+			Task:       tID,
+			Name:       &name,
+			Evaluators: []tasks.EvaluatorInput{tasks.SpanEvaluatorInput{EvaluatorID: "ev-1"}},
+		}); err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+	})
+
+	t.Run("TriggerRun_UsesEvaluationBody", func(t *testing.T) {
+		start := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
+		_, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+			switch {
+			case r.Method == http.MethodGet && r.URL.Path == "/v2/tasks/"+tID:
+				serveTask(t, w, tID, tasks.TaskTypeDecisionJudgeEvaluation)
+			case r.Method == http.MethodPost && r.URL.Path == "/v2/tasks/"+tID+"/trigger":
+				var body wireTriggerEval
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Fatalf("decode body: %v", err)
+				}
+				if body.DataStartTime == nil || !body.DataStartTime.Equal(start) {
+					t.Errorf("body data_start_time: want %s, got %v", start, body.DataStartTime)
+				}
+				if !reflect.DeepEqual(body.ExperimentIds, []string{"exp-1"}) {
+					t.Errorf("body experiment_ids: want [exp-1], got %v", body.ExperimentIds)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusCreated)
+				json.NewEncoder(w).Encode(tasks.TaskRun{Id: runID, TaskId: tID, Status: tasks.TaskRunStatusPending})
+			default:
+				t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+				w.WriteHeader(http.StatusInternalServerError)
+			}
+		})
+		run, err := c.Tasks.TriggerRun(ctx, tasks.TriggerRunRequest{
+			Task:          tID,
+			DataStartTime: start,
+			ExperimentIDs: []string{"exp-1"},
+		})
+		if err != nil {
+			t.Fatalf("unexpected error: %v", err)
+		}
+		if run.Status != tasks.TaskRunStatusPending {
+			t.Errorf("status: want PENDING, got %s", run.Status)
+		}
+	})
+}
+
+func TestTasks_DecisionJudgeEvaluation_RejectsNonSpanShapes(t *testing.T) {
+	tID := taskID("dj-task")
+	ctx := context.Background()
+	_, c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/v2/tasks/"+tID {
+			serveTask(t, w, tID, tasks.TaskTypeDecisionJudgeEvaluation)
+			return
+		}
+		t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+		w.WriteHeader(http.StatusInternalServerError)
+	})
+
+	updates := map[string]tasks.UpdateRequest{
+		"trace or session evaluator": {
+			Task: tID,
+			Evaluators: []tasks.EvaluatorInput{
+				tasks.TraceOrSessionEvaluatorInput{EvaluatorID: "ev-1"},
+			},
+		},
+		"query filters": {
+			Task: tID,
+			QueryFilters: &tasks.TaskQueryFilters{
+				Filters: []tasks.TaskQueryFilter{{Filter: "x = 1"}},
+			},
+		},
+	}
+	for name, req := range updates {
+		t.Run("Update rejects "+name, func(t *testing.T) {
+			if _, err := c.Tasks.Update(ctx, req); err == nil || !strings.Contains(err.Error(), "DECISION_JUDGE_EVALUATION") {
+				t.Fatalf("want a Decision Judge shape error, got %v", err)
+			}
 		})
 	}
 }

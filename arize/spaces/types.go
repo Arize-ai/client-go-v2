@@ -6,14 +6,17 @@ import "github.com/Arize-ai/client-go-v2/arize/internal/generated"
 // wire shapes so callers can construct and assert on them without importing
 // internal/generated.
 type (
-	Space               = generated.Space
-	ListSpaces          = generated.ListSpacesResponse
-	SpaceMembership     = generated.SpaceMembership
-	SpaceRoleAssignment = generated.SpaceRoleAssignment
-	PredefinedSpaceRole = generated.PredefinedRoleAssignment
-	CustomSpaceRole     = generated.CustomRoleAssignment
-	UserSpaceRole       = generated.UserSpaceRole
-	RoleAssignmentType  = generated.SpaceRoleAssignmentType
+	Space                         = generated.Space
+	ListSpaces                    = generated.ListSpacesResponse
+	DefaultLLMIntegration         = generated.DefaultLLMIntegration
+	DefaultLLMIntegrationResponse = generated.DefaultLLMIntegrationResponse
+	DefaultAgentRuntime           = generated.DefaultAgentRuntime
+	SpaceMembership               = generated.SpaceMembership
+	SpaceRoleAssignment           = generated.SpaceRoleAssignment
+	PredefinedSpaceRole           = generated.PredefinedRoleAssignment
+	CustomSpaceRole               = generated.CustomRoleAssignment
+	UserSpaceRole                 = generated.UserSpaceRole
+	RoleAssignmentType            = generated.SpaceRoleAssignmentType
 )
 
 // UserSpaceRole enum values.
@@ -88,6 +91,26 @@ type UpdateRequest struct {
 	// it private (visible only to members and admins), false makes it public.
 	// When nil, the existing visibility is preserved.
 	IsPrivate *bool
+	// DefaultLLMIntegration is optional. When non-nil, it replaces the space's
+	// default LLM integration. Set ClearDefaultLLMIntegration to remove it.
+	DefaultLLMIntegration *DefaultLLMIntegration
+	// ClearDefaultLLMIntegration removes the space's default LLM integration.
+	// It cannot be combined with DefaultLLMIntegration.
+	ClearDefaultLLMIntegration bool
+	// MlModelsEnabled is optional. When non-nil, enables or disables ML models.
+	MlModelsEnabled *bool
+	// GradientStartColor is optional. When non-nil, sets the avatar gradient's
+	// starting color.
+	GradientStartColor *string
+	// GradientEndColor is optional. When non-nil, sets the avatar gradient's
+	// ending color.
+	GradientEndColor *string
+	// DefaultAgentRuntime is optional. When non-nil, replaces the default agent
+	// runtime. Set ClearDefaultAgentRuntime to remove it.
+	DefaultAgentRuntime *DefaultAgentRuntime
+	// ClearDefaultAgentRuntime removes the default agent runtime. It cannot be
+	// combined with DefaultAgentRuntime.
+	ClearDefaultAgentRuntime bool
 }
 
 // DeleteRequest identifies a space to delete. Deletion is irreversible and

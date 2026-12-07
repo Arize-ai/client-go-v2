@@ -27,23 +27,26 @@ func main() {
 		llmName        = "example-openai"
 		fireworksName  = "example-fireworks"
 		togetherAiName = "example-together-ai"
+		deepSeekName   = "example-deepseek"
 		agentName      = "example-agent"
 	)
 
 	listIntegrations(ctx, client)
 
-	llmID := createLLMIntegration(ctx, client, llmName)
+	llmID := createOpenAIIntegration(ctx, client, llmName)
 	fireworksID := createFireworksIntegration(ctx, client, fireworksName)
 	togetherAiID := createTogetherIntegration(ctx, client, togetherAiName)
+	deepSeekID := createDeepSeekIntegration(ctx, client, deepSeekName)
 	agentID := createAgentIntegration(ctx, client, agentName)
 
 	getIntegration(ctx, client, llmID)
-	updateLLMIntegration(ctx, client, llmID)
+	updateOpenAIIntegration(ctx, client, llmID)
 	updateAgentIntegration(ctx, client, agentID)
 
 	deleteIntegration(ctx, client, llmID)
 	deleteIntegration(ctx, client, fireworksID)
 	deleteIntegration(ctx, client, togetherAiID)
+	deleteIntegration(ctx, client, deepSeekID)
 	deleteIntegration(ctx, client, agentID)
 }
 
@@ -73,15 +76,11 @@ func listIntegrations(ctx context.Context, client *arize.Client) {
 	}
 }
 
-// createLLMIntegration creates an OpenAI integration with a placeholder API
-// key. Set exactly one provider field on CreateLLMConfig; the SDK fills in
-// the provider discriminator.
-func createLLMIntegration(ctx context.Context, client *arize.Client, name string) string {
-	created, err := client.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-		Name: name,
-		Config: integrations.CreateLLMConfig{
-			OpenAI: &integrations.CreateOpenAIConfig{APIKey: "sk-placeholder"},
-		},
+func createOpenAIIntegration(ctx context.Context, client *arize.Client, name string) string {
+	created, err := client.Integrations.CreateOpenAI(ctx, integrations.CreateOpenAIRequest{
+		Name:                   name,
+		APIKey:                 "sk-placeholder",
+		FunctionCallingEnabled: integrations.BooleanEnabled,
 	})
 	if err != nil {
 		log.Fatalf("create llm integration: %v", err)
@@ -96,11 +95,9 @@ func createLLMIntegration(ctx context.Context, client *arize.Client, name string
 // reads the models the key can reach from the Fireworks account and the
 // integration has a selectable model list without any ModelNames.
 func createFireworksIntegration(ctx context.Context, client *arize.Client, name string) string {
-	created, err := client.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-		Name: name,
-		Config: integrations.CreateLLMConfig{
-			Fireworks: &integrations.CreateFireworksConfig{APIKey: "fw-placeholder"},
-		},
+	created, err := client.Integrations.CreateFireworks(ctx, integrations.CreateFireworksRequest{
+		Name:   name,
+		APIKey: "fw-placeholder",
 	})
 	if err != nil {
 		log.Fatalf("create fireworks integration: %v", err)
@@ -115,17 +112,32 @@ func createFireworksIntegration(ctx context.Context, client *arize.Client, name 
 // reads the models the key can reach from the Together AI account and the
 // integration has a selectable model list without any ModelNames.
 func createTogetherIntegration(ctx context.Context, client *arize.Client, name string) string {
-	created, err := client.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-		Name: name,
-		Config: integrations.CreateLLMConfig{
-			TogetherAi: &integrations.CreateTogetherAiConfig{APIKey: "together-placeholder"},
-		},
+	created, err := client.Integrations.CreateTogetherAi(ctx, integrations.CreateTogetherAiRequest{
+		Name:   name,
+		APIKey: "together-placeholder",
 	})
 	if err != nil {
 		log.Fatalf("create together ai integration: %v", err)
 	}
 	id, createdName, _ := unwrapIntegration(*created)
 	fmt.Printf("created together ai integration %s (%s)\n", createdName, id)
+	return id
+}
+
+// createDeepSeekIntegration creates a DeepSeek integration with only a
+// placeholder API key. A hosted provider resolves its own model list, so Arize
+// reads the models the key can reach from the DeepSeek account and the
+// integration has a selectable model list without any ModelNames.
+func createDeepSeekIntegration(ctx context.Context, client *arize.Client, name string) string {
+	created, err := client.Integrations.CreateDeepSeek(ctx, integrations.CreateDeepSeekRequest{
+		Name:   name,
+		APIKey: "deepseek-placeholder",
+	})
+	if err != nil {
+		log.Fatalf("create deepseek integration: %v", err)
+	}
+	id, createdName, _ := unwrapIntegration(*created)
+	fmt.Printf("created deepseek integration %s (%s)\n", createdName, id)
 	return id
 }
 
@@ -170,12 +182,12 @@ func getIntegration(ctx context.Context, client *arize.Client, integration strin
 	fmt.Printf("found %s integration %s (%s)\n", typ, name, id)
 }
 
-// updateLLMIntegration demonstrates two PATCH semantics:
+// updateOpenAIIntegration demonstrates two PATCH semantics:
 //   - rotating the API key by passing a new non-empty value
 //   - fields left nil are preserved
-func updateLLMIntegration(ctx context.Context, client *arize.Client, integrationID string) {
+func updateOpenAIIntegration(ctx context.Context, client *arize.Client, integrationID string) {
 	newKey := "sk-rotated"
-	updated, err := client.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
+	updated, err := client.Integrations.UpdateOpenAI(ctx, integrations.UpdateOpenAIRequest{
 		Integration: integrationID,
 		APIKey:      &newKey,
 	})

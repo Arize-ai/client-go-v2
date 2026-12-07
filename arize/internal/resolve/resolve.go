@@ -14,6 +14,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"github.com/Arize-ai/client-go-v2/arize/internal/apierrors"
@@ -463,8 +464,22 @@ func FindPromptID(ctx context.Context, gen *generated.ClientWithResponses, promp
 }
 
 // FindEvaluatorID resolves an evaluator ID or name to an ID. Space (ID or
-// name) is required when evaluator is a name.
+// name) is required when evaluator is a name. The default evaluator list
+// leaves out Decision Judge evaluators, so a name that is not found there is
+// looked up again among Decision Judge evaluators.
 func FindEvaluatorID(ctx context.Context, gen *generated.ClientWithResponses, evaluator, space string) (string, error) {
+	dj := generated.EvaluatorTypeDECISIONJUDGE
+	return findEvaluatorID(ctx, gen, evaluator, space, []*generated.EvaluatorType{nil, &dj})
+}
+
+// FindEvaluatorIDOfType resolves an evaluator ID or name to an ID, looking a
+// name up only among evaluators of evaluatorType. Space (ID or name) is
+// required when evaluator is a name.
+func FindEvaluatorIDOfType(ctx context.Context, gen *generated.ClientWithResponses, evaluator, space string, evaluatorType generated.EvaluatorType) (string, error) {
+	return findEvaluatorID(ctx, gen, evaluator, space, []*generated.EvaluatorType{&evaluatorType})
+}
+
+func findEvaluatorID(ctx context.Context, gen *generated.ClientWithResponses, evaluator, space string, types []*generated.EvaluatorType) (string, error) {
 	if IsResourceID(evaluator) {
 		return evaluator, nil
 	}
@@ -474,31 +489,54 @@ func FindEvaluatorID(ctx context.Context, gen *generated.ClientWithResponses, ev
 	sf := resolveSpaceFilter(space)
 	var available []string
 	limit := listPageSize
-	var cursor string
-	for {
-		p := &generated.ListEvaluatorsParams{Name: &evaluator, Limit: &limit, SpaceId: sf.spaceID, SpaceName: sf.spaceName}
-		if cursor != "" {
-			p.Cursor = &cursor
-		}
-		resp, err := gen.ListEvaluatorsWithResponse(ctx, p)
-		if err != nil {
-			return "", err
-		}
-		if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
-			return "", err
-		}
-		for _, ev := range resp.JSON200.Evaluators {
-			if ev.Name == evaluator {
-				return ev.Id, nil
+	for i, evaluatorType := range types {
+		var cursor string
+		for {
+			p := &generated.ListEvaluatorsParams{Name: &evaluator, Type: evaluatorType, Limit: &limit, SpaceId: sf.spaceID, SpaceName: sf.spaceName}
+			if cursor != "" {
+				p.Cursor = &cursor
 			}
-			available = append(available, ev.Name)
+			resp, err := gen.ListEvaluatorsWithResponse(ctx, p)
+			if err != nil {
+				return "", err
+			}
+			if i > 0 && isUnsupportedFilter(resp.HTTPResponse) {
+				break
+			}
+			if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+				return "", err
+			}
+			for _, ev := range resp.JSON200.Evaluators {
+				if ev.Name == evaluator {
+					return ev.Id, nil
+				}
+				available = appendUnique(available, ev.Name)
+			}
+			if !resp.JSON200.Pagination.HasMore || resp.JSON200.Pagination.NextCursor == nil {
+				break
+			}
+			cursor = *resp.JSON200.Pagination.NextCursor
 		}
-		if !resp.JSON200.Pagination.HasMore || resp.JSON200.Pagination.NextCursor == nil {
-			break
-		}
-		cursor = *resp.JSON200.Pagination.NextCursor
 	}
 	return "", &ResourceNotFoundError{ResourceType: "evaluator", Name: evaluator, Available: available}
+}
+
+// isUnsupportedFilter reports whether a fallback list call was rejected by a
+// server that predates the opt-in type or provider value. Such servers answer
+// 400 or 422 instead of an empty page, which for a name lookup means not found.
+func isUnsupportedFilter(resp *http.Response) bool {
+	return resp != nil && (resp.StatusCode == http.StatusBadRequest || resp.StatusCode == http.StatusUnprocessableEntity)
+}
+
+// appendUnique appends name unless it is already present. A name lookup that
+// pages through several filtered lists can see the same name more than once.
+func appendUnique(names []string, name string) []string {
+	for _, n := range names {
+		if n == name {
+			return names
+		}
+	}
+	return append(names, name)
 }
 
 // FindAnnotationConfigID resolves an annotation config ID or name to an ID.
@@ -603,7 +641,9 @@ func FindAnnotationQueueID(ctx context.Context, gen *generated.ClientWithRespons
 }
 
 // FindAIIntegrationID resolves an AI integration ID or name to an ID. Space
-// (ID or name) is required when integration is a name.
+// (ID or name) is required when integration is a name. The default list
+// leaves out the Decision-Judge-only providers, so a name that is not found
+// there is looked up again for each of those providers.
 func FindAIIntegrationID(ctx context.Context, gen *generated.ClientWithResponses, integration, space string) (string, error) {
 	if IsResourceID(integration) {
 		return integration, nil
@@ -612,31 +652,44 @@ func FindAIIntegrationID(ctx context.Context, gen *generated.ClientWithResponses
 		return "", requireParent("AI integration", integration, "space")
 	}
 	sf := resolveSpaceFilter(space)
+	providers := []*generated.AiIntegrationProvider{nil}
+	for _, p := range []generated.AiIntegrationProvider{
+		generated.AiIntegrationProviderTYPESAFEAI,
+		generated.AiIntegrationProviderPERPLEXITY,
+		generated.AiIntegrationProviderCLOUDFLARE,
+	} {
+		providers = append(providers, &p)
+	}
 	var available []string
 	limit := listPageSize
-	var cursor string
-	for {
-		p := &generated.ListAiIntegrationsParams{Name: &integration, Limit: &limit, SpaceId: sf.spaceID, SpaceName: sf.spaceName}
-		if cursor != "" {
-			p.Cursor = &cursor
-		}
-		resp, err := gen.ListAiIntegrationsWithResponse(ctx, p)
-		if err != nil {
-			return "", err
-		}
-		if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
-			return "", err
-		}
-		for _, ai := range resp.JSON200.AiIntegrations {
-			if ai.Name == integration {
-				return ai.Id, nil
+	for i, provider := range providers {
+		var cursor string
+		for {
+			p := &generated.ListAiIntegrationsParams{Name: &integration, Provider: provider, Limit: &limit, SpaceId: sf.spaceID, SpaceName: sf.spaceName}
+			if cursor != "" {
+				p.Cursor = &cursor
 			}
-			available = append(available, ai.Name)
+			resp, err := gen.ListAiIntegrationsWithResponse(ctx, p)
+			if err != nil {
+				return "", err
+			}
+			if i > 0 && isUnsupportedFilter(resp.HTTPResponse) {
+				break
+			}
+			if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+				return "", err
+			}
+			for _, ai := range resp.JSON200.AiIntegrations {
+				if ai.Name == integration {
+					return ai.Id, nil
+				}
+				available = appendUnique(available, ai.Name)
+			}
+			if !resp.JSON200.Pagination.HasMore || resp.JSON200.Pagination.NextCursor == nil {
+				break
+			}
+			cursor = *resp.JSON200.Pagination.NextCursor
 		}
-		if !resp.JSON200.Pagination.HasMore || resp.JSON200.Pagination.NextCursor == nil {
-			break
-		}
-		cursor = *resp.JSON200.Pagination.NextCursor
 	}
 	return "", &ResourceNotFoundError{ResourceType: "AI integration", Name: integration, Available: available}
 }
@@ -648,6 +701,8 @@ func FindAIIntegrationID(ctx context.Context, gen *generated.ClientWithResponses
 // optional and, when provided, narrows the search to integrations visible in
 // that space. Integrations are returned by the API as a oneof discriminated
 // union; this helper re-marshals each entry to extract its base Id/Name fields.
+// A miss on the default LLM list is retried with explicit filters for
+// Azure OpenAI and the Decision Judge providers.
 func FindIntegrationID(ctx context.Context, gen *generated.ClientWithResponses, integration, space string, integrationType generated.IntegrationType) (string, error) {
 	if IsResourceID(integration) {
 		return integration, nil
@@ -662,35 +717,51 @@ func FindIntegrationID(ctx context.Context, gen *generated.ClientWithResponses, 
 		}
 	}
 	sf := resolveSpaceFilter(space)
+	providers := []*generated.LlmIntegrationProvider{nil}
+	if integrationType == generated.IntegrationTypeLLM {
+		for _, p := range []generated.LlmIntegrationProvider{
+			generated.LlmIntegrationProviderTYPESAFEAI,
+			generated.LlmIntegrationProviderPERPLEXITY,
+			generated.LlmIntegrationProviderCLOUDFLARE,
+			generated.LlmIntegrationProviderAZUREOPENAI,
+		} {
+			providers = append(providers, &p)
+		}
+	}
 	var available []string
 	limit := listPageSize
-	var cursor string
-	for {
-		p := &generated.ListIntegrationsParams{Type: &integrationType, Name: &integration, Limit: &limit, SpaceId: sf.spaceID, SpaceName: sf.spaceName}
-		if cursor != "" {
-			p.Cursor = &cursor
-		}
-		resp, err := gen.ListIntegrationsWithResponse(ctx, p)
-		if err != nil {
-			return "", err
-		}
-		if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
-			return "", err
-		}
-		for _, it := range resp.JSON200.Integrations {
-			id, name, ok := integrationIDAndName(it)
-			if !ok {
-				continue
+	for i, provider := range providers {
+		var cursor string
+		for {
+			p := &generated.ListIntegrationsParams{Type: &integrationType, Provider: provider, Name: &integration, Limit: &limit, SpaceId: sf.spaceID, SpaceName: sf.spaceName}
+			if cursor != "" {
+				p.Cursor = &cursor
 			}
-			if name == integration {
-				return id, nil
+			resp, err := gen.ListIntegrationsWithResponse(ctx, p)
+			if err != nil {
+				return "", err
 			}
-			available = append(available, name)
+			if i > 0 && isUnsupportedFilter(resp.HTTPResponse) {
+				break
+			}
+			if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+				return "", err
+			}
+			for _, it := range resp.JSON200.Integrations {
+				id, name, ok := integrationIDAndName(it)
+				if !ok {
+					continue
+				}
+				if name == integration {
+					return id, nil
+				}
+				available = appendUnique(available, name)
+			}
+			if !resp.JSON200.Pagination.HasMore || resp.JSON200.Pagination.NextCursor == nil {
+				break
+			}
+			cursor = *resp.JSON200.Pagination.NextCursor
 		}
-		if !resp.JSON200.Pagination.HasMore || resp.JSON200.Pagination.NextCursor == nil {
-			break
-		}
-		cursor = *resp.JSON200.Pagination.NextCursor
 	}
 	return "", &ResourceNotFoundError{ResourceType: "integration", Name: integration, Available: available}
 }
@@ -713,7 +784,9 @@ func integrationIDAndName(it generated.Integration) (string, string, bool) {
 }
 
 // FindTaskID resolves a task ID or name to an ID. Space (ID or name) is
-// required when task is a name.
+// required when task is a name. The default task list leaves out Decision
+// Judge evaluation tasks, so a name that is not found is looked up again
+// among those tasks.
 func FindTaskID(ctx context.Context, gen *generated.ClientWithResponses, task, space string) (string, error) {
 	if IsResourceID(task) {
 		return task, nil
@@ -724,29 +797,35 @@ func FindTaskID(ctx context.Context, gen *generated.ClientWithResponses, task, s
 	sf := resolveSpaceFilter(space)
 	var available []string
 	limit := listPageSize
-	var cursor string
-	for {
-		p := &generated.ListTasksParams{Name: &task, Limit: &limit, SpaceId: sf.spaceID, SpaceName: sf.spaceName}
-		if cursor != "" {
-			p.Cursor = &cursor
-		}
-		resp, err := gen.ListTasksWithResponse(ctx, p)
-		if err != nil {
-			return "", err
-		}
-		if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
-			return "", err
-		}
-		for _, t := range resp.JSON200.Tasks {
-			if t.Name == task {
-				return t.Id, nil
+	dj := generated.TaskTypeDECISIONJUDGEEVALUATION
+	for i, taskType := range []*generated.TaskType{nil, &dj} {
+		var cursor string
+		for {
+			p := &generated.ListTasksParams{Name: &task, Type: taskType, Limit: &limit, SpaceId: sf.spaceID, SpaceName: sf.spaceName}
+			if cursor != "" {
+				p.Cursor = &cursor
 			}
-			available = append(available, t.Name)
+			resp, err := gen.ListTasksWithResponse(ctx, p)
+			if err != nil {
+				return "", err
+			}
+			if i > 0 && isUnsupportedFilter(resp.HTTPResponse) {
+				break
+			}
+			if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+				return "", err
+			}
+			for _, t := range resp.JSON200.Tasks {
+				if t.Name == task {
+					return t.Id, nil
+				}
+				available = appendUnique(available, t.Name)
+			}
+			if !resp.JSON200.Pagination.HasMore || resp.JSON200.Pagination.NextCursor == nil {
+				break
+			}
+			cursor = *resp.JSON200.Pagination.NextCursor
 		}
-		if !resp.JSON200.Pagination.HasMore || resp.JSON200.Pagination.NextCursor == nil {
-			break
-		}
-		cursor = *resp.JSON200.Pagination.NextCursor
 	}
 	return "", &ResourceNotFoundError{ResourceType: "task", Name: task, Available: available}
 }

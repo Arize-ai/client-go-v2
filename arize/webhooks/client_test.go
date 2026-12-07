@@ -819,6 +819,59 @@ func TestWebhooks(t *testing.T) {
 			},
 		},
 		{
+			name: "CreateSubscription_SpaceSource",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				var body wireCreateSubscription
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Fatalf("decode body: %v", err)
+				}
+				if body.SourceType != "SPACE" {
+					t.Errorf("source_type: want SPACE, got %q", body.SourceType)
+				}
+				if body.Event != "ONLINE_TASK_RUN_FAILED" {
+					t.Errorf("event: want ONLINE_TASK_RUN_FAILED, got %q", body.Event)
+				}
+				writeJSON(w, 201, webhooks.WebhookSubscription{Id: subscriptionID("s1")})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Webhooks.CreateSubscription(ctx, webhooks.CreateSubscriptionRequest{
+					Webhook:    webhookID("wh-1"),
+					SourceType: webhooks.WebhookSourceTypeSpace, SourceID: "space-1",
+					Event: webhooks.WebhookEventTypeOnlineTaskRunFailed,
+				})
+			},
+			check: func(t *testing.T, _ any, err error) {
+				if err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
+			name: "CreateSubscription_OnlineTaskSource",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				var body wireCreateSubscription
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Fatalf("decode body: %v", err)
+				}
+				if body.SourceType != "ONLINE_TASK" {
+					t.Errorf("source_type: want ONLINE_TASK, got %q", body.SourceType)
+				}
+				writeJSON(w, 201, webhooks.WebhookSubscription{Id: subscriptionID("s1")})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Webhooks.CreateSubscription(ctx, webhooks.CreateSubscriptionRequest{
+					Webhook:    webhookID("wh-1"),
+					SourceType: webhooks.WebhookSourceTypeOnlineTask, SourceID: "task-1",
+					Event: webhooks.WebhookEventTypeOnlineTaskRunFailed,
+				})
+			},
+			check: func(t *testing.T, _ any, err error) {
+				if err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+		{
 			name: "CreateSubscription_WebhookByName",
 			handler: func(w http.ResponseWriter, r *http.Request) {
 				switch r.URL.Path {

@@ -325,12 +325,12 @@ func TestConfig_Resolve_Hosts(t *testing.T) {
 			wantAPIURL:     "https://single.host.example.com:8443",
 		},
 		{
-			name:        "SinglePort with http scheme produces correct APIURL",
-			cfg:         arize.Config{APIKey: "key", SingleHost: "localhost", SinglePort: 4040, APIScheme: "http", OTLPScheme: "http"},
-			wantAPIHost: "localhost",
-			wantAPIPort: 4040,
+			name:         "SinglePort with http scheme produces correct APIURL",
+			cfg:          arize.Config{APIKey: "key", SingleHost: "localhost", SinglePort: 4040, APIScheme: "http", OTLPScheme: "http"},
+			wantAPIHost:  "localhost",
+			wantAPIPort:  4040,
 			wantOTLPPort: 4040,
-			wantAPIURL:  "http://localhost:4040",
+			wantAPIURL:   "http://localhost:4040",
 		},
 		{
 			name:        "APIPort alone without SinglePort",
@@ -361,14 +361,6 @@ func TestConfig_Resolve_Hosts(t *testing.T) {
 			wantAPIHost:    "api.ca-central-1a.arize.com",
 			wantOTLPHost:   "otlp.ca-central-1a.arize.com",
 			wantFlightHost: "flight.ca-central-1a.arize.com",
-			wantFlightPort: 443,
-		},
-		{
-			name:           "Region us-east",
-			cfg:            arize.Config{APIKey: "key", Region: arize.RegionUSEast},
-			wantAPIHost:    "api.us-east-1b.arize.com",
-			wantOTLPHost:   "otlp.us-east-1b.arize.com",
-			wantFlightHost: "flight.us-east-1b.arize.com",
 			wantFlightPort: 443,
 		},
 	}
@@ -623,6 +615,194 @@ func TestConfig_ProxyURL(t *testing.T) {
 			resolved := mustResolve(t, tt.cfg)
 			if resolved.ProxyURL != tt.wantProxyURL {
 				t.Errorf("ProxyURL: want %q, got %q", tt.wantProxyURL, resolved.ProxyURL)
+			}
+		})
+	}
+}
+
+func TestConfig_ClientCert(t *testing.T) {
+	const pemValue = "-----BEGIN PRIVATE KEY-----\nMIIEsecret\n-----END PRIVATE KEY-----"
+	tests := []struct {
+		name        string
+		cfg         arize.Config
+		envVars     map[string]string
+		wantCert    string
+		wantKey     string
+		wantErrIs   error
+		wantErrText string
+	}{
+		{
+			name: "neither set",
+			cfg:  arize.Config{APIKey: "k"},
+		},
+		{
+			name:     "explicit fields",
+			cfg:      arize.Config{APIKey: "k", ClientCert: "/certs/client.crt", ClientKey: "/certs/client.key"},
+			wantCert: "/certs/client.crt",
+			wantKey:  "/certs/client.key",
+		},
+		{
+			name:     "env vars",
+			cfg:      arize.Config{APIKey: "k"},
+			envVars:  map[string]string{"ARIZE_CLIENT_CERT": "/env/client.crt", "ARIZE_CLIENT_KEY": "/env/client.key"},
+			wantCert: "/env/client.crt",
+			wantKey:  "/env/client.key",
+		},
+		{
+			name:     "explicit fields win over env vars",
+			cfg:      arize.Config{APIKey: "k", ClientCert: "/certs/client.crt", ClientKey: "/certs/client.key"},
+			envVars:  map[string]string{"ARIZE_CLIENT_CERT": "/env/client.crt", "ARIZE_CLIENT_KEY": "/env/client.key"},
+			wantCert: "/certs/client.crt",
+			wantKey:  "/certs/client.key",
+		},
+		{
+			name:     "explicit fields are trimmed",
+			cfg:      arize.Config{APIKey: "k", ClientCert: " /certs/client.crt\n", ClientKey: "\t/certs/client.key "},
+			wantCert: "/certs/client.crt",
+			wantKey:  "/certs/client.key",
+		},
+		{
+			name:      "whitespace-only key counts as unset",
+			cfg:       arize.Config{APIKey: "k", ClientCert: "/certs/client.crt", ClientKey: "  "},
+			wantErrIs: arize.ErrIncompleteClientCert,
+		},
+		{
+			name:      "cert without key",
+			cfg:       arize.Config{APIKey: "k", ClientCert: "/certs/client.crt"},
+			wantErrIs: arize.ErrIncompleteClientCert,
+		},
+		{
+			name:      "key without cert via env",
+			cfg:       arize.Config{APIKey: "k"},
+			envVars:   map[string]string{"ARIZE_CLIENT_KEY": "/env/client.key"},
+			wantErrIs: arize.ErrIncompleteClientCert,
+		},
+		{
+			name:        "PEM content instead of key path",
+			cfg:         arize.Config{APIKey: "k", ClientCert: "/certs/client.crt", ClientKey: pemValue},
+			wantErrText: "client_key must be a path",
+		},
+		{
+			name:        "PEM content instead of cert path",
+			cfg:         arize.Config{APIKey: "k", ClientCert: pemValue, ClientKey: "/certs/client.key"},
+			wantErrText: "client_cert must be a path",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("ARIZE_CLIENT_CERT", "")
+			t.Setenv("ARIZE_CLIENT_KEY", "")
+			for k, v := range tt.envVars {
+				t.Setenv(k, v)
+			}
+			resolved := mustResolve(t, tt.cfg)
+			if strings.Contains(resolved.String(), "-----BEGIN") {
+				t.Errorf("String() leaked PEM content: %s", resolved.String())
+			}
+			err := resolved.Validate()
+			if tt.wantErrIs != nil || tt.wantErrText != "" {
+				if err == nil {
+					t.Fatal("Validate: want error, got nil")
+				}
+				if tt.wantErrIs != nil && !errors.Is(err, tt.wantErrIs) {
+					t.Errorf("Validate: want errors.Is %v, got %v", tt.wantErrIs, err)
+				}
+				if tt.wantErrText != "" && !strings.Contains(err.Error(), tt.wantErrText) {
+					t.Errorf("Validate: want error containing %q, got %v", tt.wantErrText, err)
+				}
+				if strings.Contains(err.Error(), "-----BEGIN") {
+					t.Errorf("Validate error leaked PEM content: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Validate: unexpected error: %v", err)
+			}
+			if resolved.ClientCert != tt.wantCert {
+				t.Errorf("ClientCert: want %q, got %q", tt.wantCert, resolved.ClientCert)
+			}
+			if resolved.ClientKey != tt.wantKey {
+				t.Errorf("ClientKey: want %q, got %q", tt.wantKey, resolved.ClientKey)
+			}
+		})
+	}
+}
+
+func TestConfig_PublicRegions(t *testing.T) {
+	tests := []struct {
+		name  string
+		input arize.Region
+		want  arize.Region
+	}{
+		{"US constant", arize.RegionUS, arize.RegionUSCentral},
+		{"EU constant", arize.RegionEU, arize.RegionEUWest},
+		{"CA constant", arize.RegionCA, arize.RegionCACentral},
+		{"US alias", "US", arize.RegionUS},
+		{"US lowercase", "us", arize.RegionUS},
+		{"EU alias", "EU", arize.RegionEU},
+		{"EU lowercase", "eu", arize.RegionEU},
+		{"CA alias", "CA", arize.RegionCA},
+		{"CA lowercase", "ca", arize.RegionCA},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			for _, source := range []string{"argument", "environment"} {
+				t.Run(source, func(t *testing.T) {
+					cfg := arize.Config{APIKey: "test-key"}
+					if source == "environment" {
+						t.Setenv("ARIZE_REGION", string(tt.input))
+					} else {
+						cfg.Region = tt.input
+					}
+					resolved := mustResolve(t, cfg)
+					if err := resolved.Validate(); err != nil {
+						t.Fatal(err)
+					}
+					if resolved.Region != tt.want {
+						t.Errorf("region: got %q, want %q", resolved.Region, tt.want)
+					}
+					endpoints, ok := arize.RegionEndpointsFor(tt.input)
+					if !ok {
+						t.Fatal("accepted region has no endpoints")
+					}
+					if resolved.APIHost != "api."+string(tt.want)+".arize.com" ||
+						resolved.OTLPHost != endpoints.OTLPHost ||
+						resolved.FlightHost != endpoints.FlightHost {
+						t.Errorf("unexpected region endpoints: %s", resolved)
+					}
+				})
+			}
+		})
+	}
+}
+
+func TestConfig_UnavailableRegions(t *testing.T) {
+	tests := []struct {
+		name   string
+		region arize.Region
+	}{
+		{"AWS deployment", "us-east-1b"},
+		{"AWS native region", "us-east-1"},
+		{"unknown region", "invalid"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, ok := arize.RegionEndpointsFor(tt.region); ok {
+				t.Error("unavailable region has endpoints")
+			}
+			for _, source := range []string{"argument", "environment"} {
+				t.Run(source, func(t *testing.T) {
+					cfg := arize.Config{APIKey: "test-key"}
+					if source == "environment" {
+						t.Setenv("ARIZE_REGION", string(tt.region))
+					} else {
+						cfg.Region = tt.region
+					}
+					if _, err := cfg.Resolve(); err == nil {
+						t.Fatal("unavailable region accepted")
+					}
+				})
 			}
 		})
 	}

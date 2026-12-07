@@ -378,6 +378,50 @@ func TestAPIKeys(t *testing.T) {
 			},
 		},
 		{
+			name: "CreateServiceKey with an account-only Admin role",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				var wire struct {
+					AccountRole struct {
+						Type string `json:"type"`
+						Name string `json:"name"`
+					} `json:"account_role"`
+					Organizations []json.RawMessage `json:"organizations"`
+				}
+				if err := json.NewDecoder(r.Body).Decode(&wire); err != nil {
+					t.Fatalf("decode body: %v", err)
+				}
+				if wire.AccountRole.Type != "PREDEFINED" || wire.AccountRole.Name != "ADMIN" {
+					t.Errorf("unexpected account role: %+v", wire.AccountRole)
+				}
+				if wire.Organizations == nil || len(wire.Organizations) != 0 {
+					t.Errorf("organizations: want [], got %v", wire.Organizations)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusCreated)
+				json.NewEncoder(w).Encode(map[string]any{
+					"key_type": "SERVICE", "id": "key-admin", "name": "account-admin",
+					"key": "ak-secret", "redacted_key": "ak-sec...ret",
+					"status": "ACTIVE", "created_at": time.Now(), "created_by_user_id": "user-1",
+					"bot_user": map[string]any{"id": "bot-admin", "name": "account-admin", "organizations": []any{}},
+				})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.APIKeys.CreateServiceKey(ctx, apikeys.CreateServiceKeyRequest{
+					Name:        "account-admin",
+					AccountRole: apikeys.AssignPredefinedAccountRole(apikeys.AccountRoleAdmin),
+				})
+			},
+			check: func(t *testing.T, got any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				resp, ok := got.(*apikeys.CreatedServiceApiKey)
+				if !ok || len(resp.BotUser.Organizations) != 0 {
+					t.Fatalf("expected a service key with no explicit organizations, got %v", got)
+				}
+			},
+		},
+		{
 			name:    "CreateServiceKey validation: empty orgs",
 			handler: func(w http.ResponseWriter, r *http.Request) { t.Error("server should not be called") },
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {

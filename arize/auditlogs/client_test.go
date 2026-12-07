@@ -69,6 +69,9 @@ func TestAuditLogs(t *testing.T) {
 				if got := q.Get("operation_type"); got != "MUTATION" {
 					t.Errorf("operation_type query: want MUTATION, got %q", got)
 				}
+				if got := q["operation_name"]; len(got) != 2 || got[0] != "createUserApiKey" || got[1] != "revokeApiKey" {
+					t.Errorf("operation_name query: unexpected values %v", got)
+				}
 				if got := q.Get("limit"); got != "10" {
 					t.Errorf("limit query: want 10, got %q", got)
 				}
@@ -77,9 +80,10 @@ func TestAuditLogs(t *testing.T) {
 			},
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
 				return c.AuditLogs.List(ctx, auditlogs.ListRequest{
-					UserID:        userID,
-					OperationType: auditlogs.AuditLogOperationTypeMUTATION,
-					Limit:         10,
+					UserID:         userID,
+					OperationType:  auditlogs.AuditLogOperationTypeMUTATION,
+					OperationNames: []string{"createUserApiKey", "revokeApiKey"},
+					Limit:          10,
 				})
 			},
 			check: func(t *testing.T, got any, err error) {

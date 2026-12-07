@@ -37,14 +37,18 @@ type (
 
 	// LLMConfig is the per-provider config union on LLMIntegration.Config,
 	// discriminated by provider. Unwrap the active variant with the matching
-	// As<Provider>Config method: AsOpenAiConfig, AsAnthropicConfig,
-	// AsGeminiConfig, AsAwsBedrockConfig, AsCustomConfig, AsVertexAiConfig,
-	// AsNvidiaNimConfig, AsLiteLlmConfig, AsFireworksConfig, or
-	// AsTogetherAiConfig.
+	// As<Provider>Config method: AsOpenAiConfig, AsAzureOpenAiConfig,
+	// AsAnthropicConfig, AsGeminiConfig, AsAwsBedrockConfig, AsCustomConfig, AsVertexAiConfig,
+	// AsNvidiaNimConfig, AsLiteLlmConfig, AsFireworksConfig,
+	// AsTogetherAiConfig, AsDeepSeekConfig, AsTypeSafeAiConfig,
+	// AsPerplexityConfig, or AsCloudflareConfig.
 	LLMConfig = generated.LlmConfig
 
 	// OpenAIConfig is the OPEN_AI variant of an LLMConfig.
 	OpenAIConfig = generated.OpenAiConfig
+
+	// AzureOpenAIConfig is the AZURE_OPEN_AI variant of an LLMConfig.
+	AzureOpenAIConfig = generated.AzureOpenAiConfig
 
 	// AnthropicConfig is the ANTHROPIC variant of an LLMConfig.
 	AnthropicConfig = generated.AnthropicConfig
@@ -76,6 +80,21 @@ type (
 	// TogetherAiConfig is the TOGETHER_AI variant of an LLMConfig.
 	TogetherAiConfig = generated.TogetherAiConfig
 
+	// DeepSeekConfig is the DEEP_SEEK variant of an LLMConfig.
+	DeepSeekConfig = generated.DeepSeekConfig
+
+	// TypeSafeAiConfig is the TYPE_SAFE_AI variant of an LLMConfig. TypeSafe
+	// AI integrations are used only by Decision Judge evaluators.
+	TypeSafeAiConfig = generated.TypeSafeAiConfig
+
+	// PerplexityConfig is the PERPLEXITY variant of an LLMConfig. Perplexity
+	// integrations are used only by Decision Judge evaluators.
+	PerplexityConfig = generated.PerplexityConfig
+
+	// CloudflareConfig is the CLOUDFLARE variant of an LLMConfig. Cloudflare
+	// integrations are used only by Decision Judge evaluators.
+	CloudflareConfig = generated.CloudflareConfig
+
 	// AWSBedrockAuth is the auth union on AWSBedrockConfig.Auth, discriminated
 	// by auth_type. Unwrap the active variant with AsAwsBedrockDefaultAuth,
 	// AsAwsBedrockBearerTokenAuth, or AsAwsBedrockProxyWithHeadersAuth.
@@ -93,6 +112,23 @@ type (
 	// AWSBedrockAuth.
 	AWSBedrockProxyWithHeadersAuth = generated.AwsBedrockProxyWithHeadersAuth
 
+	// CustomAuth is the CUSTOM auth union. Unwrap it with AsCustomDefaultAuth
+	// or AsCustomOauth2ClientCredentialsAuth.
+	CustomAuth = generated.CustomAuth
+
+	// CustomDefaultAuth is the DEFAULT variant of CustomAuth.
+	CustomDefaultAuth = generated.CustomDefaultAuth
+
+	// CustomOAuth2ClientCredentialsAuth is the OAUTH2_CLIENT_CREDENTIALS
+	// variant of CustomAuth.
+	CustomOAuth2ClientCredentialsAuth = generated.CustomOauth2ClientCredentialsAuth
+
+	// CustomDefaultAuthType discriminates the DEFAULT auth variant.
+	CustomDefaultAuthType = generated.CustomDefaultAuthAuthType
+
+	// CustomOAuth2ClientCredentialsAuthType discriminates the OAuth 2.0 variant.
+	CustomOAuth2ClientCredentialsAuthType = generated.CustomOauth2ClientCredentialsAuthAuthType
+
 	// IntegrationScoping is a single visibility rule (organization and/or
 	// space) applied to an integration. Account-wide when the list is empty.
 	IntegrationScoping = generated.IntegrationScoping
@@ -106,6 +142,12 @@ type (
 )
 
 const (
+	// CustomDefaultAuthTypeDefault identifies API-key auth on a custom endpoint.
+	CustomDefaultAuthTypeDefault CustomDefaultAuthType = generated.CustomDefaultAuthAuthTypeDEFAULT
+	// CustomOAuth2ClientCredentialsAuthTypeOAuth2ClientCredentials identifies
+	// OAuth 2.0 client credentials on a custom endpoint.
+	CustomOAuth2ClientCredentialsAuthTypeOAuth2ClientCredentials CustomOAuth2ClientCredentialsAuthType = generated.CustomOauth2ClientCredentialsAuthAuthTypeOAUTH2CLIENTCREDENTIALS
+
 	// IntegrationTypeLLM identifies a model-provider integration (e.g. OpenAI).
 	IntegrationTypeLLM IntegrationType = generated.IntegrationTypeLLM
 	// IntegrationTypeAgent identifies a customer-hosted agent integration.
@@ -113,6 +155,8 @@ const (
 
 	// LLMProviderOpenAI is the OPEN_AI provider discriminator on a read config.
 	LLMProviderOpenAI LLMProvider = generated.LlmIntegrationProviderOPENAI
+	// LLMProviderAzureOpenAI is the AZURE_OPEN_AI provider discriminator.
+	LLMProviderAzureOpenAI LLMProvider = generated.LlmIntegrationProviderAZUREOPENAI
 	// LLMProviderAnthropic is the ANTHROPIC provider discriminator.
 	LLMProviderAnthropic LLMProvider = generated.LlmIntegrationProviderANTHROPIC
 	// LLMProviderGemini is the GEMINI provider discriminator.
@@ -131,6 +175,17 @@ const (
 	LLMProviderFireworks LLMProvider = generated.LlmIntegrationProviderFIREWORKS
 	// LLMProviderTogetherAi is the TOGETHER_AI provider discriminator.
 	LLMProviderTogetherAi LLMProvider = generated.LlmIntegrationProviderTOGETHERAI
+	// LLMProviderDeepSeek is the DEEP_SEEK provider discriminator.
+	LLMProviderDeepSeek LLMProvider = generated.LlmIntegrationProviderDEEPSEEK
+	// LLMProviderTypeSafeAi is the TYPE_SAFE_AI provider discriminator. Used
+	// only by Decision Judge evaluators.
+	LLMProviderTypeSafeAi LLMProvider = generated.LlmIntegrationProviderTYPESAFEAI
+	// LLMProviderPerplexity is the PERPLEXITY provider discriminator. Used only
+	// by Decision Judge evaluators.
+	LLMProviderPerplexity LLMProvider = generated.LlmIntegrationProviderPERPLEXITY
+	// LLMProviderCloudflare is the CLOUDFLARE provider discriminator. Used only
+	// by Decision Judge evaluators.
+	LLMProviderCloudflare LLMProvider = generated.LlmIntegrationProviderCLOUDFLARE
 )
 
 // AgentRequestPresetInput is the write shape for an agent request preset on
@@ -156,6 +211,10 @@ type ListRequest struct {
 	// of every type are returned; each item carries its `type` for
 	// client-side discrimination.
 	Type IntegrationType
+	// Provider, when non-empty, returns only LLM integrations of that provider
+	// and implies IntegrationTypeLLM (any other Type returns 400).
+	// Azure OpenAI and Decision Judge integrations require an explicit provider filter.
+	Provider LLMProvider
 	// Space, when non-empty, filters results by space. If the value is a
 	// base64-encoded resource ID it is treated as a space ID (exact match);
 	// otherwise it is used as a case-insensitive substring filter on the space
@@ -225,84 +284,117 @@ type CreateAgentRequest struct {
 	Scopings []IntegrationScoping
 }
 
-// CreateLLMRequest is the request shape for Client.CreateLLM. Integration
-// names are unique within the account per type.
-type CreateLLMRequest struct {
+// BooleanSetting sets an optional boolean on a provider-specific create
+// request. The zero value omits the field and uses the server default.
+type BooleanSetting uint8
+
+const (
+	// BooleanEnabled explicitly sets the field to true.
+	BooleanEnabled BooleanSetting = iota + 1
+	// BooleanDisabled explicitly sets the field to false.
+	BooleanDisabled
+)
+
+// CreateOpenAIRequest describes an OpenAI integration.
+type CreateOpenAIRequest struct {
 	// Name is the integration name. Required.
 	Name string
-	// Config is the provider-discriminated create config. Exactly one of its
-	// per-provider fields must be set; that field selects the provider.
-	// Required.
-	Config CreateLLMConfig
 	// Scopings is an optional list of visibility rules. When nil, the server
 	// applies its default of account-wide visibility.
 	Scopings []IntegrationScoping
-}
 
-// CreateLLMConfig is the provider-discriminated create config passed to
-// Client.CreateLLM. Set exactly one of the per-provider fields; the SDK maps
-// the set field onto the wire union and fills in the provider discriminator.
-// Setting zero or more than one field is an error (ErrInvalidProviderConfig).
-type CreateLLMConfig struct {
-	// OpenAI selects the OPEN_AI provider.
-	OpenAI *CreateOpenAIConfig
-	// Anthropic selects the ANTHROPIC provider.
-	Anthropic *CreateAnthropicConfig
-	// Gemini selects the GEMINI provider.
-	Gemini *CreateGeminiConfig
-	// AWSBedrock selects the AWS_BEDROCK provider.
-	AWSBedrock *CreateAWSBedrockConfig
-	// Custom selects the CUSTOM (OpenAI-compatible endpoint) provider.
-	Custom *CreateCustomConfig
-	// VertexAI selects the VERTEX_AI provider.
-	VertexAI *CreateVertexAIConfig
-	// NvidiaNIM selects the NVIDIA_NIM provider.
-	NvidiaNIM *CreateNvidiaNIMConfig
-	// LiteLLM selects the LITELLM provider.
-	LiteLLM *CreateLiteLLMConfig
-	// Fireworks selects the FIREWORKS provider.
-	Fireworks *CreateFireworksConfig
-	// TogetherAi selects the TOGETHER_AI provider.
-	TogetherAi *CreateTogetherAiConfig
-}
-
-// CreateOpenAIConfig is the OPEN_AI create config. The provider discriminator
-// is set by the SDK.
-type CreateOpenAIConfig struct {
 	// APIKey is the provider API key. Write-only (never returned). Required.
 	APIKey string
-	// FunctionCallingEnabled, when non-nil, toggles function/tool calling.
-	// Optional; nil leaves the server default (true).
-	FunctionCallingEnabled *bool
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
 }
 
-// CreateAnthropicConfig is the ANTHROPIC create config. The provider
-// discriminator is set by the SDK.
-type CreateAnthropicConfig struct {
+// CreateAzureOpenAIRequest describes an Azure OpenAI integration. Provide at
+// least one deployment name or enable the default model catalog.
+type CreateAzureOpenAIRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
+	// BaseURL is the Azure OpenAI endpoint URL. Required.
+	BaseURL string
+	// APIKey is the optional Azure OpenAI API key. Empty omits the key.
+	// Write-only (never returned).
+	APIKey string
+	// Headers is the optional map of request headers. When nil, no headers
+	// are configured. Only header names are returned on read.
+	Headers map[string]string
+	// ModelNames is the optional list of custom Azure OpenAI deployment names.
+	// When nil, no custom deployment names are configured.
+	ModelNames []string
+	// IsDefaultModelsEnabled is optional. When zero, the default model catalog is disabled.
+	IsDefaultModelsEnabled BooleanSetting
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
+}
+
+// CreateAnthropicRequest describes an Anthropic integration.
+type CreateAnthropicRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
 	// APIKey is the provider API key. Write-only (never returned). Required.
 	APIKey string
-	// FunctionCallingEnabled, when non-nil, toggles function/tool calling.
-	// Optional; nil leaves the server default (true).
-	FunctionCallingEnabled *bool
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
+	// BaseURL is an optional custom endpoint. Empty uses the Anthropic API.
+	BaseURL string
 }
 
-// CreateGeminiConfig is the GEMINI create config. The provider discriminator
-// is set by the SDK.
-type CreateGeminiConfig struct {
+// CreateGeminiRequest describes a Gemini integration.
+type CreateGeminiRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
 	// APIKey is the provider API key. Write-only (never returned). Required.
 	APIKey string
-	// FunctionCallingEnabled, when non-nil, toggles function/tool calling.
-	// Optional; nil leaves the server default (true).
-	FunctionCallingEnabled *bool
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
 }
 
-// CreateCustomConfig is the CUSTOM (OpenAI-compatible endpoint) create config.
-// The provider discriminator is set by the SDK.
-type CreateCustomConfig struct {
+// CreateAWSBedrockRequest describes an AWS Bedrock integration.
+type CreateAWSBedrockRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
+	// Auth is the provider-discriminated auth config. Exactly one of its modes
+	// must be set. Required.
+	Auth CreateAWSBedrockAuth
+	// IsDefaultModelsEnabled is optional. When zero, the default model catalog is disabled.
+	IsDefaultModelsEnabled BooleanSetting
+	// ModelNames, when non-nil, sets the custom model names to make available.
+	// Optional; nil leaves the server default (none).
+	ModelNames []string
+}
+
+// CreateCustomRequest describes a custom OpenAI-compatible integration.
+type CreateCustomRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
 	// BaseURL is the endpoint URL requests are sent to (HTTPS). Required.
 	BaseURL string
-	// APIKey is the endpoint API key. Write-only (never returned). Optional;
-	// empty is omitted.
+	// APIKey is the optional endpoint API key. Write-only (never returned).
+	// Empty is omitted. Supply either APIKey or Auth.
 	APIKey string
 	// Headers is an optional cleartext header map sent to the endpoint.
 	// Write-only; only header names are returned on read. When nil, no headers
@@ -311,17 +403,72 @@ type CreateCustomConfig struct {
 	// ModelNames, when non-nil, sets the custom model names to make available.
 	// Optional; nil leaves the server default (none).
 	ModelNames []string
-	// IsDefaultModelsEnabled, when non-nil, toggles Arize's default model
-	// catalog. Optional; nil leaves the server default (false).
-	IsDefaultModelsEnabled *bool
-	// FunctionCallingEnabled, when non-nil, toggles function/tool calling.
-	// Optional; nil leaves the server default (true).
-	FunctionCallingEnabled *bool
+	// IsDefaultModelsEnabled is optional. When zero, the default model catalog is disabled.
+	IsDefaultModelsEnabled BooleanSetting
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
+	// Auth is optional. When zero, the endpoint uses APIKey if provided.
+	// Supply either Auth or APIKey.
+	Auth CreateCustomAuth
+	// ClientCertificate, when non-nil, is the TLS client certificate the
+	// integration presents to the endpoint (mTLS). Optional; nil creates the
+	// integration without one.
+	ClientCertificate *CreateClientCertificateInput
 }
 
-// CreateVertexAIConfig is the VERTEX_AI create config. The provider
-// discriminator is set by the SDK.
-type CreateVertexAIConfig struct {
+// CreateClientCertificateInput is a TLS client certificate for a new CUSTOM
+// integration (mTLS), in PEM. At least one scope flag must be true, and
+// ApplyToTokenEndpoint needs OAuth 2.0 client credentials auth. Rejected
+// material returns a *arize.BadRequestError whose Code says why.
+type CreateClientCertificateInput struct {
+	// CertificatePEM is the client certificate followed by any intermediates.
+	// Write-only. At most 64 KiB and 10 certificates. Required.
+	CertificatePEM string
+	// PrivateKeyPEM is the private key: RSA 2048 to 4096 bits, or EC P-256 or
+	// P-384, optionally encrypted. Write-only. At most 16 KiB. Required.
+	PrivateKeyPEM string
+	// PrivateKeyPassphrase decrypts an encrypted PrivateKeyPEM. It is used
+	// once and never stored. Optional; empty is omitted.
+	PrivateKeyPassphrase string
+	// ApplyToTokenEndpoint presents the certificate to the OAuth 2.0 token
+	// endpoint.
+	ApplyToTokenEndpoint bool
+	// ApplyToModelEndpoint presents the certificate to the model endpoint at
+	// the base URL.
+	ApplyToModelEndpoint bool
+}
+
+// UpdateClientCertificateInput changes the TLS client certificate of a CUSTOM
+// integration (mTLS). Send CertificatePEM and PrivateKeyPEM together to
+// replace the material; both are required when no certificate is stored yet.
+// Leave both empty to change only the scope flags.
+type UpdateClientCertificateInput struct {
+	// CertificatePEM is the client certificate followed by any intermediates.
+	// Write-only. At most 64 KiB and 10 certificates. Empty is omitted.
+	CertificatePEM string
+	// PrivateKeyPEM is the private key: RSA 2048 to 4096 bits, or EC P-256 or
+	// P-384, optionally encrypted. Write-only. At most 16 KiB. Empty is
+	// omitted.
+	PrivateKeyPEM string
+	// PrivateKeyPassphrase decrypts an encrypted PrivateKeyPEM. It is used
+	// once and never stored. Optional; empty is omitted.
+	PrivateKeyPassphrase string
+	// ApplyToTokenEndpoint presents the certificate to the OAuth 2.0 token
+	// endpoint.
+	ApplyToTokenEndpoint bool
+	// ApplyToModelEndpoint presents the certificate to the model endpoint at
+	// the base URL.
+	ApplyToModelEndpoint bool
+}
+
+// CreateVertexAIRequest describes a Vertex AI integration.
+type CreateVertexAIRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
 	// ProjectID is the GCP project ID Arize accesses Vertex through. Required.
 	ProjectID string
 	// Location is the GCP region (e.g. us-central1). Required.
@@ -331,9 +478,14 @@ type CreateVertexAIConfig struct {
 	ProjectAccessLabel string
 }
 
-// CreateNvidiaNIMConfig is the NVIDIA_NIM create config. The provider
-// discriminator is set by the SDK.
-type CreateNvidiaNIMConfig struct {
+// CreateNvidiaNIMRequest describes an NVIDIA NIM integration.
+type CreateNvidiaNIMRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
 	// BaseURL is the self-hosted NIM endpoint URL (HTTPS). Optional; empty
 	// leaves the provider default endpoint.
 	BaseURL string
@@ -347,17 +499,20 @@ type CreateNvidiaNIMConfig struct {
 	// ModelNames, when non-nil, sets the custom model names to make available.
 	// Optional; nil leaves the server default (none).
 	ModelNames []string
-	// IsDefaultModelsEnabled, when non-nil, toggles Arize's default model
-	// catalog. Optional; nil leaves the server default (false).
-	IsDefaultModelsEnabled *bool
-	// FunctionCallingEnabled, when non-nil, toggles function/tool calling.
-	// Optional; nil leaves the server default (true).
-	FunctionCallingEnabled *bool
+	// IsDefaultModelsEnabled is optional. When zero, the default model catalog is disabled.
+	IsDefaultModelsEnabled BooleanSetting
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
 }
 
-// CreateLiteLLMConfig is the LITELLM create config. The provider
-// discriminator is set by the SDK.
-type CreateLiteLLMConfig struct {
+// CreateLiteLLMRequest describes a LiteLLM integration.
+type CreateLiteLLMRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
 	// BaseURL is the LiteLLM endpoint URL requests are sent to (HTTPS).
 	// Required: LiteLLM is self-hosted, so there is no default endpoint.
 	BaseURL string
@@ -371,15 +526,18 @@ type CreateLiteLLMConfig struct {
 	// ModelNames, when non-nil, sets the custom model names to make available.
 	// Optional; nil leaves the server default (none).
 	ModelNames []string
-	// FunctionCallingEnabled, when non-nil, toggles function/tool calling.
-	// Optional; nil leaves the server default (true).
-	FunctionCallingEnabled *bool
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
 }
 
-// CreateFireworksConfig is the FIREWORKS create config. The provider
-// discriminator is set by the SDK. Fireworks is a single hosted service, so
-// there is no endpoint field and no custom request headers.
-type CreateFireworksConfig struct {
+// CreateFireworksRequest describes a Fireworks integration.
+type CreateFireworksRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
 	// APIKey is the Fireworks AI API key. Write-only (never returned; it
 	// surfaces as HasApiKey on read). Required.
 	APIKey string
@@ -388,18 +546,20 @@ type CreateFireworksConfig struct {
 	// models the key can reach from the Fireworks account, so an integration
 	// created without any still has a selectable model list.
 	ModelNames []string
-	// IsDefaultModelsEnabled, when non-nil, toggles Arize's default model
-	// catalog. Optional; nil leaves the server default (false).
-	IsDefaultModelsEnabled *bool
-	// FunctionCallingEnabled, when non-nil, toggles function/tool calling.
-	// Optional; nil leaves the server default (true).
-	FunctionCallingEnabled *bool
+	// IsDefaultModelsEnabled is optional. When zero, the default model catalog is disabled.
+	IsDefaultModelsEnabled BooleanSetting
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
 }
 
-// CreateTogetherAiConfig is the TOGETHER_AI create config. The provider
-// discriminator is set by the SDK. Together AI is a single hosted service, so
-// there is no endpoint field and no custom request headers.
-type CreateTogetherAiConfig struct {
+// CreateTogetherAiRequest describes a Together AI integration.
+type CreateTogetherAiRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
 	// APIKey is the Together AI API key. Write-only (never returned; it
 	// surfaces as HasApiKey on read). Required.
 	APIKey string
@@ -408,27 +568,102 @@ type CreateTogetherAiConfig struct {
 	// models the key can reach from the Together AI account, so an integration
 	// created without any still has a selectable model list.
 	ModelNames []string
-	// IsDefaultModelsEnabled, when non-nil, toggles Arize's default model
-	// catalog. Optional; nil leaves the server default (false).
-	IsDefaultModelsEnabled *bool
-	// FunctionCallingEnabled, when non-nil, toggles function/tool calling.
-	// Optional; nil leaves the server default (true).
-	FunctionCallingEnabled *bool
+	// IsDefaultModelsEnabled is optional. When zero, the default model catalog is disabled.
+	IsDefaultModelsEnabled BooleanSetting
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
 }
 
-// CreateAWSBedrockConfig is the AWS_BEDROCK create config. The server requires
-// at least one model source: enable IsDefaultModelsEnabled or provide at least
-// one entry in ModelNames, otherwise the request is rejected with 422.
-type CreateAWSBedrockConfig struct {
-	// Auth is the provider-discriminated auth config. Exactly one of its modes
-	// must be set. Required.
-	Auth CreateAWSBedrockAuth
-	// IsDefaultModelsEnabled, when non-nil, toggles Arize's default Bedrock
-	// model catalog. Optional; nil leaves the server default (false).
-	IsDefaultModelsEnabled *bool
+// CreateDeepSeekRequest describes a DeepSeek integration.
+type CreateDeepSeekRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
+	// APIKey is the DeepSeek API key. Write-only (never returned; it surfaces
+	// as HasApiKey on read). Required.
+	APIKey string
 	// ModelNames, when non-nil, sets the custom model names to make available.
-	// Optional; nil leaves the server default (none).
+	// Optional; nil leaves the server default (none). Arize also resolves the
+	// models the key can reach from the DeepSeek account, so an integration
+	// created without any still has a selectable model list.
 	ModelNames []string
+	// IsDefaultModelsEnabled is optional. When zero, the default model catalog is disabled.
+	IsDefaultModelsEnabled BooleanSetting
+	// FunctionCallingEnabled is optional. When zero, function calling is enabled.
+	FunctionCallingEnabled BooleanSetting
+}
+
+// CreateTypeSafeAiRequest describes a TypeSafe AI integration.
+type CreateTypeSafeAiRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
+	// APIKey is the TypeSafe AI API key. Write-only (never returned; it
+	// surfaces as HasApiKey on read). Required.
+	APIKey string
+}
+
+// CreatePerplexityRequest describes a Perplexity integration.
+type CreatePerplexityRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
+	// APIKey is the Perplexity API key. Write-only (never returned; it
+	// surfaces as HasApiKey on read). Required.
+	APIKey string
+}
+
+// CreateCloudflareRequest describes a Cloudflare integration.
+type CreateCloudflareRequest struct {
+	// Name is the integration name. Required.
+	Name string
+	// Scopings is an optional list of visibility rules. When nil, the server
+	// applies its default of account-wide visibility.
+	Scopings []IntegrationScoping
+
+	// APIKey is the Cloudflare API token. Write-only (never returned; it
+	// surfaces as HasApiKey on read). Required.
+	APIKey string
+	// AccountID is the 32-character Cloudflare account ID. Required.
+	AccountID string
+}
+
+// CreateCustomAuth configures credentials for a custom endpoint during create
+// or update. Set exactly one auth mode (ErrInvalidCustomAuth otherwise).
+type CreateCustomAuth struct {
+	Default                 *CreateCustomDefaultAuth
+	OAuth2ClientCredentials *CreateCustomOAuth2ClientCredentialsAuth
+}
+
+// CreateCustomDefaultAuth is the API-key auth mode for a custom endpoint.
+type CreateCustomDefaultAuth struct {
+	// APIKey is optional and write-only. When empty, the endpoint has no
+	// credential. On update, this replaces any stored credential.
+	APIKey string
+}
+
+// CreateCustomOAuth2ClientCredentialsAuth is the OAuth 2.0 client credentials
+// auth mode for a custom endpoint.
+type CreateCustomOAuth2ClientCredentialsAuth struct {
+	// TokenURL is the HTTPS endpoint used to exchange credentials for a token.
+	TokenURL string
+	// ClientID identifies the OAuth client.
+	ClientID string
+	// ClientSecret is the OAuth client secret. Write-only.
+	ClientSecret string
+	// Scopes is an optional space-separated list. Empty omits the scopes.
+	Scopes string
+	// Audience is optional. Empty omits the audience.
+	Audience string
 }
 
 // CreateAWSBedrockAuth is the provider-discriminated AWS Bedrock auth config.
@@ -514,63 +749,360 @@ type UpdateAgentRequest struct {
 	Scopings *[]IntegrationScoping
 }
 
-// UpdateLLMRequest is the request shape for Client.UpdateLLM. Only the non-nil
-// patch fields are sent; omitted (nil) fields are left unchanged on the
-// server. The provider is immutable and cannot be changed here.
-//
-// PATCH semantics for nullable fields (APIKey, BaseURL, Headers):
-//   - nil          → preserve the existing value
-//   - &"" / &empty → clear the field on the server
-//   - &v           → set the field to v
-//
-// Field applicability is provider-specific and enforced server-side with 422
-// (the SDK passes through whatever is set without re-validating): APIKey and
-// FunctionCallingEnabled do not apply to AWS_BEDROCK or VERTEX_AI; Auth applies
-// to AWS_BEDROCK only; BaseURL and Headers apply to CUSTOM, NVIDIA_NIM, and
-// LITELLM only; IsDefaultModelsEnabled applies to AWS_BEDROCK, CUSTOM,
-// NVIDIA_NIM, FIREWORKS, and TOGETHER_AI only; ModelNames applies to
-// AWS_BEDROCK, CUSTOM, NVIDIA_NIM, LITELLM, FIREWORKS, and TOGETHER_AI only;
-// ProjectID, Location, and ProjectAccessLabel apply to
-// VERTEX_AI only.
-type UpdateLLMRequest struct {
+// UpdateOpenAIRequest is a patch for an OpenAI integration. Nil patch fields
+// preserve their stored values.
+type UpdateOpenAIRequest struct {
 	// Integration is the target integration's name or ID. Required.
 	Integration string
-	// Space is an optional space name or ID used to narrow name resolution.
+	// Space optionally narrows name resolution by space name or ID.
 	// Ignored when Integration is an ID.
 	Space string
-
-	// Name, when non-nil, updates the integration name.
+	// Name replaces the integration name when non-nil.
 	Name *string
-	// Scopings, when non-nil, replaces the scoping rules. An empty slice
-	// reverts to account-wide visibility.
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
 	Scopings *[]IntegrationScoping
 
-	// APIKey, when non-nil, rotates the provider API key. Pass &"" to clear it.
+	// APIKey rotates the API key when non-nil. Supply a non-blank key.
 	APIKey *string
-	// FunctionCallingEnabled, when non-nil, updates the function-calling flag.
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
 	FunctionCallingEnabled *bool
-	// Auth, when non-nil, replaces the AWS Bedrock auth config wholesale
-	// (auth_type may change). AWS_BEDROCK only. Exactly one auth mode must be
-	// set on the value.
-	Auth *CreateAWSBedrockAuth
-	// BaseURL, when non-nil, updates the endpoint URL. Pass &"" to clear it
-	// (NVIDIA_NIM then falls back to the provider default; CUSTOM and LITELLM
-	// reject the clear with 422 because base_url is required).
+}
+
+// UpdateAzureOpenAIRequest is a patch for an Azure OpenAI integration. Nil
+// patch fields preserve their stored values. Keep at least one model source enabled.
+type UpdateAzureOpenAIRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// BaseURL changes the endpoint when non-nil. Supply a non-blank URL and
+	// re-enter or clear stored credentials when changing the endpoint.
+	// Required when updating a legacy integration without an endpoint.
 	BaseURL *string
-	// Headers, when non-nil, replaces the full custom-header set. Pass a
-	// pointer to a nil map to clear all headers (sends JSON null); pass a
-	// pointer to a populated map to replace. Preserve when nil.
+	// APIKey rotates the API key when non-nil. An empty string clears it.
+	APIKey *string
+	// Headers replaces the request headers when non-nil. An empty map clears them.
 	Headers *map[string]string
-	// IsDefaultModelsEnabled, when non-nil, toggles Arize's default model
-	// catalog.
-	IsDefaultModelsEnabled *bool
-	// ModelNames, when non-nil, replaces the custom model list.
+	// ModelNames replaces the custom deployment names when non-nil. An empty
+	// slice removes all custom deployment names.
 	ModelNames *[]string
-	// ProjectID, when non-nil, updates the Vertex AI GCP project ID.
+	// IsDefaultModelsEnabled enables or disables the default model catalog when non-nil.
+	IsDefaultModelsEnabled *bool
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+}
+
+// UpdateAnthropicRequest is a patch for an Anthropic integration. Nil patch
+// fields preserve their stored values.
+type UpdateAnthropicRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey rotates the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+	// BaseURL changes the endpoint when non-nil. An empty string restores
+	// the default Anthropic endpoint.
+	BaseURL *string
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+}
+
+// UpdateGeminiRequest is a patch for a Gemini integration. Nil patch fields
+// preserve their stored values.
+type UpdateGeminiRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey rotates the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+}
+
+// UpdateAWSBedrockRequest is a patch for an AWS Bedrock integration. Nil patch
+// fields preserve their stored values. Keep at least one model source enabled.
+type UpdateAWSBedrockRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// Auth replaces the complete auth settings when non-nil. Set exactly one mode.
+	Auth *CreateAWSBedrockAuth
+	// IsDefaultModelsEnabled enables or disables the default model catalog when non-nil.
+	IsDefaultModelsEnabled *bool
+	// ModelNames replaces the custom model list when non-nil.
+	ModelNames *[]string
+}
+
+// UpdateCustomRequest is a patch for a custom OpenAI-compatible integration.
+// Nil patch fields preserve their stored values. Keep at least one model source enabled.
+type UpdateCustomRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey rotates the API key when non-nil. An empty string clears it.
+	// Supply either APIKey or Auth.
+	APIKey *string
+	// Auth replaces the complete auth settings when non-nil. Set exactly one mode.
+	// Supply either Auth or APIKey.
+	Auth *CreateCustomAuth
+	// BaseURL changes the endpoint when non-nil. Supply a non-blank URL.
+	BaseURL *string
+	// Headers replaces the custom headers when non-nil. An empty map clears them.
+	Headers *map[string]string
+	// IsDefaultModelsEnabled enables or disables the default model catalog when non-nil.
+	IsDefaultModelsEnabled *bool
+	// ModelNames replaces the custom model list when non-nil.
+	ModelNames *[]string
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+	// ClientCertificate replaces the TLS client certificate or its scopes when
+	// non-nil. Set ClientCertificate or DeleteClientCertificate, not both.
+	ClientCertificate *UpdateClientCertificateInput
+	// DeleteClientCertificate removes the stored TLS client certificate.
+	DeleteClientCertificate bool
+}
+
+// UpdateVertexAIRequest is a patch for a Vertex AI integration. Nil patch fields
+// preserve their stored values. Provide non-empty values for fields being set.
+type UpdateVertexAIRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// ProjectID changes the GCP project.
 	ProjectID *string
-	// Location, when non-nil, updates the Vertex AI GCP region.
+	// Location changes the GCP region.
 	Location *string
-	// ProjectAccessLabel, when non-nil, updates the Vertex AI project-access
-	// label.
+	// ProjectAccessLabel changes the label used to verify access to the project.
 	ProjectAccessLabel *string
+}
+
+// UpdateNvidiaNIMRequest is a patch for an NVIDIA NIM integration. Nil patch
+// fields preserve their stored values. Keep at least one model source enabled.
+type UpdateNvidiaNIMRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey rotates the API key when non-nil. An empty string clears it.
+	APIKey *string
+	// BaseURL changes the endpoint when non-nil. An empty string restores
+	// the default NVIDIA NIM endpoint.
+	BaseURL *string
+	// Headers replaces the custom headers when non-nil. An empty map clears them.
+	Headers *map[string]string
+	// IsDefaultModelsEnabled enables or disables the default model catalog when non-nil.
+	IsDefaultModelsEnabled *bool
+	// ModelNames replaces the custom model list when non-nil.
+	ModelNames *[]string
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+}
+
+// UpdateLiteLLMRequest is a patch for a LiteLLM integration. Nil patch fields
+// preserve their stored values.
+type UpdateLiteLLMRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey rotates the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+	// BaseURL changes the endpoint when non-nil. Supply a non-blank URL.
+	BaseURL *string
+	// Headers replaces the custom headers when non-nil. An empty map clears them.
+	Headers *map[string]string
+	// ModelNames replaces the custom model list when non-nil. An empty slice clears it.
+	ModelNames *[]string
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+}
+
+// UpdateFireworksRequest is a patch for a Fireworks integration. Nil patch
+// fields preserve their stored values.
+type UpdateFireworksRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey rotates the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+	// IsDefaultModelsEnabled enables or disables the default model catalog when non-nil.
+	IsDefaultModelsEnabled *bool
+	// ModelNames replaces the custom model list when non-nil. An empty slice clears it.
+	ModelNames *[]string
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+}
+
+// UpdateTogetherAiRequest is a patch for a Together AI integration. Nil patch
+// fields preserve their stored values.
+type UpdateTogetherAiRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey rotates the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+	// IsDefaultModelsEnabled enables or disables the default model catalog when non-nil.
+	IsDefaultModelsEnabled *bool
+	// ModelNames replaces the custom model list when non-nil. An empty slice clears it.
+	ModelNames *[]string
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+}
+
+// UpdateDeepSeekRequest is a patch for a DeepSeek integration. Nil patch
+// fields preserve their stored values.
+type UpdateDeepSeekRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey rotates the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+	// IsDefaultModelsEnabled enables or disables the default model catalog when non-nil.
+	IsDefaultModelsEnabled *bool
+	// ModelNames replaces the custom model list when non-nil. An empty slice clears it.
+	ModelNames *[]string
+	// FunctionCallingEnabled enables or disables function calling when non-nil.
+	FunctionCallingEnabled *bool
+}
+
+// UpdateTypeSafeAiRequest is a patch for a TypeSafe AI integration. Nil patch
+// fields preserve their stored values.
+type UpdateTypeSafeAiRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey replaces the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+}
+
+// UpdatePerplexityRequest is a patch for a Perplexity integration. Nil patch
+// fields preserve their stored values.
+type UpdatePerplexityRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey replaces the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+}
+
+// UpdateCloudflareRequest is a patch for a Cloudflare integration. Nil patch
+// fields preserve their stored values.
+type UpdateCloudflareRequest struct {
+	// Integration is the target integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows name resolution by space name or ID.
+	// Ignored when Integration is an ID.
+	Space string
+	// Name replaces the integration name when non-nil.
+	Name *string
+	// Scopings replaces the scoping rules when non-nil. Pass a pointer to
+	// an empty slice to restore account-wide visibility.
+	Scopings *[]IntegrationScoping
+
+	// APIKey replaces the API key when non-nil. Supply a non-blank key.
+	APIKey *string
+	// AccountID replaces the 32-character account ID when non-nil.
+	AccountID *string
 }

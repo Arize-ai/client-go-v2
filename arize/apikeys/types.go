@@ -61,8 +61,8 @@ type CreateServiceKeyRequest struct {
 	// AssignCustomAccountRole (an existing custom role ID). When zero, the server
 	// applies the predefined member role.
 	AccountRole AccountRoleAssignment
-	// Orgs is the list of organization bindings for the bot user. At least one
-	// organization with at least one space is required.
+	// Orgs may be empty for an AccountRoleAdmin key, which inherits access to all
+	// organizations and spaces. Other roles require an org with at least one space.
 	Orgs []OrgBinding
 	// Description is an optional user-defined description. When empty, the key
 	// is created without a description.

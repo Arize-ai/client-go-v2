@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/Arize-ai/client-go-v2/arize/internal/apierrors"
 	"github.com/Arize-ai/client-go-v2/arize/internal/generated"
@@ -32,10 +33,11 @@ func New(gen *generated.ClientWithResponses) *Client {
 func (c *Client) List(ctx context.Context, req ListRequest) (*ListIntegrations, error) {
 	prerelease.Warn("integrations.list", prerelease.Alpha)
 	params := &generated.ListIntegrationsParams{
-		Type:   optfields.PtrIfSet(req.Type),
-		Name:   optfields.PtrIfSet(req.Name),
-		Limit:  optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
-		Cursor: optfields.PtrIfSet(req.Cursor),
+		Type:     optfields.PtrIfSet(req.Type),
+		Provider: optfields.PtrIfSet(req.Provider),
+		Name:     optfields.PtrIfSet(req.Name),
+		Limit:    optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
+		Cursor:   optfields.PtrIfSet(req.Cursor),
 	}
 	params.SpaceId, params.SpaceName = resolve.ResolveSpaceFilter(req.Space)
 	resp, err := c.gen.ListIntegrationsWithResponse(ctx, params)
@@ -102,24 +104,15 @@ func (c *Client) CreateAgent(ctx context.Context, req CreateAgentRequest) (*Inte
 	return c.create(ctx, body)
 }
 
-// CreateLLM creates a new LLM (type=LLM) integration and returns it.
-// req.Config selects the provider: set exactly one of its per-provider fields.
-func (c *Client) CreateLLM(ctx context.Context, req CreateLLMRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_llm", prerelease.Alpha)
-
-	cfg, err := buildCreateLLMConfig(req.Config)
-	if err != nil {
-		return nil, err
-	}
-
+func (c *Client) createLLM(ctx context.Context, name string, scopings []IntegrationScoping, config generated.CreateLlmConfig) (*Integration, error) {
 	llm := generated.CreateLlmIntegrationRequest{
 		Type:   generated.CreateLlmIntegrationRequestTypeLLM,
-		Name:   req.Name,
-		Config: cfg,
+		Name:   name,
+		Config: config,
 	}
-	if req.Scopings != nil {
-		scopings := scopingRequests(req.Scopings)
-		llm.Scopings = &scopings
+	if scopings != nil {
+		wireScopings := scopingRequests(scopings)
+		llm.Scopings = &wireScopings
 	}
 
 	var body generated.CreateIntegrationJSONRequestBody
@@ -127,6 +120,365 @@ func (c *Client) CreateLLM(ctx context.Context, req CreateLLMRequest) (*Integrat
 		return nil, fmt.Errorf("integrations: build llm create body: %w", err)
 	}
 	return c.create(ctx, body)
+}
+
+// CreateOpenAI creates an OpenAI integration.
+func (c *Client) CreateOpenAI(ctx context.Context, req CreateOpenAIRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_openai", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderOpenAI, &req.APIKey, nil, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateOpenAiConfig(generated.CreateOpenAiConfig{
+		ApiKey:                   req.APIKey,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateAzureOpenAI creates an Azure OpenAI integration.
+func (c *Client) CreateAzureOpenAI(ctx context.Context, req CreateAzureOpenAIRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_azure_openai", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderAzureOpenAI, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	defaultModelsEnabled, err := req.IsDefaultModelsEnabled.wireBool("is_default_models_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateAzureOpenAiConfig(generated.CreateAzureOpenAiConfig{
+		BaseUrl:                  req.BaseURL,
+		ApiKey:                   optfields.PtrIfSet(req.APIKey),
+		Headers:                  optfields.PtrMapIfSet(req.Headers),
+		ModelNames:               optfields.PtrSliceIfSet(req.ModelNames),
+		IsDefaultModelsEnabled:   defaultModelsEnabled,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateAnthropic creates an Anthropic integration.
+func (c *Client) CreateAnthropic(ctx context.Context, req CreateAnthropicRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_anthropic", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderAnthropic, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateAnthropicConfig(generated.CreateAnthropicConfig{
+		ApiKey:                   req.APIKey,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+		BaseUrl:                  optfields.PtrIfSet(req.BaseURL),
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateGemini creates a Gemini integration.
+func (c *Client) CreateGemini(ctx context.Context, req CreateGeminiRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_gemini", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderGemini, &req.APIKey, nil, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateGeminiConfig(generated.CreateGeminiConfig{
+		ApiKey:                   req.APIKey,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateAWSBedrock creates an AWS Bedrock integration.
+func (c *Client) CreateAWSBedrock(ctx context.Context, req CreateAWSBedrockRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_aws_bedrock", prerelease.Alpha)
+	auth, err := buildCreateBedrockAuth(req.Auth, ErrBlankCreateField)
+	if err != nil {
+		return nil, err
+	}
+	defaultModelsEnabled, err := req.IsDefaultModelsEnabled.wireBool("is_default_models_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateAwsBedrockConfig(generated.CreateAwsBedrockConfig{
+		Auth:                   auth,
+		IsDefaultModelsEnabled: defaultModelsEnabled,
+		ModelNames:             optfields.PtrSliceIfSet(req.ModelNames),
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateCustom creates a custom OpenAI-compatible integration.
+func (c *Client) CreateCustom(ctx context.Context, req CreateCustomRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_custom", prerelease.Alpha)
+	var auth *generated.CreateCustomAuth
+	if reqAuth := optfields.PtrIfSet(req.Auth); reqAuth != nil {
+		if req.APIKey != "" {
+			return nil, ErrConflictingCustomCredentials
+		}
+		customAuth, err := buildCreateCustomAuth(*reqAuth, ErrBlankCreateField)
+		if err != nil {
+			return nil, err
+		}
+		auth = &customAuth
+	}
+	if err := validateLLMConfigStrings(LLMProviderCustom, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	defaultModelsEnabled, err := req.IsDefaultModelsEnabled.wireBool("is_default_models_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateCustomConfig(generated.CreateCustomConfig{
+		BaseUrl:                  req.BaseURL,
+		ApiKey:                   optfields.PtrIfSet(req.APIKey),
+		Headers:                  optfields.PtrMapIfSet(req.Headers),
+		ModelNames:               optfields.PtrSliceIfSet(req.ModelNames),
+		IsDefaultModelsEnabled:   defaultModelsEnabled,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+		Auth:                     auth,
+		ClientCertificate:        buildCreateClientCertificateInput(req.ClientCertificate),
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateVertexAI creates a Vertex AI integration.
+func (c *Client) CreateVertexAI(ctx context.Context, req CreateVertexAIRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_vertex_ai", prerelease.Alpha)
+	if err := validateVertexAIFields(&req.ProjectID, &req.Location, &req.ProjectAccessLabel, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateVertexAiConfig(generated.CreateVertexAiConfig{
+		ProjectId:          req.ProjectID,
+		Location:           req.Location,
+		ProjectAccessLabel: req.ProjectAccessLabel,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateNvidiaNIM creates an NVIDIA NIM integration.
+func (c *Client) CreateNvidiaNIM(ctx context.Context, req CreateNvidiaNIMRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_nvidia_nim", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderNvidiaNIM, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	defaultModelsEnabled, err := req.IsDefaultModelsEnabled.wireBool("is_default_models_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateNvidiaNimConfig(generated.CreateNvidiaNimConfig{
+		BaseUrl:                  optfields.PtrIfSet(req.BaseURL),
+		ApiKey:                   optfields.PtrIfSet(req.APIKey),
+		Headers:                  optfields.PtrMapIfSet(req.Headers),
+		ModelNames:               optfields.PtrSliceIfSet(req.ModelNames),
+		IsDefaultModelsEnabled:   defaultModelsEnabled,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateLiteLLM creates a LiteLLM integration.
+func (c *Client) CreateLiteLLM(ctx context.Context, req CreateLiteLLMRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_litellm", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderLiteLLM, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateLiteLlmConfig(generated.CreateLiteLlmConfig{
+		BaseUrl:                  req.BaseURL,
+		ApiKey:                   req.APIKey,
+		Headers:                  optfields.PtrMapIfSet(req.Headers),
+		ModelNames:               optfields.PtrSliceIfSet(req.ModelNames),
+		IsFunctionCallingEnabled: functionCallingEnabled,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateFireworks creates a Fireworks integration.
+func (c *Client) CreateFireworks(ctx context.Context, req CreateFireworksRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_fireworks", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderFireworks, &req.APIKey, nil, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	defaultModelsEnabled, err := req.IsDefaultModelsEnabled.wireBool("is_default_models_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateFireworksConfig(generated.CreateFireworksConfig{
+		ApiKey:                   req.APIKey,
+		ModelNames:               optfields.PtrSliceIfSet(req.ModelNames),
+		IsDefaultModelsEnabled:   defaultModelsEnabled,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateTogetherAi creates a Together AI integration.
+func (c *Client) CreateTogetherAi(ctx context.Context, req CreateTogetherAiRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_together_ai", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderTogetherAi, &req.APIKey, nil, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	defaultModelsEnabled, err := req.IsDefaultModelsEnabled.wireBool("is_default_models_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateTogetherAiConfig(generated.CreateTogetherAiConfig{
+		ApiKey:                   req.APIKey,
+		ModelNames:               optfields.PtrSliceIfSet(req.ModelNames),
+		IsDefaultModelsEnabled:   defaultModelsEnabled,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateDeepSeek creates a DeepSeek integration.
+func (c *Client) CreateDeepSeek(ctx context.Context, req CreateDeepSeekRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_deep_seek", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderDeepSeek, &req.APIKey, nil, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	functionCallingEnabled, err := req.FunctionCallingEnabled.wireBool("is_function_calling_enabled")
+	if err != nil {
+		return nil, err
+	}
+	defaultModelsEnabled, err := req.IsDefaultModelsEnabled.wireBool("is_default_models_enabled")
+	if err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateDeepSeekConfig(generated.CreateDeepSeekConfig{
+		ApiKey:                   req.APIKey,
+		ModelNames:               optfields.PtrSliceIfSet(req.ModelNames),
+		IsDefaultModelsEnabled:   defaultModelsEnabled,
+		IsFunctionCallingEnabled: functionCallingEnabled,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateTypeSafeAi creates a TypeSafe AI integration.
+func (c *Client) CreateTypeSafeAi(ctx context.Context, req CreateTypeSafeAiRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_type_safe_ai", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderTypeSafeAi, &req.APIKey, nil, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateTypeSafeAiConfig(generated.CreateTypeSafeAiConfig{
+		ApiKey: req.APIKey,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreatePerplexity creates a Perplexity integration.
+func (c *Client) CreatePerplexity(ctx context.Context, req CreatePerplexityRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_perplexity", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderPerplexity, &req.APIKey, nil, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreatePerplexityConfig(generated.CreatePerplexityConfig{
+		ApiKey: req.APIKey,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+// CreateCloudflare creates a Cloudflare integration.
+func (c *Client) CreateCloudflare(ctx context.Context, req CreateCloudflareRequest) (*Integration, error) {
+	prerelease.Warn("integrations.create_cloudflare", prerelease.Alpha)
+	if err := validateLLMConfigStrings(LLMProviderCloudflare, &req.APIKey, nil, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	if err := validateNonBlankLLMField("account_id", &req.AccountID, true, ErrBlankCreateField); err != nil {
+		return nil, err
+	}
+	var config generated.CreateLlmConfig
+	if err := config.FromCreateCloudflareConfig(generated.CreateCloudflareConfig{
+		ApiKey:    req.APIKey,
+		AccountId: req.AccountID,
+	}); err != nil {
+		return nil, fmt.Errorf("integrations: build llm config: %w", err)
+	}
+	return c.createLLM(ctx, req.Name, req.Scopings, config)
+}
+
+func (s BooleanSetting) wireBool(field string) (*bool, error) {
+	switch s {
+	case 0:
+		return nil, nil
+	case BooleanEnabled, BooleanDisabled:
+		enabled := s == BooleanEnabled
+		return &enabled, nil
+	default:
+		return nil, fmt.Errorf("%w: %s", ErrInvalidBooleanSetting, field)
+	}
 }
 
 // scopingRequests converts public scopings to the strict write-request wire
@@ -139,120 +491,50 @@ func scopingRequests(in []IntegrationScoping) []generated.IntegrationScopingRequ
 	return out
 }
 
-// buildCreateLLMConfig maps the provider-discriminated CreateLLMConfig onto the
-// generated wire union, setting each provider discriminator. Exactly one
-// per-provider field must be set.
-func buildCreateLLMConfig(in CreateLLMConfig) (generated.CreateLlmConfig, error) {
-	var cfg generated.CreateLlmConfig
-
-	set := 0
-	for _, present := range []bool{
-		in.OpenAI != nil, in.Anthropic != nil, in.Gemini != nil,
-		in.AWSBedrock != nil, in.Custom != nil, in.VertexAI != nil, in.NvidiaNIM != nil,
-		in.LiteLLM != nil, in.Fireworks != nil, in.TogetherAi != nil,
-	} {
-		if present {
-			set++
-		}
-	}
-	if set != 1 {
-		return cfg, ErrInvalidProviderConfig
-	}
-
+func buildCreateCustomAuth(in CreateCustomAuth, blankErr error) (generated.CreateCustomAuth, error) {
+	var auth generated.CreateCustomAuth
 	var err error
 	switch {
-	case in.OpenAI != nil:
-		err = cfg.FromCreateOpenAiConfig(generated.CreateOpenAiConfig{
-			Provider:                 generated.CreateOpenAiConfigProviderOPENAI,
-			ApiKey:                   in.OpenAI.APIKey,
-			IsFunctionCallingEnabled: in.OpenAI.FunctionCallingEnabled,
-		})
-	case in.Anthropic != nil:
-		err = cfg.FromCreateAnthropicConfig(generated.CreateAnthropicConfig{
-			Provider:                 generated.CreateAnthropicConfigProviderANTHROPIC,
-			ApiKey:                   in.Anthropic.APIKey,
-			IsFunctionCallingEnabled: in.Anthropic.FunctionCallingEnabled,
-		})
-	case in.Gemini != nil:
-		err = cfg.FromCreateGeminiConfig(generated.CreateGeminiConfig{
-			Provider:                 generated.CreateGeminiConfigProviderGEMINI,
-			ApiKey:                   in.Gemini.APIKey,
-			IsFunctionCallingEnabled: in.Gemini.FunctionCallingEnabled,
-		})
-	case in.AWSBedrock != nil:
-		auth, authErr := buildCreateBedrockAuth(in.AWSBedrock.Auth)
-		if authErr != nil {
-			return cfg, authErr
+	case in.Default != nil && in.OAuth2ClientCredentials == nil:
+		if err := validateNonBlankLLMField("auth.api_key", &in.Default.APIKey, false, blankErr); err != nil {
+			return auth, err
 		}
-		err = cfg.FromCreateAwsBedrockConfig(generated.CreateAwsBedrockConfig{
-			Provider:               generated.CreateAwsBedrockConfigProviderAWSBEDROCK,
-			Auth:                   auth,
-			IsDefaultModelsEnabled: in.AWSBedrock.IsDefaultModelsEnabled,
-			ModelNames:             optfields.PtrSliceIfSet(in.AWSBedrock.ModelNames),
+		err = auth.FromCreateCustomDefaultAuth(generated.CreateCustomDefaultAuth{
+			AuthType: generated.CreateCustomDefaultAuthAuthTypeDEFAULT,
+			ApiKey:   optfields.PtrIfSet(in.Default.APIKey),
 		})
-	case in.Custom != nil:
-		err = cfg.FromCreateCustomConfig(generated.CreateCustomConfig{
-			Provider:                 generated.CreateCustomConfigProviderCUSTOM,
-			BaseUrl:                  in.Custom.BaseURL,
-			ApiKey:                   optfields.PtrIfSet(in.Custom.APIKey),
-			Headers:                  optfields.PtrMapIfSet(in.Custom.Headers),
-			ModelNames:               optfields.PtrSliceIfSet(in.Custom.ModelNames),
-			IsDefaultModelsEnabled:   in.Custom.IsDefaultModelsEnabled,
-			IsFunctionCallingEnabled: in.Custom.FunctionCallingEnabled,
+	case in.OAuth2ClientCredentials != nil && in.Default == nil:
+		oauth := in.OAuth2ClientCredentials
+		if err := validateNonBlankLLMField("auth.token_url", &oauth.TokenURL, true, blankErr); err != nil {
+			return auth, err
+		}
+		if err := validateNonBlankLLMField("auth.client_id", &oauth.ClientID, true, blankErr); err != nil {
+			return auth, err
+		}
+		if err := validateNonBlankLLMField("auth.client_secret", &oauth.ClientSecret, true, blankErr); err != nil {
+			return auth, err
+		}
+		err = auth.FromCreateCustomOauth2ClientCredentialsAuth(generated.CreateCustomOauth2ClientCredentialsAuth{
+			AuthType:     generated.CreateCustomOauth2ClientCredentialsAuthAuthTypeOAUTH2CLIENTCREDENTIALS,
+			TokenUrl:     oauth.TokenURL,
+			ClientId:     oauth.ClientID,
+			ClientSecret: oauth.ClientSecret,
+			Scopes:       optfields.PtrIfSet(oauth.Scopes),
+			Audience:     optfields.PtrIfSet(oauth.Audience),
 		})
-	case in.VertexAI != nil:
-		err = cfg.FromCreateVertexAiConfig(generated.CreateVertexAiConfig{
-			Provider:           generated.CreateVertexAiConfigProviderVERTEXAI,
-			ProjectId:          in.VertexAI.ProjectID,
-			Location:           in.VertexAI.Location,
-			ProjectAccessLabel: in.VertexAI.ProjectAccessLabel,
-		})
-	case in.NvidiaNIM != nil:
-		err = cfg.FromCreateNvidiaNimConfig(generated.CreateNvidiaNimConfig{
-			Provider:                 generated.CreateNvidiaNimConfigProviderNVIDIANIM,
-			BaseUrl:                  optfields.PtrIfSet(in.NvidiaNIM.BaseURL),
-			ApiKey:                   optfields.PtrIfSet(in.NvidiaNIM.APIKey),
-			Headers:                  optfields.PtrMapIfSet(in.NvidiaNIM.Headers),
-			ModelNames:               optfields.PtrSliceIfSet(in.NvidiaNIM.ModelNames),
-			IsDefaultModelsEnabled:   in.NvidiaNIM.IsDefaultModelsEnabled,
-			IsFunctionCallingEnabled: in.NvidiaNIM.FunctionCallingEnabled,
-		})
-	case in.LiteLLM != nil:
-		err = cfg.FromCreateLiteLlmConfig(generated.CreateLiteLlmConfig{
-			Provider:                 generated.CreateLiteLlmConfigProviderLITELLM,
-			BaseUrl:                  in.LiteLLM.BaseURL,
-			ApiKey:                   in.LiteLLM.APIKey,
-			Headers:                  optfields.PtrMapIfSet(in.LiteLLM.Headers),
-			ModelNames:               optfields.PtrSliceIfSet(in.LiteLLM.ModelNames),
-			IsFunctionCallingEnabled: in.LiteLLM.FunctionCallingEnabled,
-		})
-	case in.Fireworks != nil:
-		err = cfg.FromCreateFireworksConfig(generated.CreateFireworksConfig{
-			Provider:                 generated.CreateFireworksConfigProviderFIREWORKS,
-			ApiKey:                   in.Fireworks.APIKey,
-			ModelNames:               optfields.PtrSliceIfSet(in.Fireworks.ModelNames),
-			IsDefaultModelsEnabled:   in.Fireworks.IsDefaultModelsEnabled,
-			IsFunctionCallingEnabled: in.Fireworks.FunctionCallingEnabled,
-		})
-	case in.TogetherAi != nil:
-		err = cfg.FromCreateTogetherAiConfig(generated.CreateTogetherAiConfig{
-			Provider:                 generated.CreateTogetherAiConfigProviderTOGETHERAI,
-			ApiKey:                   in.TogetherAi.APIKey,
-			ModelNames:               optfields.PtrSliceIfSet(in.TogetherAi.ModelNames),
-			IsDefaultModelsEnabled:   in.TogetherAi.IsDefaultModelsEnabled,
-			IsFunctionCallingEnabled: in.TogetherAi.FunctionCallingEnabled,
-		})
+	default:
+		return auth, ErrInvalidCustomAuth
 	}
 	if err != nil {
-		return cfg, fmt.Errorf("integrations: build llm config: %w", err)
+		return auth, fmt.Errorf("integrations: build custom auth: %w", err)
 	}
-	return cfg, nil
+	return auth, nil
 }
 
 // buildCreateBedrockAuth maps the discriminated CreateAWSBedrockAuth onto the
 // generated wire union, setting the auth_type discriminator. Exactly one mode
 // must be set. Shared by create and update (auth replaces wholesale on PATCH).
-func buildCreateBedrockAuth(in CreateAWSBedrockAuth) (generated.CreateAwsBedrockAuth, error) {
+func buildCreateBedrockAuth(in CreateAWSBedrockAuth, blankErr error) (generated.CreateAwsBedrockAuth, error) {
 	var auth generated.CreateAwsBedrockAuth
 
 	set := 0
@@ -270,6 +552,9 @@ func buildCreateBedrockAuth(in CreateAWSBedrockAuth) (generated.CreateAwsBedrock
 	var err error
 	switch {
 	case in.Default != nil:
+		if err := validateNonBlankLLMField("auth.base_url", &in.Default.BaseURL, false, blankErr); err != nil {
+			return auth, err
+		}
 		err = auth.FromCreateAwsBedrockDefaultAuth(generated.CreateAwsBedrockDefaultAuth{
 			AuthType:   generated.CreateAwsBedrockDefaultAuthAuthTypeDEFAULT,
 			RoleArn:    in.Default.RoleARN,
@@ -277,12 +562,21 @@ func buildCreateBedrockAuth(in CreateAWSBedrockAuth) (generated.CreateAwsBedrock
 			BaseUrl:    optfields.PtrIfSet(in.Default.BaseURL),
 		})
 	case in.BearerToken != nil:
+		if err := validateNonBlankLLMField("auth.api_key", &in.BearerToken.APIKey, true, blankErr); err != nil {
+			return auth, err
+		}
+		if err := validateNonBlankLLMField("auth.base_url", &in.BearerToken.BaseURL, false, blankErr); err != nil {
+			return auth, err
+		}
 		err = auth.FromCreateAwsBedrockBearerTokenAuth(generated.CreateAwsBedrockBearerTokenAuth{
 			AuthType: generated.CreateAwsBedrockBearerTokenAuthAuthTypeBEARERTOKEN,
 			ApiKey:   in.BearerToken.APIKey,
 			BaseUrl:  optfields.PtrIfSet(in.BearerToken.BaseURL),
 		})
 	case in.ProxyWithHeaders != nil:
+		if err := validateNonBlankLLMField("auth.base_url", &in.ProxyWithHeaders.BaseURL, true, blankErr); err != nil {
+			return auth, err
+		}
 		err = auth.FromCreateAwsBedrockProxyWithHeadersAuth(generated.CreateAwsBedrockProxyWithHeadersAuth{
 			AuthType: generated.CreateAwsBedrockProxyWithHeadersAuthAuthTypePROXYWITHHEADERS,
 			BaseUrl:  in.ProxyWithHeaders.BaseURL,
@@ -365,17 +659,212 @@ func (c *Client) UpdateAgent(ctx context.Context, req UpdateAgentRequest) (*Inte
 	return c.update(ctx, id, body)
 }
 
-// UpdateLLM updates an existing LLM integration, resolving by name or ID. Only
-// non-nil patch fields are sent; omitted fields are left unchanged. Returns
-// ErrNoUpdateFields without contacting the server when no patch fields are set.
-// Nullable fields (APIKey, BaseURL, Headers) are cleared on the server when set
-// to their empty value — see UpdateLLMRequest.
-//
-// The body is hand-marshaled as a map so nullable fields can send an explicit
-// JSON null to clear: the generated typed body uses *T + omitempty, which
-// cannot express the clear-via-null signal (matches the aiintegrations client).
-func (c *Client) UpdateLLM(ctx context.Context, req UpdateLLMRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_llm", prerelease.Alpha)
+// UpdateOpenAI updates an OpenAI integration by name or ID.
+func (c *Client) UpdateOpenAI(ctx context.Context, req UpdateOpenAIRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_openai", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderOpenAI, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateAzureOpenAI updates an Azure OpenAI integration by name or ID.
+func (c *Client) UpdateAzureOpenAI(ctx context.Context, req UpdateAzureOpenAIRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_azure_openai", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderAzureOpenAI, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.BaseURL = req.BaseURL
+	patch.Headers = req.Headers
+	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
+	patch.ModelNames = req.ModelNames
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateAnthropic updates an Anthropic integration by name or ID.
+func (c *Client) UpdateAnthropic(ctx context.Context, req UpdateAnthropicRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_anthropic", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderAnthropic, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.BaseURL = req.BaseURL
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateGemini updates a Gemini integration by name or ID.
+func (c *Client) UpdateGemini(ctx context.Context, req UpdateGeminiRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_gemini", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderGemini, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateAWSBedrock updates an AWS Bedrock integration by name or ID.
+func (c *Client) UpdateAWSBedrock(ctx context.Context, req UpdateAWSBedrockRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_aws_bedrock", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderAWSBedrock, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.Auth = req.Auth
+	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
+	patch.ModelNames = req.ModelNames
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateCustom updates a custom OpenAI-compatible integration by name or ID.
+func (c *Client) UpdateCustom(ctx context.Context, req UpdateCustomRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_custom", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderCustom, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.customAuth = req.Auth
+	patch.BaseURL = req.BaseURL
+	patch.Headers = req.Headers
+	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
+	patch.ModelNames = req.ModelNames
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	patch.clientCertificate = req.ClientCertificate
+	patch.deleteClientCertificate = req.DeleteClientCertificate
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateVertexAI updates a Vertex AI integration by name or ID.
+func (c *Client) UpdateVertexAI(ctx context.Context, req UpdateVertexAIRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_vertex_ai", prerelease.Alpha)
+	if err := validateVertexAIFields(req.ProjectID, req.Location, req.ProjectAccessLabel, ErrBlankUpdateField); err != nil {
+		return nil, err
+	}
+	patch := newProviderUpdate(LLMProviderVertexAI, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.ProjectID = req.ProjectID
+	patch.Location = req.Location
+	patch.ProjectAccessLabel = req.ProjectAccessLabel
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateNvidiaNIM updates an NVIDIA NIM integration by name or ID.
+func (c *Client) UpdateNvidiaNIM(ctx context.Context, req UpdateNvidiaNIMRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_nvidia_nim", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderNvidiaNIM, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.BaseURL = req.BaseURL
+	patch.Headers = req.Headers
+	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
+	patch.ModelNames = req.ModelNames
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateLiteLLM updates a LiteLLM integration by name or ID.
+func (c *Client) UpdateLiteLLM(ctx context.Context, req UpdateLiteLLMRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_litellm", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderLiteLLM, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.BaseURL = req.BaseURL
+	patch.Headers = req.Headers
+	patch.ModelNames = req.ModelNames
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateFireworks updates a Fireworks integration by name or ID.
+func (c *Client) UpdateFireworks(ctx context.Context, req UpdateFireworksRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_fireworks", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderFireworks, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
+	patch.ModelNames = req.ModelNames
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateTogetherAi updates a Together AI integration by name or ID.
+func (c *Client) UpdateTogetherAi(ctx context.Context, req UpdateTogetherAiRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_together_ai", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderTogetherAi, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
+	patch.ModelNames = req.ModelNames
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateDeepSeek updates a DeepSeek integration by name or ID.
+func (c *Client) UpdateDeepSeek(ctx context.Context, req UpdateDeepSeekRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_deep_seek", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderDeepSeek, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
+	patch.ModelNames = req.ModelNames
+	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateTypeSafeAi updates a TypeSafe AI integration by name or ID.
+func (c *Client) UpdateTypeSafeAi(ctx context.Context, req UpdateTypeSafeAiRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_type_safe_ai", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderTypeSafeAi, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdatePerplexity updates a Perplexity integration by name or ID.
+func (c *Client) UpdatePerplexity(ctx context.Context, req UpdatePerplexityRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_perplexity", prerelease.Alpha)
+	patch := newProviderUpdate(LLMProviderPerplexity, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	return c.updateLLM(ctx, patch)
+}
+
+// UpdateCloudflare updates a Cloudflare integration by name or ID.
+func (c *Client) UpdateCloudflare(ctx context.Context, req UpdateCloudflareRequest) (*Integration, error) {
+	prerelease.Warn("integrations.update_cloudflare", prerelease.Alpha)
+	if err := validateNonBlankLLMField("account_id", req.AccountID, true, ErrBlankUpdateField); err != nil {
+		return nil, err
+	}
+	patch := newProviderUpdate(LLMProviderCloudflare, req.Integration, req.Space, req.Name, req.Scopings)
+	patch.APIKey = req.APIKey
+	patch.AccountID = req.AccountID
+	return c.updateLLM(ctx, patch)
+}
+
+type llmUpdateRequest struct {
+	Integration            string
+	Space                  string
+	Name                   *string
+	Scopings               *[]IntegrationScoping
+	APIKey                 *string
+	FunctionCallingEnabled *bool
+	Auth                   *CreateAWSBedrockAuth
+	BaseURL                *string
+	Headers                *map[string]string
+	IsDefaultModelsEnabled *bool
+	ModelNames             *[]string
+	ProjectID              *string
+	Location               *string
+	ProjectAccessLabel     *string
+	AccountID              *string
+
+	provider                LLMProvider
+	customAuth              *CreateCustomAuth
+	clientCertificate       *UpdateClientCertificateInput
+	deleteClientCertificate bool
+}
+
+func newProviderUpdate(provider LLMProvider, integration, space string, name *string, scopings *[]IntegrationScoping) llmUpdateRequest {
+	return llmUpdateRequest{
+		Integration: integration,
+		Space:       space,
+		Name:        name,
+		Scopings:    scopings,
+		provider:    provider,
+	}
+}
+
+func (c *Client) updateLLM(ctx context.Context, req llmUpdateRequest) (*Integration, error) {
+	if req.APIKey != nil && req.customAuth != nil {
+		return nil, ErrConflictingCustomCredentials
+	}
+	if err := validateLLMConfigStrings(req.provider, req.APIKey, req.BaseURL, ErrBlankUpdateField); err != nil {
+		return nil, err
+	}
 
 	config := map[string]any{}
 	if req.APIKey != nil {
@@ -389,7 +878,14 @@ func (c *Client) UpdateLLM(ctx context.Context, req UpdateLLMRequest) (*Integrat
 		config["is_function_calling_enabled"] = *req.FunctionCallingEnabled
 	}
 	if req.Auth != nil {
-		auth, err := buildCreateBedrockAuth(*req.Auth)
+		auth, err := buildCreateBedrockAuth(*req.Auth, ErrBlankUpdateField)
+		if err != nil {
+			return nil, err
+		}
+		config["auth"] = auth
+	}
+	if req.customAuth != nil {
+		auth, err := buildCreateCustomAuth(*req.customAuth, ErrBlankUpdateField)
 		if err != nil {
 			return nil, err
 		}
@@ -413,7 +909,7 @@ func (c *Client) UpdateLLM(ctx context.Context, req UpdateLLMRequest) (*Integrat
 		config["is_default_models_enabled"] = *req.IsDefaultModelsEnabled
 	}
 	if req.ModelNames != nil {
-		config["model_names"] = *req.ModelNames
+		config["model_names"] = nonNilSlice(*req.ModelNames)
 	}
 	if req.ProjectID != nil {
 		config["project_id"] = *req.ProjectID
@@ -424,26 +920,102 @@ func (c *Client) UpdateLLM(ctx context.Context, req UpdateLLMRequest) (*Integrat
 	if req.ProjectAccessLabel != nil {
 		config["project_access_label"] = *req.ProjectAccessLabel
 	}
+	if req.AccountID != nil {
+		config["account_id"] = *req.AccountID
+	}
+
+	switch {
+	case req.clientCertificate != nil && req.deleteClientCertificate:
+		return nil, ErrClientCertificateConflict
+	case req.clientCertificate != nil:
+		config["client_certificate"] = buildUpdateClientCertificateInput(*req.clientCertificate)
+	case req.deleteClientCertificate:
+		config["client_certificate"] = nil
+	}
 
 	if req.Name == nil && req.Scopings == nil && len(config) == 0 {
 		return nil, ErrNoUpdateFields
 	}
+	config["provider"] = req.provider
 	id, err := resolve.FindIntegrationID(ctx, c.gen, req.Integration, req.Space, IntegrationTypeLLM)
 	if err != nil {
 		return nil, err
 	}
 
-	body := map[string]any{"type": string(IntegrationTypeLLM)}
+	body := map[string]any{"type": string(IntegrationTypeLLM), "config": config}
 	if req.Name != nil {
 		body["name"] = *req.Name
 	}
 	if req.Scopings != nil {
-		body["scopings"] = *req.Scopings
-	}
-	if len(config) > 0 {
-		body["config"] = config
+		body["scopings"] = nonNilSlice(*req.Scopings)
 	}
 	return c.update(ctx, id, body)
+}
+
+func buildCreateClientCertificateInput(in *CreateClientCertificateInput) *generated.CreateClientCertificateInput {
+	if in == nil {
+		return nil
+	}
+	return &generated.CreateClientCertificateInput{
+		CertificatePem:       in.CertificatePEM,
+		PrivateKeyPem:        in.PrivateKeyPEM,
+		PrivateKeyPassphrase: optfields.PtrIfSet(in.PrivateKeyPassphrase),
+		ApplyToTokenEndpoint: in.ApplyToTokenEndpoint,
+		ApplyToModelEndpoint: in.ApplyToModelEndpoint,
+	}
+}
+
+func buildUpdateClientCertificateInput(in UpdateClientCertificateInput) generated.UpdateClientCertificateInput {
+	return generated.UpdateClientCertificateInput{
+		CertificatePem:       optfields.PtrIfSet(in.CertificatePEM),
+		PrivateKeyPem:        optfields.PtrIfSet(in.PrivateKeyPEM),
+		PrivateKeyPassphrase: optfields.PtrIfSet(in.PrivateKeyPassphrase),
+		ApplyToTokenEndpoint: in.ApplyToTokenEndpoint,
+		ApplyToModelEndpoint: in.ApplyToModelEndpoint,
+	}
+}
+
+func validateLLMConfigStrings(provider LLMProvider, apiKey, baseURL *string, blankErr error) error {
+	if err := validateNonBlankLLMField("api_key", apiKey, requiresLLMAPIKey(provider), blankErr); err != nil {
+		return err
+	}
+	requiresBaseURL := provider == LLMProviderAzureOpenAI || provider == LLMProviderCustom || provider == LLMProviderLiteLLM
+	return validateNonBlankLLMField("base_url", baseURL, requiresBaseURL, blankErr)
+}
+
+func validateVertexAIFields(projectID, location, accessLabel *string, blankErr error) error {
+	if err := validateNonBlankLLMField("project_id", projectID, true, blankErr); err != nil {
+		return err
+	}
+	if err := validateNonBlankLLMField("location", location, true, blankErr); err != nil {
+		return err
+	}
+	return validateNonBlankLLMField("project_access_label", accessLabel, true, blankErr)
+}
+
+func requiresLLMAPIKey(provider LLMProvider) bool {
+	switch provider {
+	case LLMProviderOpenAI, LLMProviderAnthropic, LLMProviderGemini,
+		LLMProviderLiteLLM, LLMProviderFireworks, LLMProviderTogetherAi, LLMProviderDeepSeek,
+		LLMProviderTypeSafeAi, LLMProviderPerplexity, LLMProviderCloudflare:
+		return true
+	default:
+		return false
+	}
+}
+
+func validateNonBlankLLMField(field string, value *string, required bool, blankErr error) error {
+	if value != nil && (required || *value != "") && strings.TrimSpace(*value) == "" {
+		return fmt.Errorf("%w: %s", blankErr, field)
+	}
+	return nil
+}
+
+func nonNilSlice[T any](values []T) []T {
+	if values == nil {
+		return []T{}
+	}
+	return values
 }
 
 // update marshals a prepared patch body — a map so nullable fields can send an

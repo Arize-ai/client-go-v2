@@ -32,6 +32,12 @@ type (
 	// UpdateRequest.ProviderMetadata. The kind discriminator is set
 	// automatically by ProviderMetadata.MarshalJSON.
 	GCPProviderMetadata = generated.GcpProviderMetadata
+
+	// CloudflareProviderMetadata holds Cloudflare provider metadata: the
+	// 32-character AccountId. Wrap in a ProviderMetadata and assign to
+	// CreateRequest.ProviderMetadata or UpdateRequest.ProviderMetadata. The
+	// kind discriminator is set automatically by ProviderMetadata.MarshalJSON.
+	CloudflareProviderMetadata = generated.CloudflareProviderMetadata
 )
 
 const (
@@ -46,6 +52,15 @@ const (
 	AIIntegrationProviderLiteLLM     AIIntegrationProvider = generated.AiIntegrationProviderLITELLM
 	AIIntegrationProviderFireworks   AIIntegrationProvider = generated.AiIntegrationProviderFIREWORKS
 	AIIntegrationProviderTogetherAi  AIIntegrationProvider = generated.AiIntegrationProviderTOGETHERAI
+	AIIntegrationProviderDeepSeek    AIIntegrationProvider = generated.AiIntegrationProviderDEEPSEEK
+	// AIIntegrationProviderTypeSafeAi, AIIntegrationProviderPerplexity, and
+	// AIIntegrationProviderCloudflare integrations are used only by Decision
+	// Judge evaluators. They take an APIKey (and Cloudflare provider metadata)
+	// and reject a BaseURL, ModelNames, Headers, EnableDefaultModels, or a
+	// non-default AuthType with 422.
+	AIIntegrationProviderTypeSafeAi AIIntegrationProvider = generated.AiIntegrationProviderTYPESAFEAI
+	AIIntegrationProviderPerplexity AIIntegrationProvider = generated.AiIntegrationProviderPERPLEXITY
+	AIIntegrationProviderCloudflare AIIntegrationProvider = generated.AiIntegrationProviderCLOUDFLARE
 
 	AIIntegrationAuthTypeDefault          AIIntegrationAuthType = generated.AiIntegrationAuthTypeDEFAULT
 	AIIntegrationAuthTypeProxyWithHeaders AIIntegrationAuthType = generated.AiIntegrationAuthTypePROXYWITHHEADERS
@@ -69,6 +84,12 @@ type ListRequest struct {
 	// otherwise it is used as a case-insensitive substring filter on the
 	// space name (may match multiple spaces).
 	Space string
+	// Provider, when non-empty, returns only integrations of that provider.
+	// When empty, integrations of every provider except
+	// AIIntegrationProviderTypeSafeAi, AIIntegrationProviderPerplexity, and
+	// AIIntegrationProviderCloudflare are returned; those Decision-Judge-only
+	// providers are listed only when named here.
+	Provider AIIntegrationProvider
 	// Limit is the optional maximum number of items to return. When zero, the
 	// SDK applies a default of 50. Server max is 100.
 	Limit int
@@ -130,8 +151,9 @@ type CreateRequest struct {
 	AuthType AIIntegrationAuthType
 	// ProviderMetadata is the optional provider-specific configuration.
 	// Required when Provider is AIIntegrationProviderAWSBedrock (set
-	// ProviderMetadata.AWS) or AIIntegrationProviderVertexAI (set
-	// ProviderMetadata.GCP). Not pre-validated by the SDK — the server
+	// ProviderMetadata.AWS), AIIntegrationProviderVertexAI (set
+	// ProviderMetadata.GCP), or AIIntegrationProviderCloudflare (set
+	// ProviderMetadata.Cloudflare). Not pre-validated by the SDK — the server
 	// returns *arize.UnprocessableEntityError (HTTP 422) on mismatch.
 	ProviderMetadata *ProviderMetadata
 	// Scopings is the optional list of visibility rules. When nil, the field
@@ -187,8 +209,9 @@ type UpdateRequest struct {
 	// AuthType, when non-nil, updates the authentication method.
 	AuthType *AIIntegrationAuthType
 	// ProviderMetadata, when non-nil, updates the provider-specific
-	// configuration. Set ProviderMetadata.AWS or ProviderMetadata.GCP to
-	// update; pass an empty &ProviderMetadata{} to clear.
+	// configuration. Set ProviderMetadata.AWS, ProviderMetadata.GCP, or
+	// ProviderMetadata.Cloudflare to update; pass an empty &ProviderMetadata{}
+	// to clear (Cloudflare metadata cannot be cleared).
 	ProviderMetadata *ProviderMetadata
 	// Scopings, when non-nil, replaces the entire scopings list.
 	Scopings *[]AIIntegrationScoping

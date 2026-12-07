@@ -80,7 +80,7 @@ func TestRoles(t *testing.T) {
 				rolesListPage(w, []roles.Role{{
 					Id:          "role-1",
 					Name:        "my-role",
-					Permissions: []roles.Permission{roles.Permissions.ProjectRead},
+					Permissions: []roles.Permission{roles.Permissions.ProjectRead, "FUTURE_PERMISSION_EXAMPLE"},
 					CreatedAt:   time.Now(),
 					UpdatedAt:   time.Now(),
 				}}, nil)
@@ -94,7 +94,11 @@ func TestRoles(t *testing.T) {
 				}
 				resp := got.(*roles.ListRoles)
 				if len(resp.Roles) != 1 {
-					t.Errorf("expected 1 role, got %d", len(resp.Roles))
+					t.Fatalf("expected 1 role, got %d", len(resp.Roles))
+				}
+				permissions := resp.Roles[0].Permissions
+				if len(permissions) != 2 || permissions[1] != "FUTURE_PERMISSION_EXAMPLE" {
+					t.Errorf("response did not preserve the unfamiliar permission: %v", permissions)
 				}
 			},
 		},

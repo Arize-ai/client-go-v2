@@ -131,6 +131,32 @@ func TestResourceRestrictions(t *testing.T) {
 					t.Errorf("body resource_id: want proj-1, got %q", body.ResourceID)
 				}
 				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(201)
+				json.NewEncoder(w).Encode(wireResourceRestriction{
+					ResourceID:   "proj-1",
+					ResourceType: "PROJECT",
+					CreatedAt:    time.Now(),
+				})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.ResourceRestrictions.Restrict(ctx, resourcerestrictions.RestrictRequest{
+					ResourceID: "proj-1",
+				})
+			},
+			check: func(t *testing.T, got any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				rr := got.(*resourcerestrictions.ResourceRestriction)
+				if rr.ResourceId != "proj-1" {
+					t.Errorf("unexpected resource_id: %s", rr.ResourceId)
+				}
+			},
+		},
+		{
+			name: "Restrict already restricted",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(200)
 				json.NewEncoder(w).Encode(wireResourceRestriction{
 					ResourceID:   "proj-1",

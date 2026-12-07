@@ -27,9 +27,10 @@ func New(gen *generated.ClientWithResponses) *Client {
 func (c *Client) List(ctx context.Context, req ListRequest) (*ListAIIntegrations, error) {
 	prerelease.Warn("aiintegrations.list", prerelease.Alpha)
 	params := &generated.ListAiIntegrationsParams{
-		Name:   optfields.PtrIfSet(req.Name),
-		Limit:  optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
-		Cursor: optfields.PtrIfSet(req.Cursor),
+		Name:     optfields.PtrIfSet(req.Name),
+		Provider: optfields.PtrIfSet(req.Provider),
+		Limit:    optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
+		Cursor:   optfields.PtrIfSet(req.Cursor),
 	}
 	params.SpaceId, params.SpaceName = resolve.ResolveSpaceFilter(req.Space)
 	resp, err := c.gen.ListAiIntegrationsWithResponse(ctx, params)

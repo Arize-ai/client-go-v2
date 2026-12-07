@@ -42,7 +42,6 @@ func New(gen *generated.ClientWithResponses) *Client {
 // includes the updated experiment and the generated IDs for the inserted runs
 // in input order.
 func (c *Client) AppendRuns(ctx context.Context, req AppendRunsRequest) (*ExperimentWithRunIds, error) {
-	prerelease.Warn("experiments.append_runs", prerelease.Beta)
 	body := generated.InsertExperimentRunsRequest{
 		ExperimentRuns: req.ExperimentRuns,
 	}
@@ -67,7 +66,6 @@ func (c *Client) AppendRuns(ctx context.Context, req AppendRunsRequest) (*Experi
 // Both accept a name or an ID. Passing both applies the narrower dataset scope,
 // with req.Space used only to resolve a dataset name.
 func (c *Client) List(ctx context.Context, req ListRequest) (*ListExperiments, error) {
-	prerelease.Warn("experiments.list", prerelease.Beta)
 	params := generated.ListExperimentsParams{
 		Name:   optfields.PtrIfSet(req.Name),
 		Limit:  optfields.PtrIfSet(req.Limit),
@@ -105,7 +103,6 @@ func (c *Client) List(ctx context.Context, req ListRequest) (*ListExperiments, e
 // AmbiguousNameError when the name matches more than one experiment in that
 // space — pass Dataset or an experiment ID to disambiguate.
 func (c *Client) Get(ctx context.Context, req GetRequest) (*Experiment, error) {
-	prerelease.Warn("experiments.get", prerelease.Beta)
 	id, err := resolve.FindExperimentID(ctx, c.gen, req.Experiment, req.Dataset, req.Space)
 	if err != nil {
 		return nil, err
@@ -130,7 +127,6 @@ func (c *Client) Get(ctx context.Context, req GetRequest) (*Experiment, error) {
 // runs reference that dataset's examples. An experiment created in a space has
 // no examples to reference, so its runs carry only an output.
 func (c *Client) Create(ctx context.Context, req CreateRequest) (*Experiment, error) {
-	prerelease.Warn("experiments.create", prerelease.Beta)
 	if len(req.Runs) == 0 {
 		return nil, ErrNoRuns
 	}
@@ -282,7 +278,6 @@ func encodeOutput(v any) (string, error) {
 // AmbiguousNameError when the name matches more than one experiment in that
 // space — pass Dataset or an experiment ID to disambiguate.
 func (c *Client) Delete(ctx context.Context, req DeleteRequest) error {
-	prerelease.Warn("experiments.delete", prerelease.Beta)
 	id, err := resolve.FindExperimentID(ctx, c.gen, req.Experiment, req.Dataset, req.Space)
 	if err != nil {
 		return err
@@ -305,7 +300,7 @@ func (c *Client) Delete(ctx context.Context, req DeleteRequest) error {
 // fields; leave it empty to return all runs. Limit defaults to 50 (max 500);
 // Cursor is opaque, so keep Filter unchanged while paging.
 func (c *Client) ListRuns(ctx context.Context, req ListRunsRequest) (*ListExperimentRuns, error) {
-	prerelease.Warn("experiments.list_runs", prerelease.Alpha)
+	prerelease.Warn("experiments.list_runs", prerelease.Beta)
 	id, err := resolve.FindExperimentID(ctx, c.gen, req.Experiment, req.Dataset, req.Space)
 	if err != nil {
 		return nil, err

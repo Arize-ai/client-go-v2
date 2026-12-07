@@ -9,10 +9,13 @@ type Region = sdkconfig.Region
 type RegionEndpoints = sdkconfig.RegionEndpoints
 
 const (
+	RegionUS = sdkconfig.RegionUS
+	RegionEU = sdkconfig.RegionEU
+	RegionCA = sdkconfig.RegionCA
+
 	RegionUSCentral = sdkconfig.RegionUSCentral
 	RegionEUWest    = sdkconfig.RegionEUWest
 	RegionCACentral = sdkconfig.RegionCACentral
-	RegionUSEast    = sdkconfig.RegionUSEast
 )
 
 // RegionEndpointsFor returns the default endpoint configuration for r.

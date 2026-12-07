@@ -24,15 +24,34 @@ func New(gen *generated.ClientWithResponses) *Client {
 }
 
 // List returns a paginated list of evaluators. Defaults to a page size of 50.
+// Decision Judge evaluators are returned only when req.Type is
+// EvaluatorTypeDecisionJudge.
 func (c *Client) List(ctx context.Context, req ListRequest) (*ListEvaluators, error) {
 	prerelease.Warn("evaluators.list", prerelease.Beta)
 	params := &generated.ListEvaluatorsParams{
 		Name:   optfields.PtrIfSet(req.Name),
+		Type:   optfields.PtrIfSet(req.Type),
 		Limit:  optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
 		Cursor: optfields.PtrIfSet(req.Cursor),
 	}
 	params.SpaceId, params.SpaceName = resolve.ResolveSpaceFilter(req.Space)
 	resp, err := c.gen.ListEvaluatorsWithResponse(ctx, params)
+	if err != nil {
+		return nil, err
+	}
+	if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+		return nil, err
+	}
+	return resp.JSON200, nil
+}
+
+// ListTemplates returns the built-in LLM-as-a-judge evaluator templates. The
+// catalog is identical for every caller and is not paginated. Map a template's
+// fields onto the template config of CreateTemplateEvaluator to create an
+// evaluator from it.
+func (c *Client) ListTemplates(ctx context.Context) (*ListEvaluatorTemplates, error) {
+	prerelease.Warn("evaluators.list_templates", prerelease.Alpha)
+	resp, err := c.gen.ListEvaluatorTemplatesWithResponse(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -294,7 +313,7 @@ func (c *Client) CreateCodeEvaluator(ctx context.Context, req CreateCodeEvaluato
 
 // CreateRemoteEvaluator creates a REMOTE evaluator backed by an existing
 // EVALUATOR integration. It is equivalent to Create with Version.Remote set.
-// Requires the enableRemoteEvalTasks feature flag on the account.
+// Requires an Enterprise account.
 func (c *Client) CreateRemoteEvaluator(ctx context.Context, req CreateRemoteEvaluatorRequest) (*EvaluatorWithVersion, error) {
 	prerelease.Warn("evaluators.create_remote_evaluator", prerelease.Beta)
 	spaceID, err := resolve.FindSpaceID(ctx, c.gen, req.Space)
@@ -313,6 +332,36 @@ func (c *Client) CreateRemoteEvaluator(ctx context.Context, req CreateRemoteEval
 		Description: optfields.PtrIfSet(req.Description),
 		SpaceId:     spaceID,
 		Type:        generated.EvaluatorTypeREMOTE,
+		Version:     version,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+		return nil, err
+	}
+	return resp.JSON201, nil
+}
+
+// CreateDecisionJudgeEvaluator creates a DECISION_JUDGE evaluator with its
+// initial version in one call. It is equivalent to Create with
+// Version.DecisionJudge set. Requires Decision Judge to be enabled for the
+// account; otherwise the server returns 403.
+func (c *Client) CreateDecisionJudgeEvaluator(ctx context.Context, req CreateDecisionJudgeEvaluatorRequest) (*EvaluatorWithVersion, error) {
+	prerelease.Warn("evaluators.create_decision_judge_evaluator", prerelease.Beta)
+	spaceID, err := resolve.FindSpaceID(ctx, c.gen, req.Space)
+	if err != nil {
+		return nil, err
+	}
+	version, err := buildDecisionJudgeVersion(req.CommitMessage, req.Config)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := c.gen.CreateEvaluatorWithResponse(ctx, generated.CreateEvaluatorJSONRequestBody{
+		Name:        req.Name,
+		Description: optfields.PtrIfSet(req.Description),
+		SpaceId:     spaceID,
+		Type:        generated.EvaluatorTypeDECISIONJUDGE,
 		Version:     version,
 	})
 	if err != nil {
@@ -404,6 +453,31 @@ func (c *Client) CreateRemoteVersion(ctx context.Context, req CreateRemoteVersio
 	return resp.JSON201, nil
 }
 
+// CreateDecisionJudgeVersion appends a new DECISION_JUDGE version to an
+// existing Decision Judge evaluator. It is equivalent to CreateVersion with
+// Version.DecisionJudge set. The version replaces the whole configuration,
+// including every question. A name is looked up only among Decision Judge
+// evaluators.
+func (c *Client) CreateDecisionJudgeVersion(ctx context.Context, req CreateDecisionJudgeVersionRequest) (*EvaluatorVersion, error) {
+	prerelease.Warn("evaluators.create_decision_judge_version", prerelease.Beta)
+	id, err := resolve.FindEvaluatorIDOfType(ctx, c.gen, req.Evaluator, req.Space, generated.EvaluatorTypeDECISIONJUDGE)
+	if err != nil {
+		return nil, err
+	}
+	version, err := buildDecisionJudgeVersion(req.CommitMessage, req.Config)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := c.gen.CreateEvaluatorVersionWithResponse(ctx, id, version)
+	if err != nil {
+		return nil, err
+	}
+	if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+		return nil, err
+	}
+	return resp.JSON201, nil
+}
+
 // buildVersionCreate translates a public VersionConfig into the generated
 // version-create union and reports the derived evaluator type. Exactly one of
 // Template, Code, or Remote must be set.
@@ -417,6 +491,9 @@ func buildVersionCreate(v VersionConfig) (generated.CreateEvaluatorVersionReques
 		setCount++
 	}
 	if v.Remote != nil {
+		setCount++
+	}
+	if v.DecisionJudge != nil {
 		setCount++
 	}
 	if setCount > 1 {
@@ -445,8 +522,122 @@ func buildVersionCreate(v VersionConfig) (generated.CreateEvaluatorVersionReques
 			RemoteConfig:  *v.Remote,
 		})
 		return out, generated.EvaluatorTypeREMOTE, err
+	case v.DecisionJudge != nil:
+		out, err := buildDecisionJudgeVersion(v.CommitMessage, *v.DecisionJudge)
+		return out, generated.EvaluatorTypeDECISIONJUDGE, err
 	default:
-		return out, "", fmt.Errorf("evaluators: VersionConfig requires exactly one of Template, Code, or Remote")
+		return out, "", fmt.Errorf("evaluators: VersionConfig requires exactly one of Template, Code, Remote, or DecisionJudge")
+	}
+}
+
+// buildDecisionJudgeVersion translates a public DecisionJudgeConfigInput into
+// the generated version-create union, setting each question's type
+// discriminator.
+func buildDecisionJudgeVersion(commitMessage string, c DecisionJudgeConfigInput) (generated.CreateEvaluatorVersionRequest, error) {
+	var out generated.CreateEvaluatorVersionRequest
+	questions := make([]generated.DecisionJudgeQuestionInput, len(c.Questions))
+	for i, q := range c.Questions {
+		built, err := buildDecisionJudgeQuestion(q)
+		if err != nil {
+			return out, fmt.Errorf("evaluators: question %d: %w", i, err)
+		}
+		questions[i] = built
+	}
+	err := out.FromCreateDecisionJudgeEvaluatorVersionRequest(generated.CreateDecisionJudgeEvaluatorVersionRequest{
+		CommitMessage: commitMessage,
+		DecisionJudgeConfig: generated.DecisionJudgeConfigInput{
+			AiIntegrationId: c.AIIntegrationID,
+			ModelName:       c.ModelName,
+			StateTemplate:   c.StateTemplate,
+			Questions:       questions,
+		},
+	})
+	return out, err
+}
+
+func buildDecisionJudgeQuestion(q DecisionJudgeQuestionInput) (generated.DecisionJudgeQuestionInput, error) {
+	var out generated.DecisionJudgeQuestionInput
+	set := 0
+	for _, present := range []bool{q.Boolean != nil, q.Choice != nil, q.Score != nil} {
+		if present {
+			set++
+		}
+	}
+	if set != 1 {
+		return out, ErrInvalidDecisionJudgeQuestion
+	}
+	switch {
+	case q.Boolean != nil:
+		return out, out.FromDecisionJudgeBooleanQuestionInput(*q.Boolean)
+	case q.Choice != nil:
+		return out, out.FromDecisionJudgeChoiceQuestionInput(*q.Choice)
+	default:
+		return out, out.FromDecisionJudgeScoreQuestionInput(*q.Score)
+	}
+}
+
+// DecisionJudgeConfigToInput converts a Decision Judge config read back from
+// a version into the input that creates one, so a version can be copied or
+// edited and saved with CreateDecisionJudgeVersion.
+func DecisionJudgeConfigToInput(c DecisionJudgeConfig) (DecisionJudgeConfigInput, error) {
+	questions := make([]DecisionJudgeQuestionInput, len(c.Questions))
+	for i, q := range c.Questions {
+		in, err := decisionJudgeQuestionToInput(q)
+		if err != nil {
+			return DecisionJudgeConfigInput{}, fmt.Errorf("evaluators: question %d: %w", i, err)
+		}
+		questions[i] = in
+	}
+	return DecisionJudgeConfigInput{
+		AIIntegrationID: c.AiIntegrationId,
+		ModelName:       c.ModelName,
+		StateTemplate:   c.StateTemplate,
+		Questions:       questions,
+	}, nil
+}
+
+func decisionJudgeQuestionToInput(q DecisionJudgeQuestion) (DecisionJudgeQuestionInput, error) {
+	kind, err := q.Discriminator()
+	if err != nil {
+		return DecisionJudgeQuestionInput{}, err
+	}
+	switch kind {
+	case string(generated.DecisionJudgeBooleanQuestionTypeBOOLEAN):
+		b, err := q.AsDecisionJudgeBooleanQuestion()
+		if err != nil {
+			return DecisionJudgeQuestionInput{}, err
+		}
+		in := DecisionJudgeBooleanQuestionInput{Name: b.Name, Instructions: b.Instructions, Threshold: b.Threshold}
+		if b.Criteria != nil {
+			in.Criteria = &DecisionJudgeBooleanCriteriaInput{
+				TrueMeans:  b.Criteria.TrueMeans,
+				FalseMeans: b.Criteria.FalseMeans,
+			}
+		}
+		return DecisionJudgeQuestionInput{Boolean: &in}, nil
+	case string(generated.DecisionJudgeChoiceQuestionTypeCHOICE):
+		ch, err := q.AsDecisionJudgeChoiceQuestion()
+		if err != nil {
+			return DecisionJudgeQuestionInput{}, err
+		}
+		return DecisionJudgeQuestionInput{Choice: &DecisionJudgeChoiceQuestionInput{
+			Name:         ch.Name,
+			Instructions: ch.Instructions,
+			Criteria:     DecisionJudgeChoiceCriteriaInput{Options: ch.Criteria.Options},
+		}}, nil
+	case string(generated.DecisionJudgeScoreQuestionTypeSCORE):
+		sc, err := q.AsDecisionJudgeScoreQuestion()
+		if err != nil {
+			return DecisionJudgeQuestionInput{}, err
+		}
+		return DecisionJudgeQuestionInput{Score: &DecisionJudgeScoreQuestionInput{
+			Name:         sc.Name,
+			Instructions: sc.Instructions,
+			Criteria:     DecisionJudgeScoreCriteriaInput{Levels: sc.Criteria.Levels},
+			Direction:    &sc.Direction,
+		}}, nil
+	default:
+		return DecisionJudgeQuestionInput{}, fmt.Errorf("%w: unknown question type %q", ErrInvalidDecisionJudgeQuestion, kind)
 	}
 }
 

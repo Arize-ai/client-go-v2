@@ -32,6 +32,10 @@ func (c *Client) List(ctx context.Context, req ListRequest) (*ListAuditLogs, err
 		Limit:         optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
 		Cursor:        optfields.PtrIfSet(req.Cursor),
 	}
+	if len(req.OperationNames) > 0 {
+		operationNames := append([]string(nil), req.OperationNames...)
+		params.OperationName = &operationNames
+	}
 	resp, err := c.gen.ListAuditLogsWithResponse(ctx, params)
 	if err != nil {
 		return nil, err

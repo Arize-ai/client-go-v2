@@ -26,6 +26,7 @@
   - [Constructing a Client](#constructing-a-client)
   - [Regions](#regions)
   - [Endpoint Overrides](#endpoint-overrides)
+  - [Client Certificates (mTLS)](#client-certificates-mtls)
   - [Error Handling](#error-handling)
   - [Operations on Spaces](#operations-on-spaces)
     - [List Spaces](#list-spaces)
@@ -79,16 +80,19 @@
     - [Delete a Version Label](#delete-a-version-label)
   - [Operations on Evaluators](#operations-on-evaluators)
     - [List Evaluators](#list-evaluators)
+    - [List Evaluator Templates](#list-evaluator-templates)
     - [Get an Evaluator](#get-an-evaluator)
     - [Create a Template Evaluator](#create-a-template-evaluator)
     - [Create a Code Evaluator](#create-a-code-evaluator)
     - [Create a Remote Evaluator](#create-a-remote-evaluator)
+    - [Create a Decision Judge Evaluator](#create-a-decision-judge-evaluator)
     - [Update an Evaluator](#update-an-evaluator)
     - [Delete an Evaluator](#delete-an-evaluator)
     - [List Versions](#list-versions-1)
     - [Create a Template Version](#create-a-template-version)
     - [Create a Code Version](#create-a-code-version)
     - [Create a Remote Version](#create-a-remote-version)
+    - [Create a Decision Judge Version](#create-a-decision-judge-version)
     - [Get a Version](#get-a-version-1)
     - [Delete Versions](#delete-versions)
   - [Operations on Annotation Configs](#operations-on-annotation-configs)
@@ -107,6 +111,7 @@
     - [List Integrations](#list-integrations)
     - [Get an Integration](#get-an-integration)
     - [Create an LLM Integration](#create-an-llm-integration)
+    - [Create a Decision Judge Integration](#create-a-decision-judge-integration)
     - [Create an Agent Integration](#create-an-agent-integration)
     - [Update an Integration](#update-an-integration)
     - [Delete an Integration](#delete-an-integration)
@@ -160,6 +165,7 @@
     - [List Tasks](#list-tasks)
     - [Get a Task](#get-a-task)
     - [Create an Evaluation Task](#create-an-evaluation-task)
+    - [Create a Decision Judge Evaluation Task](#create-a-decision-judge-evaluation-task)
     - [Create a Run-Experiment Task](#create-a-run-experiment-task)
     - [Update a Task](#update-a-task)
     - [Delete a Task](#delete-a-task)
@@ -278,17 +284,18 @@ if errors.Is(err, arize.ErrMultipleEndpointOverrides) { /* Region + SingleHost +
 
 Set `Config.Region` (or the `ARIZE_REGION` env var) to route the client at a specific Arize deployment region. Known regions:
 
-| Constant            | Value             |
-| ------------------- | ----------------- |
-| `RegionUSCentral`   | `us-central-1a`   |
-| `RegionEUWest`      | `eu-west-1a`      |
-| `RegionCACentral`   | `ca-central-1a`   |
-| `RegionUSEast`      | `us-east-1b`      |
+| Public constant | Value | Identifier alias |
+| --- | --- | --- |
+| `RegionUS` | `us-central-1a` | `RegionUSCentral` |
+| `RegionEU` | `eu-west-1a` | `RegionEUWest` |
+| `RegionCA` | `ca-central-1a` | `RegionCACentral` |
+
+`Config.Region` and `ARIZE_REGION` also accept `US`, `EU`, and `CA` without case sensitivity. The default uses the normal US GCP deployment. Choose the region where your account is hosted. The unfinished AWS US East deployment is not supported; `us-east-1b` and `us-east-1` are rejected.
 
 ```go
 client, err := arize.NewClient(arize.Config{
     APIKey: "<your-api-key>",
-    Region: arize.RegionEUWest,
+    Region: arize.RegionEU,
 })
 ```
 
@@ -324,6 +331,25 @@ client, _ = arize.NewClient(arize.Config{
     APIScheme: "http",
 })
 ```
+
+## Client Certificates (mTLS)
+
+If your Arize endpoint sits behind an ingress that requires mutual TLS, give the client a PEM certificate file and its PEM private key file. Set both fields, or both env vars. Setting only one returns `arize.ErrIncompleteClientCert`.
+
+```go
+client, err := arize.NewClient(arize.Config{
+    APIKey:     "<your-api-key>",
+    BaseDomain: "arize.example.com",
+    ClientCert: "/etc/arize/client.crt", // or ARIZE_CLIENT_CERT
+    ClientKey:  "/etc/arize/client.key", // or ARIZE_CLIENT_KEY
+    SSLCACert:  "/etc/arize/ca.crt",     // optional: CA that signed the server certificate
+})
+```
+
+- Both values are **file paths**, not PEM content. The certificate file may include the intermediate chain.
+- The private key must be unencrypted. Encrypted keys return an error.
+- The client logs a warning if the key file is accessible by group or others. Use `chmod 600`.
+- When neither field is set, the client does not present a certificate.
 
 ## Error Handling
 
@@ -883,9 +909,10 @@ err := client.Prompts.DeleteVersionLabel(ctx, prompts.DeleteVersionLabelRequest{
 
 ## Operations on Evaluators
 
-Use `client.Evaluators` to manage evaluators and their versions. Three evaluator
+Use `client.Evaluators` to manage evaluators and their versions. Four evaluator
 types are supported: `TEMPLATE` (LLM-based), `CODE` (managed built-in or custom Python),
-and `REMOTE` (customer-hosted HTTP endpoint via an EVALUATOR integration). `Space` is
+`REMOTE` (customer-hosted HTTP endpoint via an EVALUATOR integration), and
+`DECISION_JUDGE` (typed questions answered by a Decision Judge model). `Space` is
 required when `Evaluator` is a name.
 
 A full runnable example lives in [`examples/evaluators`](./examples/evaluators).
@@ -894,6 +921,29 @@ A full runnable example lives in [`examples/evaluators`](./examples/evaluators).
 
 ```go
 resp, err := client.Evaluators.List(ctx, evaluators.ListRequest{Limit: 25})
+```
+
+Decision Judge evaluators are listed only when `Type` is
+`evaluators.EvaluatorTypeDecisionJudge`; without `Type`, every other type is
+returned.
+
+```go
+judges, err := client.Evaluators.List(ctx, evaluators.ListRequest{Type: evaluators.EvaluatorTypeDecisionJudge})
+```
+
+### List Evaluator Templates
+
+Returns the built-in LLM-as-a-judge catalog. It is not paginated. To create an
+evaluator from one, map its `ColumnName` to `Config.Name`, and its `Template`,
+`ClassificationChoices`, `Direction`, and `DataGranularity` onto the same-named
+`Config` fields of `CreateTemplateEvaluator`. When the template's
+`DataGranularity` is `nil`, set it to `SPAN` or leave it unset.
+
+```go
+resp, err := client.Evaluators.ListTemplates(ctx)
+for _, t := range resp.EvaluatorTemplates {
+    fmt.Println(t.ColumnName, t.DisplayName)
+}
 ```
 
 ### Get an Evaluator
@@ -949,8 +999,8 @@ ev, err := client.Evaluators.CreateCodeEvaluator(ctx, evaluators.CreateCodeEvalu
 
 ### Create a Remote Evaluator
 
-Create a REMOTE evaluator backed by an existing EVALUATOR integration. Requires the
-`enableRemoteEvalTasks` feature flag on the account.
+Create a REMOTE evaluator backed by an existing EVALUATOR integration. Requires an
+Enterprise account.
 
 ```go
 ev, err := client.Evaluators.CreateRemoteEvaluator(ctx, evaluators.CreateRemoteEvaluatorRequest{
@@ -959,6 +1009,90 @@ ev, err := client.Evaluators.CreateRemoteEvaluator(ctx, evaluators.CreateRemoteE
     CommitMessage: "initial version",
     IntegrationID: "<evaluator-integration-id>",
 })
+```
+
+### Create a Decision Judge Evaluator
+
+A Decision Judge evaluator asks typed questions about each span and writes one
+result per question, named `eval.<evaluator name> <question name>.label` and
+`.score`. It runs on spans only, and Decision Judge must be enabled for the
+account. `AIIntegrationID` must point at an integration whose provider supports
+Decision Judge (for example OpenAI with `gpt-6-luna`, or a
+[Decision Judge integration](#create-a-decision-judge-integration)).
+
+Each `DecisionJudgeQuestionInput` sets exactly one of `Boolean`, `Choice`, or
+`Score`; the SDK sets the `type` discriminator:
+
+| Variant | Criteria | Notes |
+|---------|----------|-------|
+| `Boolean` | Optional `TrueMeans` / `FalseMeans` | A yes or no answer. Optional `Threshold` between 0 and 1, exclusive: the answer is `true` when the model's probability of `true` is at least this value. Defaults to `0.5` |
+| `Choice` | `Options`: 2 to 255 labels, each mapped to when it applies | One option from a fixed set |
+| `Score` | `Levels`: 2 to 10 descriptions, lowest first | Optional `Direction`, defaults to `MAXIMIZE` |
+
+```go
+trueMeans, falseMeans := "The reply fully resolves the issue", "The issue is still open after the reply"
+maximize := evaluators.OptimizationDirection("MAXIMIZE")
+
+ev, err := client.Evaluators.CreateDecisionJudgeEvaluator(ctx, evaluators.CreateDecisionJudgeEvaluatorRequest{
+    Name:          "support reply",
+    Space:         "<space-id-or-name>",
+    CommitMessage: "initial version",
+    Config: evaluators.DecisionJudgeConfigInput{
+        AIIntegrationID: "<ai-integration-id>",
+        ModelName:       "gpt-6-luna",
+        StateTemplate:   `{"input": "{input}", "output": "{output}"}`,
+        Questions: []evaluators.DecisionJudgeQuestionInput{
+            {Boolean: &evaluators.DecisionJudgeBooleanQuestionInput{
+                Name:         "resolved",
+                Instructions: "Does the reply resolve the customer's issue?",
+                Criteria: &evaluators.DecisionJudgeBooleanCriteriaInput{
+                    TrueMeans: &trueMeans, FalseMeans: &falseMeans,
+                },
+            }},
+            {Choice: &evaluators.DecisionJudgeChoiceQuestionInput{
+                Name:         "tone",
+                Instructions: "What is the tone of the reply?",
+                Criteria: evaluators.DecisionJudgeChoiceCriteriaInput{Options: map[string]string{
+                    "friendly": "Warm and polite",
+                    "neutral":  "Factual with no particular warmth",
+                    "rude":     "Dismissive or impolite",
+                }},
+            }},
+            {Score: &evaluators.DecisionJudgeScoreQuestionInput{
+                Name:         "helpfulness",
+                Instructions: "How helpful is the reply?",
+                Criteria: evaluators.DecisionJudgeScoreCriteriaInput{
+                    Levels: []string{"Not helpful", "Somewhat helpful", "Very helpful"},
+                },
+                Direction: &maximize,
+            }},
+        },
+    },
+})
+```
+
+On reads, each question is a oneOf. Unwrap it with `ValueByDiscriminator` and a
+type switch over `DecisionJudgeBooleanQuestion`, `DecisionJudgeChoiceQuestion`,
+and `DecisionJudgeScoreQuestion`.
+
+```go
+v, _ := ev.Version.ValueByDiscriminator()
+if dj, ok := v.(evaluators.EvaluatorVersionDecisionJudge); ok {
+    for _, q := range dj.DecisionJudgeConfig.Questions {
+        qv, err := q.ValueByDiscriminator()
+        if err != nil {
+            return err
+        }
+        switch q := qv.(type) {
+        case evaluators.DecisionJudgeBooleanQuestion:
+            fmt.Println(q.Name, q.Instructions)
+        case evaluators.DecisionJudgeChoiceQuestion:
+            fmt.Println(q.Name, q.Criteria.Options)
+        case evaluators.DecisionJudgeScoreQuestion:
+            fmt.Println(q.Name, q.Criteria.Levels)
+        }
+    }
+}
 ```
 
 ### Update an Evaluator
@@ -1020,6 +1154,49 @@ ver, err := client.Evaluators.CreateRemoteVersion(ctx, evaluators.CreateRemoteVe
     IntegrationID: "<evaluator-integration-id>",
 })
 ```
+
+### Create a Decision Judge Version
+
+The new version replaces the whole configuration, so pass every question it
+should ask. A name is looked up among Decision Judge evaluators.
+
+```go
+ver, err := client.Evaluators.CreateDecisionJudgeVersion(ctx, evaluators.CreateDecisionJudgeVersionRequest{
+    Evaluator:     "support reply",
+    Space:         "<space-id-or-name>",
+    CommitMessage: "drop the tone question",
+    Config: evaluators.DecisionJudgeConfigInput{
+        AIIntegrationID: "<ai-integration-id>",
+        ModelName:       "gpt-6-luna",
+        StateTemplate:   `{"input": "{input}", "output": "{output}"}`,
+        Questions: []evaluators.DecisionJudgeQuestionInput{
+            {Boolean: &evaluators.DecisionJudgeBooleanQuestionInput{
+                Name: "resolved", Instructions: "Does the reply resolve the customer's issue?",
+            }},
+        },
+    },
+})
+```
+
+To change one field of an existing version, convert what you read back into
+an input with `evaluators.DecisionJudgeConfigToInput`, edit it, and save it:
+
+```go
+config, err := evaluators.DecisionJudgeConfigToInput(current.DecisionJudgeConfig)
+if err != nil {
+    return err
+}
+config.ModelName = "gpt-6-luna"
+ver, err := client.Evaluators.CreateDecisionJudgeVersion(ctx, evaluators.CreateDecisionJudgeVersionRequest{
+    Evaluator:     "support reply",
+    Space:         "<space-id-or-name>",
+    CommitMessage: "same questions, new model",
+    Config:        config,
+})
+```
+
+Here `current` is the `evaluators.EvaluatorVersionDecisionJudge` you read with
+`GetVersion` and `AsEvaluatorVersionDecisionJudge`.
 
 ### Get a Version
 
@@ -1155,6 +1332,13 @@ A full runnable example lives in [`examples/aiintegrations`](./examples/aiintegr
 resp, err := client.AIIntegrations.List(ctx, aiintegrations.ListRequest{Limit: 25})
 ```
 
+TypeSafe AI, Perplexity, and Cloudflare integrations are used only by Decision
+Judge evaluators. They are listed only when `Provider` names them.
+
+```go
+cf, err := client.AIIntegrations.List(ctx, aiintegrations.ListRequest{Provider: aiintegrations.AIIntegrationProviderCloudflare})
+```
+
 ### Get an AI Integration
 
 ```go
@@ -1170,6 +1354,20 @@ ai, err := client.AIIntegrations.Create(ctx, aiintegrations.CreateRequest{
     Name:     "my-anthropic",
     Provider: aiintegrations.AIIntegrationProviderAnthropic,
     APIKey:   "<provider-api-key>",
+})
+```
+
+A Cloudflare integration (Decision Judge only) takes an API token and the
+32-character account ID as provider metadata.
+
+```go
+ai, err := client.AIIntegrations.Create(ctx, aiintegrations.CreateRequest{
+    Name:     "my-cloudflare",
+    Provider: aiintegrations.AIIntegrationProviderCloudflare,
+    APIKey:   "<cloudflare-api-token>",
+    ProviderMetadata: &aiintegrations.ProviderMetadata{
+        Cloudflare: &aiintegrations.CloudflareProviderMetadata{AccountId: "<32-character-account-id>"},
+    },
 })
 ```
 
@@ -1200,6 +1398,11 @@ resolving a name; an ID always works on its own.
 > **Alpha:** integrations are a pre-release feature. Every method emits a
 > one-time pre-release warning and the API may change in a backward-incompatible way.
 
+If you use the alpha `CreateLLM` or `UpdateLLM` methods, switch to the
+provider-specific methods and request types before upgrading. For OpenAI,
+use `CreateOpenAI` with `CreateOpenAIRequest` and `UpdateOpenAI` with
+`UpdateOpenAIRequest`.
+
 A full runnable example lives in [`examples/integrations`](./examples/integrations).
 
 ### List Integrations
@@ -1214,6 +1417,17 @@ resp, err := client.Integrations.List(ctx, integrations.ListRequest{Type: integr
 all, err := client.Integrations.List(ctx, integrations.ListRequest{})
 ```
 
+TypeSafe AI, Perplexity, and Cloudflare integrations are used only by Decision
+Judge evaluators. They are listed only when `Provider` names them; `Provider`
+implies the `LLM` type.
+
+```go
+cf, err := client.Integrations.List(ctx, integrations.ListRequest{Provider: integrations.LLMProviderCloudflare})
+```
+
+Unfiltered lists omit Azure OpenAI. To list those integrations, set `Provider` to
+`integrations.LLMProviderAzureOpenAI`.
+
 ### Get an Integration
 
 By ID, or by name plus `Type`.
@@ -1226,17 +1440,33 @@ it, err := client.Integrations.Get(ctx, integrations.GetRequest{
 
 ### Create an LLM Integration
 
-Set exactly one provider field on `CreateLLMConfig`; the SDK fills in the
-provider discriminator. All ten providers are supported: `OpenAI`,
+Use the matching `Create<Provider>` method for `OpenAI`, `AzureOpenAI`,
 `Anthropic`, `Gemini`, `AWSBedrock`, `Custom`, `VertexAI`, `NvidiaNIM`,
-`LiteLLM`, `Fireworks` and `TogetherAi`.
+`LiteLLM`, `Fireworks`, `TogetherAi`, `DeepSeek`, `TypeSafeAi`, `Perplexity`
+and `Cloudflare`. The SDK supplies the provider discriminator.
+
+For providers that expose `FunctionCallingEnabled` or
+`IsDefaultModelsEnabled`, use `integrations.BooleanEnabled` to send
+`true` and `integrations.BooleanDisabled` to send `false`. Leave the
+field at its zero value to use the server default.
 
 ```go
-it, err := client.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-    Name: "my-openai",
-    Config: integrations.CreateLLMConfig{
-        OpenAI: &integrations.CreateOpenAIConfig{APIKey: "<provider-api-key>"},
-    },
+it, err := client.Integrations.CreateOpenAI(ctx, integrations.CreateOpenAIRequest{
+    Name:                   "my-openai",
+    APIKey:                 "<provider-api-key>",
+    FunctionCallingEnabled: integrations.BooleanEnabled,
+})
+```
+
+Azure OpenAI requires an endpoint URL and at least one deployment name or
+`IsDefaultModelsEnabled: integrations.BooleanEnabled`. The API key is optional.
+
+```go
+it, err := client.Integrations.CreateAzureOpenAI(ctx, integrations.CreateAzureOpenAIRequest{
+    Name:       "my-azure-openai",
+    BaseURL:    "https://my-resource.openai.azure.com",
+    APIKey:     "<azure-api-key>",
+    ModelNames: []string{"my-gpt-4o-deployment"},
 })
 ```
 
@@ -1245,22 +1475,79 @@ reads the models the key can reach from the Fireworks account, so an
 integration created without `ModelNames` still has a selectable model list.
 
 ```go
-it, err := client.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
+it, err := client.Integrations.CreateFireworks(ctx, integrations.CreateFireworksRequest{
     Name: "my-fireworks",
-    Config: integrations.CreateLLMConfig{
-        Fireworks: &integrations.CreateFireworksConfig{APIKey: "<provider-api-key>"},
-    },
+    APIKey: "<provider-api-key>",
 })
 ```
 
 Together AI resolves its own model list the same way.
 
 ```go
-it, err := client.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
+it, err := client.Integrations.CreateTogetherAi(ctx, integrations.CreateTogetherAiRequest{
     Name: "my-together-ai",
-    Config: integrations.CreateLLMConfig{
-        TogetherAi: &integrations.CreateTogetherAiConfig{APIKey: "<provider-api-key>"},
+    APIKey: "<provider-api-key>",
+})
+```
+
+DeepSeek resolves its own model list the same way.
+
+```go
+it, err := client.Integrations.CreateDeepSeek(ctx, integrations.CreateDeepSeekRequest{
+    Name: "my-deepseek",
+    APIKey: "<provider-api-key>",
+})
+```
+
+A custom endpoint that requires mTLS takes a client certificate and its
+private key in PEM. Arize presents it to the model endpoint, the OAuth token
+endpoint, or both, and returns only its metadata on read. Rejected material
+returns a `*arize.BadRequestError` whose `Code` says why (for example `EXPIRED` or
+`KEY_DOES_NOT_MATCH`).
+
+```go
+it, err := client.Integrations.CreateCustom(ctx, integrations.CreateCustomRequest{
+    Name:    "my-mtls-endpoint",
+    BaseURL: "https://llm.internal.example.com/v1",
+    APIKey:  "<endpoint-api-key>",
+    ClientCertificate: &integrations.CreateClientCertificateInput{
+        CertificatePEM:       certPEM,
+        PrivateKeyPEM:        keyPEM,
+        ApplyToModelEndpoint: true,
     },
+})
+```
+
+### Create a Decision Judge Integration
+
+TypeSafe AI, Perplexity, and Cloudflare integrations are used only by
+[Decision Judge evaluators](#create-a-decision-judge-evaluator). They take an
+API key (and the 32-character `AccountID` for Cloudflare), with no base URL,
+headers, or model list. Creating one returns 400 when that provider is not
+enabled for the account.
+
+```go
+ts, err := client.Integrations.CreateTypeSafeAi(ctx, integrations.CreateTypeSafeAiRequest{
+    Name:   "my-type-safe-ai",
+    APIKey: "<api-key>",
+})
+
+pplx, err := client.Integrations.CreatePerplexity(ctx, integrations.CreatePerplexityRequest{
+    Name:   "my-perplexity",
+    APIKey: "<api-key>",
+})
+
+cf, err := client.Integrations.CreateCloudflare(ctx, integrations.CreateCloudflareRequest{
+    Name: "my-cloudflare",
+    APIKey: "<cloudflare-api-token>", AccountID: "<32-character-account-id>",
+})
+
+// Rotate the token or move to another account. The key cannot be cleared.
+newToken, newAccount := "<new-api-token>", "<new-32-character-account-id>"
+_, err = client.Integrations.UpdateCloudflare(ctx, integrations.UpdateCloudflareRequest{
+    Integration: "my-cloudflare",
+    APIKey: &newToken,
+    AccountID: &newAccount,
 })
 ```
 
@@ -1279,13 +1566,46 @@ it, err := client.Integrations.CreateAgent(ctx, integrations.CreateAgentRequest{
 
 ### Update an Integration
 
-Updates are split by type: `UpdateLLM` / `UpdateAgent`. Nil patch fields are
-preserved; nullable fields clear with a pointer-to-empty value (emits JSON null).
+Use a provider-specific method such as `UpdateOpenAI` for LLM integrations.
+The method must match the stored provider. Nil patch fields retain their
+stored values. For providers with optional API keys (Azure OpenAI, Custom, and
+NVIDIA NIM), a pointer to an empty key clears it. For Anthropic and NVIDIA NIM, a pointer
+to an empty base URL restores the provider default. Supply a non-blank value
+when replacing a required key or URL, Custom OAuth credentials, or Vertex AI
+project settings. If you need to identify the provider,
+call `Get`, unwrap the LLM integration with `AsLlmIntegration()`, and read
+`Config.Discriminator()` before choosing an update method. Use `UpdateAgent`
+for agent integrations.
 
 ```go
 newKey := "<new-key>"
-it, err := client.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
-    Integration: "my-openai", APIKey: &newKey,
+it, err := client.Integrations.UpdateOpenAI(ctx, integrations.UpdateOpenAIRequest{
+    Integration: "my-openai",
+    APIKey: &newKey,
+})
+```
+
+`UpdateAzureOpenAI` accepts a new non-blank endpoint. When changing the endpoint,
+re-enter or clear stored credentials. Pass a pointer to an empty map in
+`Headers` to clear all stored request headers. Keep at least one deployment
+name or the default model catalog enabled when updating model settings.
+
+```go
+deploymentNames := []string{"my-new-gpt-4o-deployment"}
+it, err := client.Integrations.UpdateAzureOpenAI(ctx, integrations.UpdateAzureOpenAIRequest{
+    Integration: "my-azure-openai",
+    ModelNames:  &deploymentNames,
+})
+```
+
+Replace a client certificate by sending new PEM material, change only its
+scopes by leaving the PEM fields empty, or remove it with
+`DeleteClientCertificate`.
+
+```go
+it, err := client.Integrations.UpdateCustom(ctx, integrations.UpdateCustomRequest{
+    Integration:             "my-mtls-endpoint",
+    DeleteClientCertificate: true,
 })
 ```
 
@@ -1495,7 +1815,14 @@ created, err := client.APIKeys.Create(ctx, apikeys.CreateRequest{
 
 ### Create a Service Key
 
-A key bound to a dedicated bot user scoped to one or more organizations and spaces.
+A key bound to a dedicated bot user. An Account Admin key may omit `Orgs` and inherits access to all organizations and spaces. Other roles require organization and space bindings.
+
+```go
+svc, err := client.APIKeys.CreateServiceKey(ctx, apikeys.CreateServiceKeyRequest{
+    Name: "account-admin",
+    AccountRole: apikeys.AssignPredefinedAccountRole(apikeys.AccountRoleAdmin),
+})
+```
 
 ```go
 svc, err := client.APIKeys.CreateServiceKey(ctx, apikeys.CreateServiceKeyRequest{
@@ -1786,8 +2113,8 @@ err := client.Users.ResetPassword(ctx, users.ResetPasswordRequest{UserID: "<user
 ## Operations on Tasks
 
 Use `client.Tasks` to manage tasks — automated jobs that evaluate data
-(`template_evaluation` / `code_evaluation`) or run experiments
-(`run_experiment`) — and their async runs.
+(`template_evaluation` / `code_evaluation` / `decision_judge_evaluation`) or
+run experiments (`run_experiment`) — and their async runs.
 
 > **Beta:** tasks are a pre-release feature. Every method emits a one-time
 > pre-release warning and the API may change in a backward-incompatible way.
@@ -1797,7 +2124,10 @@ A full runnable example lives in [`examples/tasks`](./examples/tasks).
 ### List Tasks
 
 `Space`, `Project`, and `Dataset` accept a name or ID and filter results;
-`Type` filters by task type.
+`Type` filters by task type. Without `Type`, the list leaves out
+`RUN_EXPERIMENT` and `DECISION_JUDGE_EVALUATION` tasks; set
+`Type: tasks.TaskTypeDecisionJudgeEvaluation` to list Decision Judge
+evaluation tasks. Name lookups find them either way.
 
 ```go
 resp, err := client.Tasks.List(ctx, tasks.ListRequest{
@@ -1874,6 +2204,48 @@ task, err := client.Tasks.CreateEvaluationTask(ctx, tasks.CreateEvaluationTaskRe
     },
 })
 ```
+
+### Create a Decision Judge Evaluation Task
+
+Creates a `decision_judge_evaluation` task, which runs Decision Judge
+evaluators (see [Create a Decision Judge Evaluator](#create-a-decision-judge-evaluator))
+on the spans of a project or on the experiments of a dataset. Set exactly
+one of `Project` or `Dataset`. A dataset task needs at least one entry in
+`ExperimentIDs`, and does not accept `SamplingRate` or `IsContinuous`. Every
+evaluator must be a Decision Judge evaluator. Only the span shape is
+supported, so there is no `QueryFilters` field. The server returns 403 when
+Decision Judge evaluators are not enabled for the account.
+
+```go
+task, err := client.Tasks.CreateDecisionJudgeEvaluationTask(ctx, tasks.CreateDecisionJudgeEvaluationTaskRequest{
+    Name:        "support-reply-judge",
+    Project:     "my-project",
+    Space:       "demo",
+    QueryFilter: "span_kind = 'LLM'",
+    Evaluators: []tasks.SpanEvaluatorInput{
+        {
+            EvaluatorID:    "<decision-judge-evaluator-id>",
+            ColumnMappings: map[string]string{"input": "attributes.input.value"},
+        },
+    },
+    SamplingRate: 0.5,
+    IsContinuous: true,
+})
+
+// Dataset target: evaluate the runs of one or more experiments.
+datasetTask, err := client.Tasks.CreateDecisionJudgeEvaluationTask(ctx, tasks.CreateDecisionJudgeEvaluationTaskRequest{
+    Name:          "support-reply-judge-experiments",
+    Dataset:       "my-dataset",
+    Space:         "demo",
+    ExperimentIDs: []string{"<experiment-id>"},
+    Evaluators: []tasks.SpanEvaluatorInput{
+        {EvaluatorID: "<decision-judge-evaluator-id>"},
+    },
+})
+```
+
+`Update`, `TriggerRun`, and the run methods work on these tasks as on other
+evaluation tasks. `TriggerRun` accepts `ExperimentIDs` only for a dataset task.
 
 ### Create a Run-Experiment Task
 
@@ -1993,8 +2365,8 @@ run, err := client.Tasks.CancelRun(ctx, tasks.CancelRunRequest{RunID: "<run-id>"
 
 ### Wait for a Run
 
-Polls until the run reaches a terminal state (completed, failed, or
-cancelled). Defaults: 5s poll interval, 10m timeout; on expiry the error
+Polls until the run reaches a terminal state (completed, failed,
+cancelled, or partial_completed). Defaults: 5s poll interval, 10m timeout; on expiry the error
 wraps `tasks.ErrWaitTimeout`.
 
 ```go
@@ -2073,3 +2445,46 @@ Join our community to connect with thousands of AI builders.
 - 🧑‍🏫 Deep dive into everything [Agents](http://arize.com/ai-agents/) and [LLM Evaluations](https://arize.com/llm-evaluation) on Arize's Learning Hubs.
 
 Copyright 2026 Arize AI, Inc. All Rights Reserved.
+
+## SAML identity providers
+
+Requires Enterprise account-admin access. All operations use the authenticated account.
+
+Use `client.SAMLIdentityProviders.List`, `Create`, `Get`, `Update`, `Delete`. Public request and response types are in `arize/samlidentityproviders`.
+
+```go
+page, err := client.SAMLIdentityProviders.List(ctx, samlidentityproviders.ListRequest{})
+if err != nil { return err }
+idp, err := client.SAMLIdentityProviders.Get(ctx, samlidentityproviders.GetRequest{IdentityProviderID: page.Data[0].Id})
+```
+
+Supply exactly one metadata source on create or validation. Update pointers preserve omission and explicit false. Setting `UpdateRequest.AllowLoginWithDefaults` to false disables default login and clears all defaults. A non-nil pointer to an empty default field sends null. Disable enforcement before deletion. File-managed configurations are read-only. Users and grants remain after deletion.
+
+### SAML role mappings
+
+Use `client.SAMLIdentityProviders.ListRoleMappings`, `AddRoleMapping`, `UpdateRoleMapping` and `RemoveRoleMapping`. Requests use `IdentityProviderID` and item writes use `MappingID`. Update pointer fields preserve on nil. A non-nil organization pointer with both IDs empty sends null. A role ID without an organization ID returns an error. Empty assignment lists clear those assignments. Removing the last required login or admin mapping fails.
+
+Mapping priority follows configuration order. For custom space roles and project roles, the first matching rule for each resource wins. Built-in space roles use the most permissive matching built-in role. Adding a mapping places it last; updating it preserves its position. Removing and re-adding it moves it to the end and can change effective roles for users who match multiple rules.
+
+For existing users, changes to stored role assignments apply at their next successful SAML login only when `SyncUserRoles` is true. Mapping changes do not revoke current sessions or API keys.
+
+For a mapping PATCH, keep these project-role states distinct. Use an initialized empty slice to clear assignments. A nil slice leaves this mapping unmanaged. With role sync enabled, manual project roles are preserved only when every mapping is unmanaged. A nil pointer leaves the mapping unchanged.
+
+```go
+request := samlidentityproviders.UpdateRoleMappingRequest{
+    IdentityProviderID: idpID,
+    MappingID: mappingID,
+}
+// Omit project_roles: leave the mapping unchanged.
+request.ProjectRoles = nil
+
+// Send project_roles: [] to manage and clear assignments.
+clearProjects := []samlidentityproviders.ProjectRole{}
+request.ProjectRoles = &clearProjects
+
+// Send project_roles: null to leave this mapping unmanaged.
+var unmanagedProjects []samlidentityproviders.ProjectRole
+request.ProjectRoles = &unmanagedProjects
+```
+
+`AddRoleMapping` accepts the same project-role values through `RoleMappingInput.ProjectRoles`. Omission and null both leave a new mapping unmanaged. An empty array enables management with no project assignments. A zero `OrganizationRole` omits the organization; this has the same effect as null when creating a mapping.

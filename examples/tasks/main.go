@@ -244,7 +244,7 @@ func triggerExperimentRun(ctx context.Context, client *arize.Client, task, space
 }
 
 // waitForRun polls the run until it reaches a terminal state (completed,
-// failed, or cancelled), then prints its statistics.
+// failed, cancelled, or partial_completed), then prints its statistics.
 func waitForRun(ctx context.Context, client *arize.Client, runID string) {
 	run, err := client.Tasks.WaitForRun(ctx, tasks.WaitForRunRequest{
 		RunID:        runID,

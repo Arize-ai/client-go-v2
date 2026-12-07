@@ -11,6 +11,7 @@ import (
 var (
 	ErrMissingAPIKey             = sdkconfig.ErrMissingAPIKey
 	ErrMultipleEndpointOverrides = sdkconfig.ErrMultipleEndpointOverrides
+	ErrIncompleteClientCert      = sdkconfig.ErrIncompleteClientCert
 )
 
 // ResourceNotFoundError is returned when a resource cannot be resolved by name.

@@ -48,9 +48,12 @@ const (
 	WebhookEventTypePromptVersionLabeled    WebhookEventType = generated.WebhookEventTypePROMPTVERSIONLABELED
 	WebhookEventTypePromptVersionUnlabeled  WebhookEventType = generated.WebhookEventTypePROMPTVERSIONUNLABELED
 	WebhookEventTypeEvaluatorVersionCreated WebhookEventType = generated.WebhookEventTypeEVALUATORVERSIONCREATED
+	WebhookEventTypeOnlineTaskRunFailed     WebhookEventType = generated.WebhookEventTypeONLINETASKRUNFAILED
 
-	WebhookSourceTypePrompt    WebhookSourceType = generated.WebhookSourceTypePROMPT
-	WebhookSourceTypeEvaluator WebhookSourceType = generated.WebhookSourceTypeEVALUATOR
+	WebhookSourceTypePrompt     WebhookSourceType = generated.WebhookSourceTypePROMPT
+	WebhookSourceTypeEvaluator  WebhookSourceType = generated.WebhookSourceTypeEVALUATOR
+	WebhookSourceTypeOnlineTask WebhookSourceType = generated.WebhookSourceTypeONLINETASK
+	WebhookSourceTypeSpace      WebhookSourceType = generated.WebhookSourceTypeSPACE
 )
 
 // ListRequest holds optional filters for listing webhooks.
@@ -189,8 +192,8 @@ type ListSubscriptionsRequest struct {
 	// Must be paired with SourceID. When both are empty, subscriptions from
 	// every readable source are returned.
 	SourceType WebhookSourceType
-	// SourceID, when non-empty, restricts results to one prompt or evaluator
-	// by strict ID. Must be paired with SourceType.
+	// SourceID, when non-empty, restricts results to one prompt, evaluator,
+	// evaluation task, or space by strict ID. Must be paired with SourceType.
 	SourceID string
 	// Limit is the optional maximum number of items to return (max 100). When
 	// zero, the SDK applies a default of 50.
@@ -200,9 +203,9 @@ type ListSubscriptionsRequest struct {
 	Cursor string
 }
 
-// CreateSubscriptionRequest subscribes a webhook to one event on one prompt
-// or evaluator. To deliver several events to the same webhook, create one
-// subscription per event.
+// CreateSubscriptionRequest subscribes a webhook to one event on one prompt,
+// evaluator, evaluation task, or space. To deliver several events to the same
+// webhook, create one subscription per event.
 type CreateSubscriptionRequest struct {
 	// Webhook accepts either a webhook name or ID. The webhook must belong to
 	// the source's organization.
@@ -212,7 +215,8 @@ type CreateSubscriptionRequest struct {
 	Organization string
 	// SourceType is the kind of resource to attach the webhook to.
 	SourceType WebhookSourceType
-	// SourceID is the strict ID of the prompt or evaluator.
+	// SourceID is the strict ID of the prompt, evaluator, evaluation task, or
+	// space.
 	SourceID string
 	// Event is the event to deliver. It must belong to SourceType.
 	Event WebhookEventType

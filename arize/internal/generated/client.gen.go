@@ -97,13 +97,17 @@ const (
 	AiIntegrationProviderANTHROPIC   AiIntegrationProvider = "ANTHROPIC"
 	AiIntegrationProviderAWSBEDROCK  AiIntegrationProvider = "AWS_BEDROCK"
 	AiIntegrationProviderAZUREOPENAI AiIntegrationProvider = "AZURE_OPEN_AI"
+	AiIntegrationProviderCLOUDFLARE  AiIntegrationProvider = "CLOUDFLARE"
 	AiIntegrationProviderCUSTOM      AiIntegrationProvider = "CUSTOM"
+	AiIntegrationProviderDEEPSEEK    AiIntegrationProvider = "DEEP_SEEK"
 	AiIntegrationProviderFIREWORKS   AiIntegrationProvider = "FIREWORKS"
 	AiIntegrationProviderGEMINI      AiIntegrationProvider = "GEMINI"
 	AiIntegrationProviderLITELLM     AiIntegrationProvider = "LITELLM"
 	AiIntegrationProviderNVIDIANIM   AiIntegrationProvider = "NVIDIA_NIM"
 	AiIntegrationProviderOPENAI      AiIntegrationProvider = "OPEN_AI"
+	AiIntegrationProviderPERPLEXITY  AiIntegrationProvider = "PERPLEXITY"
 	AiIntegrationProviderTOGETHERAI  AiIntegrationProvider = "TOGETHER_AI"
+	AiIntegrationProviderTYPESAFEAI  AiIntegrationProvider = "TYPE_SAFE_AI"
 	AiIntegrationProviderVERTEXAI    AiIntegrationProvider = "VERTEX_AI"
 )
 
@@ -116,7 +120,11 @@ func (e AiIntegrationProvider) Valid() bool {
 		return true
 	case AiIntegrationProviderAZUREOPENAI:
 		return true
+	case AiIntegrationProviderCLOUDFLARE:
+		return true
 	case AiIntegrationProviderCUSTOM:
+		return true
+	case AiIntegrationProviderDEEPSEEK:
 		return true
 	case AiIntegrationProviderFIREWORKS:
 		return true
@@ -128,9 +136,46 @@ func (e AiIntegrationProvider) Valid() bool {
 		return true
 	case AiIntegrationProviderOPENAI:
 		return true
+	case AiIntegrationProviderPERPLEXITY:
+		return true
 	case AiIntegrationProviderTOGETHERAI:
 		return true
+	case AiIntegrationProviderTYPESAFEAI:
+		return true
 	case AiIntegrationProviderVERTEXAI:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AlignmentFunction.
+const (
+	AlignmentFunctionEXACTMATCH AlignmentFunction = "EXACT_MATCH"
+)
+
+// Valid indicates whether the value is a known member of the AlignmentFunction enum.
+func (e AlignmentFunction) Valid() bool {
+	switch e {
+	case AlignmentFunctionEXACTMATCH:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for AlignmentPredictedEntityType.
+const (
+	AlignmentPredictedEntityTypeDATASETVERSION AlignmentPredictedEntityType = "DATASET_VERSION"
+	AlignmentPredictedEntityTypeEXPERIMENT     AlignmentPredictedEntityType = "EXPERIMENT"
+)
+
+// Valid indicates whether the value is a known member of the AlignmentPredictedEntityType enum.
+func (e AlignmentPredictedEntityType) Valid() bool {
+	switch e {
+	case AlignmentPredictedEntityTypeDATASETVERSION:
+		return true
+	case AlignmentPredictedEntityTypeEXPERIMENT:
 		return true
 	default:
 		return false
@@ -419,6 +464,21 @@ func (e AwsProviderMetadataKind) Valid() bool {
 	}
 }
 
+// Defines values for AzureOpenAiConfigProvider.
+const (
+	AzureOpenAiConfigProviderAZUREOPENAI AzureOpenAiConfigProvider = "AZURE_OPEN_AI"
+)
+
+// Valid indicates whether the value is a known member of the AzureOpenAiConfigProvider enum.
+func (e AzureOpenAiConfigProvider) Valid() bool {
+	switch e {
+	case AzureOpenAiConfigProviderAZUREOPENAI:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CategoricalAnnotationConfigType.
 const (
 	CategoricalAnnotationConfigTypeCATEGORICAL CategoricalAnnotationConfigType = "CATEGORICAL"
@@ -428,6 +488,96 @@ const (
 func (e CategoricalAnnotationConfigType) Valid() bool {
 	switch e {
 	case CategoricalAnnotationConfigTypeCATEGORICAL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ClientCertificateErrorCode.
+const (
+	ClientCertificateErrorCodeBINARYFORMAT                ClientCertificateErrorCode = "BINARY_FORMAT"
+	ClientCertificateErrorCodeCERTIFICATEINKEYFIELD       ClientCertificateErrorCode = "CERTIFICATE_IN_KEY_FIELD"
+	ClientCertificateErrorCodeENCRYPTEDKEYNEEDSPASSPHRASE ClientCertificateErrorCode = "ENCRYPTED_KEY_NEEDS_PASSPHRASE"
+	ClientCertificateErrorCodeEXPIRED                     ClientCertificateErrorCode = "EXPIRED"
+	ClientCertificateErrorCodeKEYDOESNOTMATCH             ClientCertificateErrorCode = "KEY_DOES_NOT_MATCH"
+	ClientCertificateErrorCodeKEYINCERTIFICATEFIELD       ClientCertificateErrorCode = "KEY_IN_CERTIFICATE_FIELD"
+	ClientCertificateErrorCodeLEAFISCA                    ClientCertificateErrorCode = "LEAF_IS_CA"
+	ClientCertificateErrorCodeLEAFKEYUSAGE                ClientCertificateErrorCode = "LEAF_KEY_USAGE"
+	ClientCertificateErrorCodeMULTIPLEKEYS                ClientCertificateErrorCode = "MULTIPLE_KEYS"
+	ClientCertificateErrorCodeNOTPEM                      ClientCertificateErrorCode = "NOT_PEM"
+	ClientCertificateErrorCodeNOTYETVALID                 ClientCertificateErrorCode = "NOT_YET_VALID"
+	ClientCertificateErrorCodeTOOLARGE                    ClientCertificateErrorCode = "TOO_LARGE"
+	ClientCertificateErrorCodeUNSUPPORTEDKEYENCRYPTION    ClientCertificateErrorCode = "UNSUPPORTED_KEY_ENCRYPTION"
+	ClientCertificateErrorCodeUNSUPPORTEDKEYTYPE          ClientCertificateErrorCode = "UNSUPPORTED_KEY_TYPE"
+	ClientCertificateErrorCodeWEAKKEY                     ClientCertificateErrorCode = "WEAK_KEY"
+	ClientCertificateErrorCodeWRONGPASSPHRASE             ClientCertificateErrorCode = "WRONG_PASSPHRASE"
+)
+
+// Valid indicates whether the value is a known member of the ClientCertificateErrorCode enum.
+func (e ClientCertificateErrorCode) Valid() bool {
+	switch e {
+	case ClientCertificateErrorCodeBINARYFORMAT:
+		return true
+	case ClientCertificateErrorCodeCERTIFICATEINKEYFIELD:
+		return true
+	case ClientCertificateErrorCodeENCRYPTEDKEYNEEDSPASSPHRASE:
+		return true
+	case ClientCertificateErrorCodeEXPIRED:
+		return true
+	case ClientCertificateErrorCodeKEYDOESNOTMATCH:
+		return true
+	case ClientCertificateErrorCodeKEYINCERTIFICATEFIELD:
+		return true
+	case ClientCertificateErrorCodeLEAFISCA:
+		return true
+	case ClientCertificateErrorCodeLEAFKEYUSAGE:
+		return true
+	case ClientCertificateErrorCodeMULTIPLEKEYS:
+		return true
+	case ClientCertificateErrorCodeNOTPEM:
+		return true
+	case ClientCertificateErrorCodeNOTYETVALID:
+		return true
+	case ClientCertificateErrorCodeTOOLARGE:
+		return true
+	case ClientCertificateErrorCodeUNSUPPORTEDKEYENCRYPTION:
+		return true
+	case ClientCertificateErrorCodeUNSUPPORTEDKEYTYPE:
+		return true
+	case ClientCertificateErrorCodeWEAKKEY:
+		return true
+	case ClientCertificateErrorCodeWRONGPASSPHRASE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CloudflareConfigProvider.
+const (
+	CloudflareConfigProviderCLOUDFLARE CloudflareConfigProvider = "CLOUDFLARE"
+)
+
+// Valid indicates whether the value is a known member of the CloudflareConfigProvider enum.
+func (e CloudflareConfigProvider) Valid() bool {
+	switch e {
+	case CloudflareConfigProviderCLOUDFLARE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CloudflareProviderMetadataKind.
+const (
+	CloudflareProviderMetadataKindCLOUDFLARE CloudflareProviderMetadataKind = "CLOUDFLARE"
+)
+
+// Valid indicates whether the value is a known member of the CloudflareProviderMetadataKind enum.
+func (e CloudflareProviderMetadataKind) Valid() bool {
+	switch e {
+	case CloudflareProviderMetadataKindCLOUDFLARE:
 		return true
 	default:
 		return false
@@ -539,6 +689,36 @@ func (e CreateAwsBedrockProxyWithHeadersAuthAuthType) Valid() bool {
 	}
 }
 
+// Defines values for CreateAzureOpenAiConfigProvider.
+const (
+	CreateAzureOpenAiConfigProviderAZUREOPENAI CreateAzureOpenAiConfigProvider = "AZURE_OPEN_AI"
+)
+
+// Valid indicates whether the value is a known member of the CreateAzureOpenAiConfigProvider enum.
+func (e CreateAzureOpenAiConfigProvider) Valid() bool {
+	switch e {
+	case CreateAzureOpenAiConfigProviderAZUREOPENAI:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateBarChartWidgetRequestType.
+const (
+	CreateBarChartWidgetRequestTypeBARCHART CreateBarChartWidgetRequestType = "BAR_CHART"
+)
+
+// Valid indicates whether the value is a known member of the CreateBarChartWidgetRequestType enum.
+func (e CreateBarChartWidgetRequestType) Valid() bool {
+	switch e {
+	case CreateBarChartWidgetRequestTypeBARCHART:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateCategoricalAnnotationConfigRequestAnnotationConfigType.
 const (
 	CreateCategoricalAnnotationConfigRequestAnnotationConfigTypeCATEGORICAL CreateCategoricalAnnotationConfigRequestAnnotationConfigType = "CATEGORICAL"
@@ -548,6 +728,21 @@ const (
 func (e CreateCategoricalAnnotationConfigRequestAnnotationConfigType) Valid() bool {
 	switch e {
 	case CreateCategoricalAnnotationConfigRequestAnnotationConfigTypeCATEGORICAL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateCloudflareConfigProvider.
+const (
+	CreateCloudflareConfigProviderCLOUDFLARE CreateCloudflareConfigProvider = "CLOUDFLARE"
+)
+
+// Valid indicates whether the value is a known member of the CreateCloudflareConfigProvider enum.
+func (e CreateCloudflareConfigProvider) Valid() bool {
+	switch e {
+	case CreateCloudflareConfigProviderCLOUDFLARE:
 		return true
 	default:
 		return false
@@ -614,6 +809,21 @@ func (e CreateCustomDefaultAuthAuthType) Valid() bool {
 	}
 }
 
+// Defines values for CreateCustomMetricMonitorRequestType.
+const (
+	CreateCustomMetricMonitorRequestTypeCUSTOMMETRIC CreateCustomMetricMonitorRequestType = "CUSTOM_METRIC"
+)
+
+// Valid indicates whether the value is a known member of the CreateCustomMetricMonitorRequestType enum.
+func (e CreateCustomMetricMonitorRequestType) Valid() bool {
+	switch e {
+	case CreateCustomMetricMonitorRequestTypeCUSTOMMETRIC:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateCustomOauth2ClientCredentialsAuthAuthType.
 const (
 	CreateCustomOauth2ClientCredentialsAuthAuthTypeOAUTH2CLIENTCREDENTIALS CreateCustomOauth2ClientCredentialsAuthAuthType = "OAUTH2_CLIENT_CREDENTIALS"
@@ -629,6 +839,96 @@ func (e CreateCustomOauth2ClientCredentialsAuthAuthType) Valid() bool {
 	}
 }
 
+// Defines values for CreateDataQualityMonitorRequestType.
+const (
+	CreateDataQualityMonitorRequestTypeDATAQUALITY CreateDataQualityMonitorRequestType = "DATA_QUALITY"
+)
+
+// Valid indicates whether the value is a known member of the CreateDataQualityMonitorRequestType enum.
+func (e CreateDataQualityMonitorRequestType) Valid() bool {
+	switch e {
+	case CreateDataQualityMonitorRequestTypeDATAQUALITY:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateDatasetColumnSourceFieldKind.
+const (
+	CreateDatasetColumnSourceFieldKindDATASETCOLUMN CreateDatasetColumnSourceFieldKind = "DATASET_COLUMN"
+)
+
+// Valid indicates whether the value is a known member of the CreateDatasetColumnSourceFieldKind enum.
+func (e CreateDatasetColumnSourceFieldKind) Valid() bool {
+	switch e {
+	case CreateDatasetColumnSourceFieldKindDATASETCOLUMN:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateDecisionJudgeEvaluationTaskRequestType.
+const (
+	CreateDecisionJudgeEvaluationTaskRequestTypeDECISIONJUDGEEVALUATION CreateDecisionJudgeEvaluationTaskRequestType = "DECISION_JUDGE_EVALUATION"
+)
+
+// Valid indicates whether the value is a known member of the CreateDecisionJudgeEvaluationTaskRequestType enum.
+func (e CreateDecisionJudgeEvaluationTaskRequestType) Valid() bool {
+	switch e {
+	case CreateDecisionJudgeEvaluationTaskRequestTypeDECISIONJUDGEEVALUATION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateDeepSeekConfigProvider.
+const (
+	CreateDeepSeekConfigProviderDEEPSEEK CreateDeepSeekConfigProvider = "DEEP_SEEK"
+)
+
+// Valid indicates whether the value is a known member of the CreateDeepSeekConfigProvider enum.
+func (e CreateDeepSeekConfigProvider) Valid() bool {
+	switch e {
+	case CreateDeepSeekConfigProviderDEEPSEEK:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateDriftMonitorRequestEnvironment.
+const (
+	CreateDriftMonitorRequestEnvironmentPRODUCTION CreateDriftMonitorRequestEnvironment = "PRODUCTION"
+)
+
+// Valid indicates whether the value is a known member of the CreateDriftMonitorRequestEnvironment enum.
+func (e CreateDriftMonitorRequestEnvironment) Valid() bool {
+	switch e {
+	case CreateDriftMonitorRequestEnvironmentPRODUCTION:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateDriftMonitorRequestType.
+const (
+	CreateDriftMonitorRequestTypeDRIFT CreateDriftMonitorRequestType = "DRIFT"
+)
+
+// Valid indicates whether the value is a known member of the CreateDriftMonitorRequestType enum.
+func (e CreateDriftMonitorRequestType) Valid() bool {
+	switch e {
+	case CreateDriftMonitorRequestTypeDRIFT:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateEvaluatorIntegrationRequestType.
 const (
 	CreateEvaluatorIntegrationRequestTypeEVALUATOR CreateEvaluatorIntegrationRequestType = "EVALUATOR"
@@ -638,6 +938,21 @@ const (
 func (e CreateEvaluatorIntegrationRequestType) Valid() bool {
 	switch e {
 	case CreateEvaluatorIntegrationRequestTypeEVALUATOR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateExperimentChartWidgetRequestType.
+const (
+	CreateExperimentChartWidgetRequestTypeEXPERIMENTCHART CreateExperimentChartWidgetRequestType = "EXPERIMENT_CHART"
+)
+
+// Valid indicates whether the value is a known member of the CreateExperimentChartWidgetRequestType enum.
+func (e CreateExperimentChartWidgetRequestType) Valid() bool {
+	switch e {
+	case CreateExperimentChartWidgetRequestTypeEXPERIMENTCHART:
 		return true
 	default:
 		return false
@@ -689,6 +1004,21 @@ func (e CreateGeminiConfigProvider) Valid() bool {
 	}
 }
 
+// Defines values for CreateLineChartWidgetRequestType.
+const (
+	CreateLineChartWidgetRequestTypeLINECHART CreateLineChartWidgetRequestType = "LINE_CHART"
+)
+
+// Valid indicates whether the value is a known member of the CreateLineChartWidgetRequestType enum.
+func (e CreateLineChartWidgetRequestType) Valid() bool {
+	switch e {
+	case CreateLineChartWidgetRequestTypeLINECHART:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateLiteLlmConfigProvider.
 const (
 	CreateLiteLlmConfigProviderLITELLM CreateLiteLlmConfigProvider = "LITELLM"
@@ -713,6 +1043,21 @@ const (
 func (e CreateLlmIntegrationRequestType) Valid() bool {
 	switch e {
 	case CreateLlmIntegrationRequestTypeLLM:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateNestedJsonFieldSourceFieldKind.
+const (
+	CreateNestedJsonFieldSourceFieldKindNESTEDJSONFIELD CreateNestedJsonFieldSourceFieldKind = "NESTED_JSON_FIELD"
+)
+
+// Valid indicates whether the value is a known member of the CreateNestedJsonFieldSourceFieldKind enum.
+func (e CreateNestedJsonFieldSourceFieldKind) Valid() bool {
+	switch e {
+	case CreateNestedJsonFieldSourceFieldKindNESTEDJSONFIELD:
 		return true
 	default:
 		return false
@@ -749,6 +1094,51 @@ func (e CreateOpenAiConfigProvider) Valid() bool {
 	}
 }
 
+// Defines values for CreatePerformanceMonitorRequestType.
+const (
+	CreatePerformanceMonitorRequestTypePERFORMANCE CreatePerformanceMonitorRequestType = "PERFORMANCE"
+)
+
+// Valid indicates whether the value is a known member of the CreatePerformanceMonitorRequestType enum.
+func (e CreatePerformanceMonitorRequestType) Valid() bool {
+	switch e {
+	case CreatePerformanceMonitorRequestTypePERFORMANCE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreatePerplexityConfigProvider.
+const (
+	CreatePerplexityConfigProviderPERPLEXITY CreatePerplexityConfigProvider = "PERPLEXITY"
+)
+
+// Valid indicates whether the value is a known member of the CreatePerplexityConfigProvider enum.
+func (e CreatePerplexityConfigProvider) Valid() bool {
+	switch e {
+	case CreatePerplexityConfigProviderPERPLEXITY:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreatePivotTableWidgetRequestType.
+const (
+	CreatePivotTableWidgetRequestTypePIVOTTABLE CreatePivotTableWidgetRequestType = "PIVOT_TABLE"
+)
+
+// Valid indicates whether the value is a known member of the CreatePivotTableWidgetRequestType enum.
+func (e CreatePivotTableWidgetRequestType) Valid() bool {
+	switch e {
+	case CreatePivotTableWidgetRequestTypePIVOTTABLE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateRunExperimentTaskRequestType.
 const (
 	CreateRunExperimentTaskRequestTypeRUNEXPERIMENT CreateRunExperimentTaskRequestType = "RUN_EXPERIMENT"
@@ -779,6 +1169,21 @@ func (e CreateServiceApiKeyRequestKeyType) Valid() bool {
 	}
 }
 
+// Defines values for CreateStatisticWidgetRequestType.
+const (
+	CreateStatisticWidgetRequestTypeSTATISTIC CreateStatisticWidgetRequestType = "STATISTIC"
+)
+
+// Valid indicates whether the value is a known member of the CreateStatisticWidgetRequestType enum.
+func (e CreateStatisticWidgetRequestType) Valid() bool {
+	switch e {
+	case CreateStatisticWidgetRequestTypeSTATISTIC:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateTemplateEvaluationTaskRequestType.
 const (
 	CreateTemplateEvaluationTaskRequestTypeTEMPLATEEVALUATION CreateTemplateEvaluationTaskRequestType = "TEMPLATE_EVALUATION"
@@ -794,6 +1199,21 @@ func (e CreateTemplateEvaluationTaskRequestType) Valid() bool {
 	}
 }
 
+// Defines values for CreateTextWidgetRequestType.
+const (
+	CreateTextWidgetRequestTypeTEXT CreateTextWidgetRequestType = "TEXT"
+)
+
+// Valid indicates whether the value is a known member of the CreateTextWidgetRequestType enum.
+func (e CreateTextWidgetRequestType) Valid() bool {
+	switch e {
+	case CreateTextWidgetRequestTypeTEXT:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for CreateTogetherAiConfigProvider.
 const (
 	CreateTogetherAiConfigProviderTOGETHERAI CreateTogetherAiConfigProvider = "TOGETHER_AI"
@@ -803,6 +1223,36 @@ const (
 func (e CreateTogetherAiConfigProvider) Valid() bool {
 	switch e {
 	case CreateTogetherAiConfigProviderTOGETHERAI:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTracingMonitorRequestType.
+const (
+	CreateTracingMonitorRequestTypeTRACING CreateTracingMonitorRequestType = "TRACING"
+)
+
+// Valid indicates whether the value is a known member of the CreateTracingMonitorRequestType enum.
+func (e CreateTracingMonitorRequestType) Valid() bool {
+	switch e {
+	case CreateTracingMonitorRequestTypeTRACING:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CreateTypeSafeAiConfigProvider.
+const (
+	CreateTypeSafeAiConfigProviderTYPESAFEAI CreateTypeSafeAiConfigProvider = "TYPE_SAFE_AI"
+)
+
+// Valid indicates whether the value is a known member of the CreateTypeSafeAiConfigProvider enum.
+func (e CreateTypeSafeAiConfigProvider) Valid() bool {
+	switch e {
+	case CreateTypeSafeAiConfigProviderTYPESAFEAI:
 		return true
 	default:
 		return false
@@ -878,6 +1328,21 @@ const (
 func (e CustomBaselineConfigType) Valid() bool {
 	switch e {
 	case CustomBaselineConfigTypeCUSTOMBASELINE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for CustomBaselineConfigInputType.
+const (
+	CustomBaselineConfigInputTypeCUSTOMBASELINE CustomBaselineConfigInputType = "CUSTOM_BASELINE"
+)
+
+// Valid indicates whether the value is a known member of the CustomBaselineConfigInputType enum.
+func (e CustomBaselineConfigInputType) Valid() bool {
+	switch e {
+	case CustomBaselineConfigInputTypeCUSTOMBASELINE:
 		return true
 	default:
 		return false
@@ -974,6 +1439,27 @@ func (e CustomOauth2ClientCredentialsAuthAuthType) Valid() bool {
 	}
 }
 
+// Defines values for DashboardStatus.
+const (
+	DashboardStatusACTIVE   DashboardStatus = "ACTIVE"
+	DashboardStatusDELETED  DashboardStatus = "DELETED"
+	DashboardStatusINACTIVE DashboardStatus = "INACTIVE"
+)
+
+// Valid indicates whether the value is a known member of the DashboardStatus enum.
+func (e DashboardStatus) Valid() bool {
+	switch e {
+	case DashboardStatusACTIVE:
+		return true
+	case DashboardStatusDELETED:
+		return true
+	case DashboardStatusINACTIVE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DataGranularity.
 const (
 	DataGranularitySESSION DataGranularity = "SESSION"
@@ -1055,6 +1541,111 @@ const (
 func (e DataQualityMonitorType) Valid() bool {
 	switch e {
 	case DataQualityMonitorTypeDATAQUALITY:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecisionJudgeBooleanQuestionType.
+const (
+	DecisionJudgeBooleanQuestionTypeBOOLEAN DecisionJudgeBooleanQuestionType = "BOOLEAN"
+)
+
+// Valid indicates whether the value is a known member of the DecisionJudgeBooleanQuestionType enum.
+func (e DecisionJudgeBooleanQuestionType) Valid() bool {
+	switch e {
+	case DecisionJudgeBooleanQuestionTypeBOOLEAN:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecisionJudgeBooleanQuestionInputType.
+const (
+	DecisionJudgeBooleanQuestionInputTypeBOOLEAN DecisionJudgeBooleanQuestionInputType = "BOOLEAN"
+)
+
+// Valid indicates whether the value is a known member of the DecisionJudgeBooleanQuestionInputType enum.
+func (e DecisionJudgeBooleanQuestionInputType) Valid() bool {
+	switch e {
+	case DecisionJudgeBooleanQuestionInputTypeBOOLEAN:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecisionJudgeChoiceQuestionType.
+const (
+	DecisionJudgeChoiceQuestionTypeCHOICE DecisionJudgeChoiceQuestionType = "CHOICE"
+)
+
+// Valid indicates whether the value is a known member of the DecisionJudgeChoiceQuestionType enum.
+func (e DecisionJudgeChoiceQuestionType) Valid() bool {
+	switch e {
+	case DecisionJudgeChoiceQuestionTypeCHOICE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecisionJudgeChoiceQuestionInputType.
+const (
+	DecisionJudgeChoiceQuestionInputTypeCHOICE DecisionJudgeChoiceQuestionInputType = "CHOICE"
+)
+
+// Valid indicates whether the value is a known member of the DecisionJudgeChoiceQuestionInputType enum.
+func (e DecisionJudgeChoiceQuestionInputType) Valid() bool {
+	switch e {
+	case DecisionJudgeChoiceQuestionInputTypeCHOICE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecisionJudgeScoreQuestionType.
+const (
+	DecisionJudgeScoreQuestionTypeSCORE DecisionJudgeScoreQuestionType = "SCORE"
+)
+
+// Valid indicates whether the value is a known member of the DecisionJudgeScoreQuestionType enum.
+func (e DecisionJudgeScoreQuestionType) Valid() bool {
+	switch e {
+	case DecisionJudgeScoreQuestionTypeSCORE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DecisionJudgeScoreQuestionInputType.
+const (
+	DecisionJudgeScoreQuestionInputTypeSCORE DecisionJudgeScoreQuestionInputType = "SCORE"
+)
+
+// Valid indicates whether the value is a known member of the DecisionJudgeScoreQuestionInputType enum.
+func (e DecisionJudgeScoreQuestionInputType) Valid() bool {
+	switch e {
+	case DecisionJudgeScoreQuestionInputTypeSCORE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeepSeekConfigProvider.
+const (
+	DeepSeekConfigProviderDEEPSEEK DeepSeekConfigProvider = "DEEP_SEEK"
+)
+
+// Valid indicates whether the value is a known member of the DeepSeekConfigProvider enum.
+func (e DeepSeekConfigProvider) Valid() bool {
+	switch e {
+	case DeepSeekConfigProviderDEEPSEEK:
 		return true
 	default:
 		return false
@@ -1172,6 +1763,21 @@ func (e DynamicRangeThresholdType) Valid() bool {
 	}
 }
 
+// Defines values for DynamicRangeThresholdInputType.
+const (
+	DynamicRangeThresholdInputTypeDYNAMICRANGE DynamicRangeThresholdInputType = "DYNAMIC_RANGE"
+)
+
+// Valid indicates whether the value is a known member of the DynamicRangeThresholdInputType enum.
+func (e DynamicRangeThresholdInputType) Valid() bool {
+	switch e {
+	case DynamicRangeThresholdInputTypeDYNAMICRANGE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DynamicSingleThresholdType.
 const (
 	DynamicSingleThresholdTypeDYNAMICSINGLE DynamicSingleThresholdType = "DYNAMIC_SINGLE"
@@ -1187,6 +1793,21 @@ func (e DynamicSingleThresholdType) Valid() bool {
 	}
 }
 
+// Defines values for DynamicSingleThresholdInputType.
+const (
+	DynamicSingleThresholdInputTypeDYNAMICSINGLE DynamicSingleThresholdInputType = "DYNAMIC_SINGLE"
+)
+
+// Valid indicates whether the value is a known member of the DynamicSingleThresholdInputType enum.
+func (e DynamicSingleThresholdInputType) Valid() bool {
+	switch e {
+	case DynamicSingleThresholdInputTypeDYNAMICSINGLE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EmailNotificationConfigType.
 const (
 	EmailNotificationConfigTypeEMAIL EmailNotificationConfigType = "EMAIL"
@@ -1196,6 +1817,45 @@ const (
 func (e EmailNotificationConfigType) Valid() bool {
 	switch e {
 	case EmailNotificationConfigTypeEMAIL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EmailNotificationConfigInputType.
+const (
+	EmailNotificationConfigInputTypeEMAIL EmailNotificationConfigInputType = "EMAIL"
+)
+
+// Valid indicates whether the value is a known member of the EmailNotificationConfigInputType enum.
+func (e EmailNotificationConfigInputType) Valid() bool {
+	switch e {
+	case EmailNotificationConfigInputTypeEMAIL:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvaluatorInputMode.
+const (
+	EvaluatorInputModeAUDIO    EvaluatorInputMode = "AUDIO"
+	EvaluatorInputModeDOCUMENT EvaluatorInputMode = "DOCUMENT"
+	EvaluatorInputModeIMAGE    EvaluatorInputMode = "IMAGE"
+	EvaluatorInputModeTEXT     EvaluatorInputMode = "TEXT"
+)
+
+// Valid indicates whether the value is a known member of the EvaluatorInputMode enum.
+func (e EvaluatorInputMode) Valid() bool {
+	switch e {
+	case EvaluatorInputModeAUDIO:
+		return true
+	case EvaluatorInputModeDOCUMENT:
+		return true
+	case EvaluatorInputModeIMAGE:
+		return true
+	case EvaluatorInputModeTEXT:
 		return true
 	default:
 		return false
@@ -1219,16 +1879,19 @@ func (e EvaluatorIntegrationType) Valid() bool {
 
 // Defines values for EvaluatorType.
 const (
-	EvaluatorTypeCODE     EvaluatorType = "CODE"
-	EvaluatorTypeHARNESS  EvaluatorType = "HARNESS"
-	EvaluatorTypeREMOTE   EvaluatorType = "REMOTE"
-	EvaluatorTypeTEMPLATE EvaluatorType = "TEMPLATE"
+	EvaluatorTypeCODE          EvaluatorType = "CODE"
+	EvaluatorTypeDECISIONJUDGE EvaluatorType = "DECISION_JUDGE"
+	EvaluatorTypeHARNESS       EvaluatorType = "HARNESS"
+	EvaluatorTypeREMOTE        EvaluatorType = "REMOTE"
+	EvaluatorTypeTEMPLATE      EvaluatorType = "TEMPLATE"
 )
 
 // Valid indicates whether the value is a known member of the EvaluatorType enum.
 func (e EvaluatorType) Valid() bool {
 	switch e {
 	case EvaluatorTypeCODE:
+		return true
+	case EvaluatorTypeDECISIONJUDGE:
 		return true
 	case EvaluatorTypeHARNESS:
 		return true
@@ -1250,6 +1913,21 @@ const (
 func (e EvaluatorVersionCodeType) Valid() bool {
 	switch e {
 	case EvaluatorVersionCodeTypeCODE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvaluatorVersionDecisionJudgeType.
+const (
+	EvaluatorVersionDecisionJudgeTypeDECISIONJUDGE EvaluatorVersionDecisionJudgeType = "DECISION_JUDGE"
+)
+
+// Valid indicates whether the value is a known member of the EvaluatorVersionDecisionJudgeType enum.
+func (e EvaluatorVersionDecisionJudgeType) Valid() bool {
+	switch e {
+	case EvaluatorVersionDecisionJudgeTypeDECISIONJUDGE:
 		return true
 	default:
 		return false
@@ -1373,6 +2051,21 @@ func (e FixedCustomBaselineWindowType) Valid() bool {
 	}
 }
 
+// Defines values for FixedCustomBaselineWindowInputType.
+const (
+	FixedCustomBaselineWindowInputTypeFIXED FixedCustomBaselineWindowInputType = "FIXED"
+)
+
+// Valid indicates whether the value is a known member of the FixedCustomBaselineWindowInputType enum.
+func (e FixedCustomBaselineWindowInputType) Valid() bool {
+	switch e {
+	case FixedCustomBaselineWindowInputTypeFIXED:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FreeformAnnotationConfigType.
 const (
 	FreeformAnnotationConfigTypeFREEFORM FreeformAnnotationConfigType = "FREEFORM"
@@ -1454,6 +2147,21 @@ func (e IntegrationNotificationConfigType) Valid() bool {
 	}
 }
 
+// Defines values for IntegrationNotificationConfigInputType.
+const (
+	IntegrationNotificationConfigInputTypeINTEGRATION IntegrationNotificationConfigInputType = "INTEGRATION"
+)
+
+// Valid indicates whether the value is a known member of the IntegrationNotificationConfigInputType enum.
+func (e IntegrationNotificationConfigInputType) Valid() bool {
+	switch e {
+	case IntegrationNotificationConfigInputTypeINTEGRATION:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for IntegrationType.
 const (
 	IntegrationTypeAGENT     IntegrationType = "AGENT"
@@ -1490,6 +2198,30 @@ func (e InviteMode) Valid() bool {
 	case InviteModeNONE:
 		return true
 	case InviteModeTEMPORARYPASSWORD:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for LineChartType.
+const (
+	LineChartTypeDRIFT   LineChartType = "DRIFT"
+	LineChartTypeLINE    LineChartType = "LINE"
+	LineChartTypeMONITOR LineChartType = "MONITOR"
+	LineChartTypeSCATTER LineChartType = "SCATTER"
+)
+
+// Valid indicates whether the value is a known member of the LineChartType enum.
+func (e LineChartType) Valid() bool {
+	switch e {
+	case LineChartTypeDRIFT:
+		return true
+	case LineChartTypeLINE:
+		return true
+	case LineChartTypeMONITOR:
+		return true
+	case LineChartTypeSCATTER:
 		return true
 	default:
 		return false
@@ -1558,16 +2290,21 @@ func (e LlmIntegrationType) Valid() bool {
 
 // Defines values for LlmIntegrationProvider.
 const (
-	LlmIntegrationProviderANTHROPIC  LlmIntegrationProvider = "ANTHROPIC"
-	LlmIntegrationProviderAWSBEDROCK LlmIntegrationProvider = "AWS_BEDROCK"
-	LlmIntegrationProviderCUSTOM     LlmIntegrationProvider = "CUSTOM"
-	LlmIntegrationProviderFIREWORKS  LlmIntegrationProvider = "FIREWORKS"
-	LlmIntegrationProviderGEMINI     LlmIntegrationProvider = "GEMINI"
-	LlmIntegrationProviderLITELLM    LlmIntegrationProvider = "LITELLM"
-	LlmIntegrationProviderNVIDIANIM  LlmIntegrationProvider = "NVIDIA_NIM"
-	LlmIntegrationProviderOPENAI     LlmIntegrationProvider = "OPEN_AI"
-	LlmIntegrationProviderTOGETHERAI LlmIntegrationProvider = "TOGETHER_AI"
-	LlmIntegrationProviderVERTEXAI   LlmIntegrationProvider = "VERTEX_AI"
+	LlmIntegrationProviderANTHROPIC   LlmIntegrationProvider = "ANTHROPIC"
+	LlmIntegrationProviderAWSBEDROCK  LlmIntegrationProvider = "AWS_BEDROCK"
+	LlmIntegrationProviderAZUREOPENAI LlmIntegrationProvider = "AZURE_OPEN_AI"
+	LlmIntegrationProviderCLOUDFLARE  LlmIntegrationProvider = "CLOUDFLARE"
+	LlmIntegrationProviderCUSTOM      LlmIntegrationProvider = "CUSTOM"
+	LlmIntegrationProviderDEEPSEEK    LlmIntegrationProvider = "DEEP_SEEK"
+	LlmIntegrationProviderFIREWORKS   LlmIntegrationProvider = "FIREWORKS"
+	LlmIntegrationProviderGEMINI      LlmIntegrationProvider = "GEMINI"
+	LlmIntegrationProviderLITELLM     LlmIntegrationProvider = "LITELLM"
+	LlmIntegrationProviderNVIDIANIM   LlmIntegrationProvider = "NVIDIA_NIM"
+	LlmIntegrationProviderOPENAI      LlmIntegrationProvider = "OPEN_AI"
+	LlmIntegrationProviderPERPLEXITY  LlmIntegrationProvider = "PERPLEXITY"
+	LlmIntegrationProviderTOGETHERAI  LlmIntegrationProvider = "TOGETHER_AI"
+	LlmIntegrationProviderTYPESAFEAI  LlmIntegrationProvider = "TYPE_SAFE_AI"
+	LlmIntegrationProviderVERTEXAI    LlmIntegrationProvider = "VERTEX_AI"
 )
 
 // Valid indicates whether the value is a known member of the LlmIntegrationProvider enum.
@@ -1577,7 +2314,13 @@ func (e LlmIntegrationProvider) Valid() bool {
 		return true
 	case LlmIntegrationProviderAWSBEDROCK:
 		return true
+	case LlmIntegrationProviderAZUREOPENAI:
+		return true
+	case LlmIntegrationProviderCLOUDFLARE:
+		return true
 	case LlmIntegrationProviderCUSTOM:
+		return true
+	case LlmIntegrationProviderDEEPSEEK:
 		return true
 	case LlmIntegrationProviderFIREWORKS:
 		return true
@@ -1589,7 +2332,11 @@ func (e LlmIntegrationProvider) Valid() bool {
 		return true
 	case LlmIntegrationProviderOPENAI:
 		return true
+	case LlmIntegrationProviderPERPLEXITY:
+		return true
 	case LlmIntegrationProviderTOGETHERAI:
+		return true
+	case LlmIntegrationProviderTYPESAFEAI:
 		return true
 	case LlmIntegrationProviderVERTEXAI:
 		return true
@@ -1700,6 +2447,21 @@ func (e ManualRangeThresholdType) Valid() bool {
 	}
 }
 
+// Defines values for ManualRangeThresholdInputType.
+const (
+	ManualRangeThresholdInputTypeMANUALRANGE ManualRangeThresholdInputType = "MANUAL_RANGE"
+)
+
+// Valid indicates whether the value is a known member of the ManualRangeThresholdInputType enum.
+func (e ManualRangeThresholdInputType) Valid() bool {
+	switch e {
+	case ManualRangeThresholdInputTypeMANUALRANGE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ManualSingleThresholdType.
 const (
 	ManualSingleThresholdTypeMANUALSINGLE ManualSingleThresholdType = "MANUAL_SINGLE"
@@ -1709,6 +2471,21 @@ const (
 func (e ManualSingleThresholdType) Valid() bool {
 	switch e {
 	case ManualSingleThresholdTypeMANUALSINGLE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ManualSingleThresholdInputType.
+const (
+	ManualSingleThresholdInputTypeMANUALSINGLE ManualSingleThresholdInputType = "MANUAL_SINGLE"
+)
+
+// Valid indicates whether the value is a known member of the ManualSingleThresholdInputType enum.
+func (e ManualSingleThresholdInputType) Valid() bool {
+	switch e {
+	case ManualSingleThresholdInputTypeMANUALSINGLE:
 		return true
 	default:
 		return false
@@ -1739,6 +2516,63 @@ func (e MessageRole) Valid() bool {
 	}
 }
 
+// Defines values for MlDimensionCategory.
+const (
+	MlDimensionCategoryACTUALS          MlDimensionCategory = "ACTUALS"
+	MlDimensionCategoryACTUALSCLASS     MlDimensionCategory = "ACTUALS_CLASS"
+	MlDimensionCategoryACTUALSSCORE     MlDimensionCategory = "ACTUALS_SCORE"
+	MlDimensionCategoryFEATURELABEL     MlDimensionCategory = "FEATURE_LABEL"
+	MlDimensionCategoryPREDICTIONS      MlDimensionCategory = "PREDICTIONS"
+	MlDimensionCategoryPREDICTIONSCLASS MlDimensionCategory = "PREDICTIONS_CLASS"
+	MlDimensionCategoryPREDICTIONSSCORE MlDimensionCategory = "PREDICTIONS_SCORE"
+	MlDimensionCategoryTAG              MlDimensionCategory = "TAG"
+)
+
+// Valid indicates whether the value is a known member of the MlDimensionCategory enum.
+func (e MlDimensionCategory) Valid() bool {
+	switch e {
+	case MlDimensionCategoryACTUALS:
+		return true
+	case MlDimensionCategoryACTUALSCLASS:
+		return true
+	case MlDimensionCategoryACTUALSSCORE:
+		return true
+	case MlDimensionCategoryFEATURELABEL:
+		return true
+	case MlDimensionCategoryPREDICTIONS:
+		return true
+	case MlDimensionCategoryPREDICTIONSCLASS:
+		return true
+	case MlDimensionCategoryPREDICTIONSSCORE:
+		return true
+	case MlDimensionCategoryTAG:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MlMonitorEnvironment.
+const (
+	MlMonitorEnvironmentPRODUCTION MlMonitorEnvironment = "PRODUCTION"
+	MlMonitorEnvironmentTRAINING   MlMonitorEnvironment = "TRAINING"
+	MlMonitorEnvironmentVALIDATION MlMonitorEnvironment = "VALIDATION"
+)
+
+// Valid indicates whether the value is a known member of the MlMonitorEnvironment enum.
+func (e MlMonitorEnvironment) Valid() bool {
+	switch e {
+	case MlMonitorEnvironmentPRODUCTION:
+		return true
+	case MlMonitorEnvironmentTRAINING:
+		return true
+	case MlMonitorEnvironmentVALIDATION:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ModelBaselineConfigType.
 const (
 	ModelBaselineConfigTypeMODELBASELINE ModelBaselineConfigType = "MODEL_BASELINE"
@@ -1748,6 +2582,57 @@ const (
 func (e ModelBaselineConfigType) Valid() bool {
 	switch e {
 	case ModelBaselineConfigTypeMODELBASELINE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ModelBaselineConfigInputType.
+const (
+	ModelBaselineConfigInputTypeMODELBASELINE ModelBaselineConfigInputType = "MODEL_BASELINE"
+)
+
+// Valid indicates whether the value is a known member of the ModelBaselineConfigInputType enum.
+func (e ModelBaselineConfigInputType) Valid() bool {
+	switch e {
+	case ModelBaselineConfigInputTypeMODELBASELINE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MonitorFilterInputOperator.
+const (
+	MonitorFilterInputOperatorCONTAINS           MonitorFilterInputOperator = "CONTAINS"
+	MonitorFilterInputOperatorCONTAINSSTRING     MonitorFilterInputOperator = "CONTAINS_STRING"
+	MonitorFilterInputOperatorEQUALS             MonitorFilterInputOperator = "EQUALS"
+	MonitorFilterInputOperatorGREATERTHAN        MonitorFilterInputOperator = "GREATER_THAN"
+	MonitorFilterInputOperatorGREATERTHANOREQUAL MonitorFilterInputOperator = "GREATER_THAN_OR_EQUAL"
+	MonitorFilterInputOperatorLESSTHAN           MonitorFilterInputOperator = "LESS_THAN"
+	MonitorFilterInputOperatorLESSTHANOREQUAL    MonitorFilterInputOperator = "LESS_THAN_OR_EQUAL"
+	MonitorFilterInputOperatorNOTEQUALS          MonitorFilterInputOperator = "NOT_EQUALS"
+)
+
+// Valid indicates whether the value is a known member of the MonitorFilterInputOperator enum.
+func (e MonitorFilterInputOperator) Valid() bool {
+	switch e {
+	case MonitorFilterInputOperatorCONTAINS:
+		return true
+	case MonitorFilterInputOperatorCONTAINSSTRING:
+		return true
+	case MonitorFilterInputOperatorEQUALS:
+		return true
+	case MonitorFilterInputOperatorGREATERTHAN:
+		return true
+	case MonitorFilterInputOperatorGREATERTHANOREQUAL:
+		return true
+	case MonitorFilterInputOperatorLESSTHAN:
+		return true
+	case MonitorFilterInputOperatorLESSTHANOREQUAL:
+		return true
+	case MonitorFilterInputOperatorNOTEQUALS:
 		return true
 	default:
 		return false
@@ -1811,6 +2696,21 @@ const (
 func (e MovingCustomBaselineWindowType) Valid() bool {
 	switch e {
 	case MovingCustomBaselineWindowTypeMOVING:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MovingCustomBaselineWindowInputType.
+const (
+	MovingCustomBaselineWindowInputTypeMOVING MovingCustomBaselineWindowInputType = "MOVING"
+)
+
+// Valid indicates whether the value is a known member of the MovingCustomBaselineWindowInputType enum.
+func (e MovingCustomBaselineWindowInputType) Valid() bool {
+	switch e {
+	case MovingCustomBaselineWindowInputTypeMOVING:
 		return true
 	default:
 		return false
@@ -2039,6 +2939,123 @@ func (e PerformanceMetric) Valid() bool {
 	}
 }
 
+// Defines values for PerformanceMetricInput.
+const (
+	PerformanceMetricInputACCURACY               PerformanceMetricInput = "ACCURACY"
+	PerformanceMetricInputACTUALSAVERAGE         PerformanceMetricInput = "ACTUALS_AVERAGE"
+	PerformanceMetricInputAUC                    PerformanceMetricInput = "AUC"
+	PerformanceMetricInputCALIBRATION            PerformanceMetricInput = "CALIBRATION"
+	PerformanceMetricInputF1                     PerformanceMetricInput = "F_1"
+	PerformanceMetricInputFALSENEGATIVEDENSITY   PerformanceMetricInput = "FALSE_NEGATIVE_DENSITY"
+	PerformanceMetricInputFALSENEGATIVERATE      PerformanceMetricInput = "FALSE_NEGATIVE_RATE"
+	PerformanceMetricInputFALSEPOSITIVERATE      PerformanceMetricInput = "FALSE_POSITIVE_RATE"
+	PerformanceMetricInputGROUPAUC               PerformanceMetricInput = "GROUP_AUC"
+	PerformanceMetricInputLOGLOSS                PerformanceMetricInput = "LOG_LOSS"
+	PerformanceMetricInputMACROAVERAGEDPRECISION PerformanceMetricInput = "MACRO_AVERAGED_PRECISION"
+	PerformanceMetricInputMACROAVERAGEDRECALL    PerformanceMetricInput = "MACRO_AVERAGED_RECALL"
+	PerformanceMetricInputMAE                    PerformanceMetricInput = "MAE"
+	PerformanceMetricInputMAPE                   PerformanceMetricInput = "MAPE"
+	PerformanceMetricInputMEANERROR              PerformanceMetricInput = "MEAN_ERROR"
+	PerformanceMetricInputMICROAVERAGEDPRECISION PerformanceMetricInput = "MICRO_AVERAGED_PRECISION"
+	PerformanceMetricInputMICROAVERAGEDRECALL    PerformanceMetricInput = "MICRO_AVERAGED_RECALL"
+	PerformanceMetricInputMRR                    PerformanceMetricInput = "MRR"
+	PerformanceMetricInputMSE                    PerformanceMetricInput = "MSE"
+	PerformanceMetricInputMULTICLASSPRECISION    PerformanceMetricInput = "MULTI_CLASS_PRECISION"
+	PerformanceMetricInputMULTICLASSRECALL       PerformanceMetricInput = "MULTI_CLASS_RECALL"
+	PerformanceMetricInputNDCG                   PerformanceMetricInput = "NDCG"
+	PerformanceMetricInputPRAUC                  PerformanceMetricInput = "PR_AUC"
+	PerformanceMetricInputPRECISION              PerformanceMetricInput = "PRECISION"
+	PerformanceMetricInputPREDICTIONAVERAGE      PerformanceMetricInput = "PREDICTION_AVERAGE"
+	PerformanceMetricInputRANKINGMAP             PerformanceMetricInput = "RANKING_MAP"
+	PerformanceMetricInputRANKINGPRECISION       PerformanceMetricInput = "RANKING_PRECISION"
+	PerformanceMetricInputRANKINGRECALL          PerformanceMetricInput = "RANKING_RECALL"
+	PerformanceMetricInputRECALL                 PerformanceMetricInput = "RECALL"
+	PerformanceMetricInputRMSE                   PerformanceMetricInput = "RMSE"
+	PerformanceMetricInputRSQUARED               PerformanceMetricInput = "R_SQUARED"
+	PerformanceMetricInputSENSITIVITY            PerformanceMetricInput = "SENSITIVITY"
+	PerformanceMetricInputSMAPE                  PerformanceMetricInput = "SMAPE"
+	PerformanceMetricInputSPECIFICITY            PerformanceMetricInput = "SPECIFICITY"
+	PerformanceMetricInputWAPE                   PerformanceMetricInput = "WAPE"
+)
+
+// Valid indicates whether the value is a known member of the PerformanceMetricInput enum.
+func (e PerformanceMetricInput) Valid() bool {
+	switch e {
+	case PerformanceMetricInputACCURACY:
+		return true
+	case PerformanceMetricInputACTUALSAVERAGE:
+		return true
+	case PerformanceMetricInputAUC:
+		return true
+	case PerformanceMetricInputCALIBRATION:
+		return true
+	case PerformanceMetricInputF1:
+		return true
+	case PerformanceMetricInputFALSENEGATIVEDENSITY:
+		return true
+	case PerformanceMetricInputFALSENEGATIVERATE:
+		return true
+	case PerformanceMetricInputFALSEPOSITIVERATE:
+		return true
+	case PerformanceMetricInputGROUPAUC:
+		return true
+	case PerformanceMetricInputLOGLOSS:
+		return true
+	case PerformanceMetricInputMACROAVERAGEDPRECISION:
+		return true
+	case PerformanceMetricInputMACROAVERAGEDRECALL:
+		return true
+	case PerformanceMetricInputMAE:
+		return true
+	case PerformanceMetricInputMAPE:
+		return true
+	case PerformanceMetricInputMEANERROR:
+		return true
+	case PerformanceMetricInputMICROAVERAGEDPRECISION:
+		return true
+	case PerformanceMetricInputMICROAVERAGEDRECALL:
+		return true
+	case PerformanceMetricInputMRR:
+		return true
+	case PerformanceMetricInputMSE:
+		return true
+	case PerformanceMetricInputMULTICLASSPRECISION:
+		return true
+	case PerformanceMetricInputMULTICLASSRECALL:
+		return true
+	case PerformanceMetricInputNDCG:
+		return true
+	case PerformanceMetricInputPRAUC:
+		return true
+	case PerformanceMetricInputPRECISION:
+		return true
+	case PerformanceMetricInputPREDICTIONAVERAGE:
+		return true
+	case PerformanceMetricInputRANKINGMAP:
+		return true
+	case PerformanceMetricInputRANKINGPRECISION:
+		return true
+	case PerformanceMetricInputRANKINGRECALL:
+		return true
+	case PerformanceMetricInputRECALL:
+		return true
+	case PerformanceMetricInputRMSE:
+		return true
+	case PerformanceMetricInputRSQUARED:
+		return true
+	case PerformanceMetricInputSENSITIVITY:
+		return true
+	case PerformanceMetricInputSMAPE:
+		return true
+	case PerformanceMetricInputSPECIFICITY:
+		return true
+	case PerformanceMetricInputWAPE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PerformanceMonitorType.
 const (
 	PerformanceMonitorTypePERFORMANCE PerformanceMonitorType = "PERFORMANCE"
@@ -2154,6 +3171,7 @@ const (
 	PermissionPROJECTSPANANNOTATE             Permission = "PROJECT_SPAN_ANNOTATE"
 	PermissionPROJECTSPANCREATE               Permission = "PROJECT_SPAN_CREATE"
 	PermissionPROJECTSPANDELETE               Permission = "PROJECT_SPAN_DELETE"
+	PermissionPROJECTSPANEVALFEEDBACKUPDATE   Permission = "PROJECT_SPAN_EVAL_FEEDBACK_UPDATE"
 	PermissionPROJECTSPANREAD                 Permission = "PROJECT_SPAN_READ"
 	PermissionPROJECTSPANUPDATE               Permission = "PROJECT_SPAN_UPDATE"
 	PermissionPROJECTUPDATE                   Permission = "PROJECT_UPDATE"
@@ -2407,6 +3425,8 @@ func (e Permission) Valid() bool {
 		return true
 	case PermissionPROJECTSPANDELETE:
 		return true
+	case PermissionPROJECTSPANEVALFEEDBACKUPDATE:
+		return true
 	case PermissionPROJECTSPANREAD:
 		return true
 	case PermissionPROJECTSPANUPDATE:
@@ -2510,6 +3530,21 @@ func (e Permission) Valid() bool {
 	case PermissionUSERREAD:
 		return true
 	case PermissionUSERUPDATE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PerplexityConfigProvider.
+const (
+	PerplexityConfigProviderPERPLEXITY PerplexityConfigProvider = "PERPLEXITY"
+)
+
+// Valid indicates whether the value is a known member of the PerplexityConfigProvider enum.
+func (e PerplexityConfigProvider) Valid() bool {
+	switch e {
+	case PerplexityConfigProviderPERPLEXITY:
 		return true
 	default:
 		return false
@@ -2812,11 +3847,12 @@ func (e TagColor) Valid() bool {
 
 // Defines values for TaskRunStatus.
 const (
-	TaskRunStatusCANCELLED TaskRunStatus = "CANCELLED"
-	TaskRunStatusCOMPLETED TaskRunStatus = "COMPLETED"
-	TaskRunStatusFAILED    TaskRunStatus = "FAILED"
-	TaskRunStatusPENDING   TaskRunStatus = "PENDING"
-	TaskRunStatusRUNNING   TaskRunStatus = "RUNNING"
+	TaskRunStatusCANCELLED        TaskRunStatus = "CANCELLED"
+	TaskRunStatusCOMPLETED        TaskRunStatus = "COMPLETED"
+	TaskRunStatusFAILED           TaskRunStatus = "FAILED"
+	TaskRunStatusPARTIALCOMPLETED TaskRunStatus = "PARTIAL_COMPLETED"
+	TaskRunStatusPENDING          TaskRunStatus = "PENDING"
+	TaskRunStatusRUNNING          TaskRunStatus = "RUNNING"
 )
 
 // Valid indicates whether the value is a known member of the TaskRunStatus enum.
@@ -2827,6 +3863,8 @@ func (e TaskRunStatus) Valid() bool {
 	case TaskRunStatusCOMPLETED:
 		return true
 	case TaskRunStatusFAILED:
+		return true
+	case TaskRunStatusPARTIALCOMPLETED:
 		return true
 	case TaskRunStatusPENDING:
 		return true
@@ -2839,15 +3877,18 @@ func (e TaskRunStatus) Valid() bool {
 
 // Defines values for TaskType.
 const (
-	TaskTypeCODEEVALUATION     TaskType = "CODE_EVALUATION"
-	TaskTypeRUNEXPERIMENT      TaskType = "RUN_EXPERIMENT"
-	TaskTypeTEMPLATEEVALUATION TaskType = "TEMPLATE_EVALUATION"
+	TaskTypeCODEEVALUATION          TaskType = "CODE_EVALUATION"
+	TaskTypeDECISIONJUDGEEVALUATION TaskType = "DECISION_JUDGE_EVALUATION"
+	TaskTypeRUNEXPERIMENT           TaskType = "RUN_EXPERIMENT"
+	TaskTypeTEMPLATEEVALUATION      TaskType = "TEMPLATE_EVALUATION"
 )
 
 // Valid indicates whether the value is a known member of the TaskType enum.
 func (e TaskType) Valid() bool {
 	switch e {
 	case TaskTypeCODEEVALUATION:
+		return true
+	case TaskTypeDECISIONJUDGEEVALUATION:
 		return true
 	case TaskTypeRUNEXPERIMENT:
 		return true
@@ -2966,6 +4007,24 @@ func (e ToolCallType) Valid() bool {
 	}
 }
 
+// Defines values for TracingAttributeCategory.
+const (
+	TracingAttributeCategoryLLMEVAL       TracingAttributeCategory = "LLM_EVAL"
+	TracingAttributeCategorySPANATTRIBUTE TracingAttributeCategory = "SPAN_ATTRIBUTE"
+)
+
+// Valid indicates whether the value is a known member of the TracingAttributeCategory enum.
+func (e TracingAttributeCategory) Valid() bool {
+	switch e {
+	case TracingAttributeCategoryLLMEVAL:
+		return true
+	case TracingAttributeCategorySPANATTRIBUTE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for TracingDataQualityMetric.
 const (
 	TracingDataQualityMetricAVG               TracingDataQualityMetric = "AVG"
@@ -3023,6 +4082,21 @@ func (e TracingMonitorType) Valid() bool {
 	}
 }
 
+// Defines values for TypeSafeAiConfigProvider.
+const (
+	TypeSafeAiConfigProviderTYPESAFEAI TypeSafeAiConfigProvider = "TYPE_SAFE_AI"
+)
+
+// Valid indicates whether the value is a known member of the TypeSafeAiConfigProvider enum.
+func (e TypeSafeAiConfigProvider) Valid() bool {
+	switch e {
+	case TypeSafeAiConfigProviderTYPESAFEAI:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateAgentIntegrationRequestType.
 const (
 	UpdateAgentIntegrationRequestTypeAGENT UpdateAgentIntegrationRequestType = "AGENT"
@@ -3068,6 +4142,21 @@ func (e UpdateContinuousAnnotationConfigRequestAnnotationConfigType) Valid() boo
 	}
 }
 
+// Defines values for UpdateCustomBaselineConfigInputType.
+const (
+	UpdateCustomBaselineConfigInputTypeCUSTOMBASELINE UpdateCustomBaselineConfigInputType = "CUSTOM_BASELINE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateCustomBaselineConfigInputType enum.
+func (e UpdateCustomBaselineConfigInputType) Valid() bool {
+	switch e {
+	case UpdateCustomBaselineConfigInputTypeCUSTOMBASELINE:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdateEvaluatorIntegrationRequestType.
 const (
 	UpdateEvaluatorIntegrationRequestTypeEVALUATOR UpdateEvaluatorIntegrationRequestType = "EVALUATOR"
@@ -3077,6 +4166,21 @@ const (
 func (e UpdateEvaluatorIntegrationRequestType) Valid() bool {
 	switch e {
 	case UpdateEvaluatorIntegrationRequestTypeEVALUATOR:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateFixedCustomBaselineWindowInputType.
+const (
+	UpdateFixedCustomBaselineWindowInputTypeFIXED UpdateFixedCustomBaselineWindowInputType = "FIXED"
+)
+
+// Valid indicates whether the value is a known member of the UpdateFixedCustomBaselineWindowInputType enum.
+func (e UpdateFixedCustomBaselineWindowInputType) Valid() bool {
+	switch e {
+	case UpdateFixedCustomBaselineWindowInputTypeFIXED:
 		return true
 	default:
 		return false
@@ -3107,6 +4211,54 @@ const (
 func (e UpdateLlmIntegrationRequestType) Valid() bool {
 	switch e {
 	case UpdateLlmIntegrationRequestTypeLLM:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateModelBaselineConfigInputType.
+const (
+	UpdateModelBaselineConfigInputTypeMODELBASELINE UpdateModelBaselineConfigInputType = "MODEL_BASELINE"
+)
+
+// Valid indicates whether the value is a known member of the UpdateModelBaselineConfigInputType enum.
+func (e UpdateModelBaselineConfigInputType) Valid() bool {
+	switch e {
+	case UpdateModelBaselineConfigInputTypeMODELBASELINE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpdateMovingCustomBaselineWindowInputType.
+const (
+	UpdateMovingCustomBaselineWindowInputTypeMOVING UpdateMovingCustomBaselineWindowInputType = "MOVING"
+)
+
+// Valid indicates whether the value is a known member of the UpdateMovingCustomBaselineWindowInputType enum.
+func (e UpdateMovingCustomBaselineWindowInputType) Valid() bool {
+	switch e {
+	case UpdateMovingCustomBaselineWindowInputTypeMOVING:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UpgradePlan.
+const (
+	UpgradePlanENTERPRISE UpgradePlan = "ENTERPRISE"
+	UpgradePlanPRO        UpgradePlan = "PRO"
+)
+
+// Valid indicates whether the value is a known member of the UpgradePlan enum.
+func (e UpgradePlan) Valid() bool {
+	switch e {
+	case UpgradePlanENTERPRISE:
+		return true
+	case UpgradePlanPRO:
 		return true
 	default:
 		return false
@@ -3251,6 +4403,7 @@ func (e WebhookAuthType) Valid() bool {
 // Defines values for WebhookEventType.
 const (
 	WebhookEventTypeEVALUATORVERSIONCREATED WebhookEventType = "EVALUATOR_VERSION_CREATED"
+	WebhookEventTypeONLINETASKRUNFAILED     WebhookEventType = "ONLINE_TASK_RUN_FAILED"
 	WebhookEventTypePROMPTVERSIONCREATED    WebhookEventType = "PROMPT_VERSION_CREATED"
 	WebhookEventTypePROMPTVERSIONLABELED    WebhookEventType = "PROMPT_VERSION_LABELED"
 	WebhookEventTypePROMPTVERSIONUNLABELED  WebhookEventType = "PROMPT_VERSION_UNLABELED"
@@ -3260,6 +4413,8 @@ const (
 func (e WebhookEventType) Valid() bool {
 	switch e {
 	case WebhookEventTypeEVALUATORVERSIONCREATED:
+		return true
+	case WebhookEventTypeONLINETASKRUNFAILED:
 		return true
 	case WebhookEventTypePROMPTVERSIONCREATED:
 		return true
@@ -3287,10 +4442,27 @@ func (e WebhookNotificationConfigType) Valid() bool {
 	}
 }
 
+// Defines values for WebhookNotificationConfigInputType.
+const (
+	WebhookNotificationConfigInputTypeWEBHOOK WebhookNotificationConfigInputType = "WEBHOOK"
+)
+
+// Valid indicates whether the value is a known member of the WebhookNotificationConfigInputType enum.
+func (e WebhookNotificationConfigInputType) Valid() bool {
+	switch e {
+	case WebhookNotificationConfigInputTypeWEBHOOK:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WebhookSourceType.
 const (
-	WebhookSourceTypeEVALUATOR WebhookSourceType = "EVALUATOR"
-	WebhookSourceTypePROMPT    WebhookSourceType = "PROMPT"
+	WebhookSourceTypeEVALUATOR  WebhookSourceType = "EVALUATOR"
+	WebhookSourceTypeONLINETASK WebhookSourceType = "ONLINE_TASK"
+	WebhookSourceTypePROMPT     WebhookSourceType = "PROMPT"
+	WebhookSourceTypeSPACE      WebhookSourceType = "SPACE"
 )
 
 // Valid indicates whether the value is a known member of the WebhookSourceType enum.
@@ -3298,7 +4470,266 @@ func (e WebhookSourceType) Valid() bool {
 	switch e {
 	case WebhookSourceTypeEVALUATOR:
 		return true
+	case WebhookSourceTypeONLINETASK:
+		return true
 	case WebhookSourceTypePROMPT:
+		return true
+	case WebhookSourceTypeSPACE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WidgetCreationStatus.
+const (
+	WidgetCreationStatusDRAFT     WidgetCreationStatus = "DRAFT"
+	WidgetCreationStatusPUBLISHED WidgetCreationStatus = "PUBLISHED"
+)
+
+// Valid indicates whether the value is a known member of the WidgetCreationStatus enum.
+func (e WidgetCreationStatus) Valid() bool {
+	switch e {
+	case WidgetCreationStatusDRAFT:
+		return true
+	case WidgetCreationStatusPUBLISHED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WidgetPlotComparisonFixedReferenceValueType.
+const (
+	WidgetPlotComparisonFixedReferenceValueTypeFIXED WidgetPlotComparisonFixedReferenceValueType = "FIXED"
+)
+
+// Valid indicates whether the value is a known member of the WidgetPlotComparisonFixedReferenceValueType enum.
+func (e WidgetPlotComparisonFixedReferenceValueType) Valid() bool {
+	switch e {
+	case WidgetPlotComparisonFixedReferenceValueTypeFIXED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WidgetPlotComparisonMovingReferenceValueType.
+const (
+	WidgetPlotComparisonMovingReferenceValueTypeMOVING WidgetPlotComparisonMovingReferenceValueType = "MOVING"
+)
+
+// Valid indicates whether the value is a known member of the WidgetPlotComparisonMovingReferenceValueType enum.
+func (e WidgetPlotComparisonMovingReferenceValueType) Valid() bool {
+	switch e {
+	case WidgetPlotComparisonMovingReferenceValueTypeMOVING:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WidgetPlotComparisonReferenceSource.
+const (
+	WidgetPlotComparisonReferenceSourceCUSTOMBASELINE  WidgetPlotComparisonReferenceSource = "CUSTOM_BASELINE"
+	WidgetPlotComparisonReferenceSourcePRIMARYBASELINE WidgetPlotComparisonReferenceSource = "PRIMARY_BASELINE"
+)
+
+// Valid indicates whether the value is a known member of the WidgetPlotComparisonReferenceSource enum.
+func (e WidgetPlotComparisonReferenceSource) Valid() bool {
+	switch e {
+	case WidgetPlotComparisonReferenceSourceCUSTOMBASELINE:
+		return true
+	case WidgetPlotComparisonReferenceSourcePRIMARYBASELINE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WidgetSourceDataType.
+const (
+	WidgetSourceDataTypeBOOLEAN    WidgetSourceDataType = "BOOLEAN"
+	WidgetSourceDataTypeDOUBLE     WidgetSourceDataType = "DOUBLE"
+	WidgetSourceDataTypeEMBEDDING  WidgetSourceDataType = "EMBEDDING"
+	WidgetSourceDataTypeFLOAT      WidgetSourceDataType = "FLOAT"
+	WidgetSourceDataTypeLONG       WidgetSourceDataType = "LONG"
+	WidgetSourceDataTypeSTRING     WidgetSourceDataType = "STRING"
+	WidgetSourceDataTypeSTRINGLIST WidgetSourceDataType = "STRING_LIST"
+)
+
+// Valid indicates whether the value is a known member of the WidgetSourceDataType enum.
+func (e WidgetSourceDataType) Valid() bool {
+	switch e {
+	case WidgetSourceDataTypeBOOLEAN:
+		return true
+	case WidgetSourceDataTypeDOUBLE:
+		return true
+	case WidgetSourceDataTypeEMBEDDING:
+		return true
+	case WidgetSourceDataTypeFLOAT:
+		return true
+	case WidgetSourceDataTypeLONG:
+		return true
+	case WidgetSourceDataTypeSTRING:
+		return true
+	case WidgetSourceDataTypeSTRINGLIST:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WidgetSourceFieldKind.
+const (
+	WidgetSourceFieldKindDATASETCOLUMN   WidgetSourceFieldKind = "DATASET_COLUMN"
+	WidgetSourceFieldKindNESTEDJSONFIELD WidgetSourceFieldKind = "NESTED_JSON_FIELD"
+)
+
+// Valid indicates whether the value is a known member of the WidgetSourceFieldKind enum.
+func (e WidgetSourceFieldKind) Valid() bool {
+	switch e {
+	case WidgetSourceFieldKindDATASETCOLUMN:
+		return true
+	case WidgetSourceFieldKindNESTEDJSONFIELD:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WidgetType.
+const (
+	WidgetTypeBARCHART        WidgetType = "BAR_CHART"
+	WidgetTypeEXPERIMENTCHART WidgetType = "EXPERIMENT_CHART"
+	WidgetTypeLINECHART       WidgetType = "LINE_CHART"
+	WidgetTypePIVOTTABLE      WidgetType = "PIVOT_TABLE"
+	WidgetTypeSTATISTIC       WidgetType = "STATISTIC"
+	WidgetTypeTEXT            WidgetType = "TEXT"
+)
+
+// Valid indicates whether the value is a known member of the WidgetType enum.
+func (e WidgetType) Valid() bool {
+	switch e {
+	case WidgetTypeBARCHART:
+		return true
+	case WidgetTypeEXPERIMENTCHART:
+		return true
+	case WidgetTypeLINECHART:
+		return true
+	case WidgetTypePIVOTTABLE:
+		return true
+	case WidgetTypeSTATISTIC:
+		return true
+	case WidgetTypeTEXT:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DashboardSortColumnQueryParam.
+const (
+	DashboardSortColumnQueryParamCREATEDAT DashboardSortColumnQueryParam = "CREATED_AT"
+	DashboardSortColumnQueryParamNAME      DashboardSortColumnQueryParam = "NAME"
+)
+
+// Valid indicates whether the value is a known member of the DashboardSortColumnQueryParam enum.
+func (e DashboardSortColumnQueryParam) Valid() bool {
+	switch e {
+	case DashboardSortColumnQueryParamCREATEDAT:
+		return true
+	case DashboardSortColumnQueryParamNAME:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DashboardSortDirQueryParam.
+const (
+	DashboardSortDirQueryParamASC  DashboardSortDirQueryParam = "ASC"
+	DashboardSortDirQueryParamDESC DashboardSortDirQueryParam = "DESC"
+)
+
+// Valid indicates whether the value is a known member of the DashboardSortDirQueryParam enum.
+func (e DashboardSortDirQueryParam) Valid() bool {
+	switch e {
+	case DashboardSortDirQueryParamASC:
+		return true
+	case DashboardSortDirQueryParamDESC:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DashboardStatusQueryParam.
+const (
+	DashboardStatusQueryParamACTIVE   DashboardStatusQueryParam = "ACTIVE"
+	DashboardStatusQueryParamINACTIVE DashboardStatusQueryParam = "INACTIVE"
+)
+
+// Valid indicates whether the value is a known member of the DashboardStatusQueryParam enum.
+func (e DashboardStatusQueryParam) Valid() bool {
+	switch e {
+	case DashboardStatusQueryParamACTIVE:
+		return true
+	case DashboardStatusQueryParamINACTIVE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListDashboardsParamsStatus.
+const (
+	ListDashboardsParamsStatusACTIVE   ListDashboardsParamsStatus = "ACTIVE"
+	ListDashboardsParamsStatusINACTIVE ListDashboardsParamsStatus = "INACTIVE"
+)
+
+// Valid indicates whether the value is a known member of the ListDashboardsParamsStatus enum.
+func (e ListDashboardsParamsStatus) Valid() bool {
+	switch e {
+	case ListDashboardsParamsStatusACTIVE:
+		return true
+	case ListDashboardsParamsStatusINACTIVE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListDashboardsParamsSortColumn.
+const (
+	ListDashboardsParamsSortColumnCREATEDAT ListDashboardsParamsSortColumn = "CREATED_AT"
+	ListDashboardsParamsSortColumnNAME      ListDashboardsParamsSortColumn = "NAME"
+)
+
+// Valid indicates whether the value is a known member of the ListDashboardsParamsSortColumn enum.
+func (e ListDashboardsParamsSortColumn) Valid() bool {
+	switch e {
+	case ListDashboardsParamsSortColumnCREATEDAT:
+		return true
+	case ListDashboardsParamsSortColumnNAME:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListDashboardsParamsSortDir.
+const (
+	ListDashboardsParamsSortDirASC  ListDashboardsParamsSortDir = "ASC"
+	ListDashboardsParamsSortDirDESC ListDashboardsParamsSortDir = "DESC"
+)
+
+// Valid indicates whether the value is a known member of the ListDashboardsParamsSortDir enum.
+func (e ListDashboardsParamsSortDir) Valid() bool {
+	switch e {
+	case ListDashboardsParamsSortDirASC:
+		return true
+	case ListDashboardsParamsSortDirDESC:
 		return true
 	default:
 		return false
@@ -3536,10 +4967,10 @@ type AiIntegration struct {
 	// Name The integration name
 	Name string `json:"name"`
 
-	// Provider The AI provider for this integration
+	// Provider The AI provider for this integration. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators, and each is available only when that provider is enabled.
 	Provider AiIntegrationProvider `json:"provider"`
 
-	// ProviderMetadata Provider-specific configuration. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label.
+	// ProviderMetadata Provider-specific configuration. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label. For CLOUDFLARE, includes account_id.
 	ProviderMetadata *ProviderMetadata `json:"provider_metadata,omitempty"`
 
 	// Scopings Visibility scoping rules
@@ -3552,7 +4983,7 @@ type AiIntegration struct {
 // AiIntegrationAuthType The authentication method for this integration. `OAUTH2_CLIENT_CREDENTIALS` is returned for integrations configured with OAuth 2.0 client credentials in the Arize UI. Setting it through this API is not yet supported.
 type AiIntegrationAuthType string
 
-// AiIntegrationProvider The AI provider for this integration
+// AiIntegrationProvider The AI provider for this integration. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators, and each is available only when that provider is enabled.
 type AiIntegrationProvider string
 
 // AiIntegrationScoping Visibility scoping for the integration
@@ -3571,6 +5002,116 @@ type AiIntegrationScopingRequest struct {
 
 	// SpaceId Space identifier (base64). Null means organization-wide (or account-wide if organization_id is also null).
 	SpaceId *string `json:"space_id,omitempty"`
+}
+
+// AlignmentFunction How an alignment task compares a judge label to a human annotation.
+// - EXACT_MATCH - Labels agree when their values are equal. The score is the fraction of comparable rows that agree.
+type AlignmentFunction string
+
+// AlignmentPredictedEntity The entity whose judge labels are compared against the human annotations.
+type AlignmentPredictedEntity struct {
+	// EntityType What produced the judge labels being scored.
+	// - EXPERIMENT - An experiment run produced the labels; `id` is an experiment identifier.
+	// - DATASET_VERSION - The labels were already on the dataset; `id` is a dataset version identifier.
+	EntityType AlignmentPredictedEntityType `json:"entity_type"`
+
+	// Id The unique identifier for the entity that produced the judge labels
+	// (base64). An experiment identifier when `entity_type` is `EXPERIMENT`, or
+	// a dataset version identifier when `entity_type` is `DATASET_VERSION`.
+	Id string `json:"id"`
+}
+
+// AlignmentPredictedEntityType What produced the judge labels being scored.
+// - EXPERIMENT - An experiment run produced the labels; `id` is an experiment identifier.
+// - DATASET_VERSION - The labels were already on the dataset; `id` is a dataset version identifier.
+type AlignmentPredictedEntityType string
+
+// AlignmentRun One alignment score: how closely an evaluator version's labels matched the
+// human annotations over one dataset version, using the column pair and
+// function its task names. A finished run is never rewritten -- re-scoring
+// creates a new run.
+type AlignmentRun struct {
+	// AlignmentTaskId The unique identifier for the alignment task that defined what this run compared
+	AlignmentTaskId string `json:"alignment_task_id"`
+
+	// ComparableRowCount How many rows had both a judge label and a human annotation. This is the
+	// denominator `score` was computed over, so a high `score` over a small
+	// `comparable_row_count` is not meaningful -- read the two together.
+	//
+	// `null` when the count is unknown, which includes every `FAILED` run. A
+	// value of `0` pairs with a `null` `score`.
+	ComparableRowCount *int `json:"comparable_row_count"`
+
+	// CreatedAt When the alignment run was created
+	CreatedAt time.Time `json:"created_at"`
+
+	// DatasetVersionId The unique identifier for the dataset version the comparison ran over
+	DatasetVersionId string `json:"dataset_version_id"`
+
+	// EvaluatorVersionId The unique identifier for the evaluator version whose labels were scored
+	EvaluatorVersionId string `json:"evaluator_version_id"`
+
+	// FailedReason Why the run failed, when `status` is `FAILED`. `null` otherwise.
+	FailedReason *string `json:"failed_reason"`
+
+	// Id The unique identifier for the alignment run
+	Id string `json:"id"`
+
+	// PredictedEntity The experiment or dataset version that supplied the evaluator labels.
+	// Recorded when the run starts and retained if scoring fails. Null for
+	// older runs whose prediction source was not recorded.
+	PredictedEntity *AlignmentPredictedEntity `json:"predicted_entity"`
+
+	// Score The fraction of comparable rows on which the evaluator's label and the
+	// human annotation agreed, from 0 to 1.
+	//
+	// `null` means no row had both a judge label and a human annotation, so
+	// there was nothing to compare. `null` is not the same as `0`: `0` means
+	// rows were compared and none of them agreed. Treating `null` as `0`
+	// reports total disagreement where nothing was measured at all.
+	//
+	// Always `null` when `status` is `FAILED`.
+	Score *float64 `json:"score"`
+
+	// Status Status of the run. A run that could not be scored is returned with
+	// `FAILED` and a `failed_reason`; it is still a successfully created run,
+	// not a request error.
+	Status TaskRunStatus `json:"status"`
+
+	// UpdatedAt When the alignment run was last modified
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// AlignmentTask A reusable comparison of evaluator labels and human annotations on a
+// dataset. The dataset, label column, annotation column, and comparison
+// function identify the task. The name does not affect task identity.
+type AlignmentTask struct {
+	// AlignmentFunction How an alignment task compares a judge label to a human annotation.
+	// - EXACT_MATCH - Labels agree when their values are equal. The score is the fraction of comparable rows that agree.
+	AlignmentFunction AlignmentFunction `json:"alignment_function"`
+
+	// AnnotationColumn The dataset column holding the human annotations to compare against
+	AnnotationColumn string `json:"annotation_column"`
+
+	// CreatedAt When the alignment task was created
+	CreatedAt time.Time `json:"created_at"`
+
+	// DatasetId The identifier of the dataset that contains the labels and annotations
+	DatasetId string `json:"dataset_id"`
+
+	// Id The unique identifier for the alignment task
+	Id string `json:"id"`
+
+	// JudgeLabelColumn The dataset column holding the evaluator's labels, for example
+	// `eval.hallucination.label` when the labels are already on the dataset, or
+	// `output.label` when an experiment produces them.
+	JudgeLabelColumn string `json:"judge_label_column"`
+
+	// Name The name of the alignment task
+	Name string `json:"name"`
+
+	// UpdatedAt When the alignment task was last modified
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // AnnotateAnnotationQueueRecordRequest Annotations to submit for an annotation queue record. Annotations are upserted by annotation config name; omitted configs are left unchanged.
@@ -4028,7 +5569,7 @@ type AwsBedrockDefaultAuth struct {
 	// ExternalId External ID on the assume-role policy. Null when not set.
 	ExternalId *string `json:"external_id"`
 
-	// RoleArn AWS IAM role ARN Arize assumes for cross-account access.
+	// RoleArn AWS IAM role ARN Arize assumes for cross-account access. An empty string indicates that a customer-operated deployment uses its own AWS identity.
 	RoleArn string `json:"role_arn"`
 }
 
@@ -4077,6 +5618,34 @@ type AwsProviderMetadataRequest struct {
 	RoleArn string `json:"role_arn"`
 }
 
+// AzureOpenAiConfig Config for an Azure OpenAI LLM integration.
+type AzureOpenAiConfig struct {
+	// BaseUrl Azure OpenAI endpoint URL. Null for older integrations without an endpoint.
+	BaseUrl *string `json:"base_url"`
+
+	// HasApiKey Whether an API key is configured. The key is write-only.
+	HasApiKey bool `json:"has_api_key"`
+
+	// HeaderNames Names of the configured request headers. Header values are write-only.
+	HeaderNames []string `json:"header_names"`
+
+	// IsDefaultModelsEnabled Whether Arize's default model catalog is enabled.
+	IsDefaultModelsEnabled bool `json:"is_default_models_enabled"`
+
+	// IsFunctionCallingEnabled Whether function and tool calling is enabled.
+	IsFunctionCallingEnabled bool `json:"is_function_calling_enabled"`
+
+	// ModelNames Custom Azure OpenAI deployment names configured on this integration.
+	ModelNames []string `json:"model_names"`
+
+	// Provider Discriminator identifying the Azure OpenAI provider.
+	Provider             AzureOpenAiConfigProvider `json:"provider"`
+	AdditionalProperties map[string]interface{}    `json:"-"`
+}
+
+// AzureOpenAiConfigProvider Discriminator identifying the Azure OpenAI provider.
+type AzureOpenAiConfigProvider string
+
 // AzureParams Azure OpenAI specific parameters
 type AzureParams struct {
 	// AzureDeploymentName The Azure deployment name
@@ -4101,8 +5670,167 @@ type AzureParamsRequest struct {
 	AzureOpenaiVersion *string `json:"azure_openai_version,omitempty"`
 }
 
+// BarChartPlotCreateRequest Model or dataset metric series configuration for a bar chart.
+type BarChartPlotCreateRequest struct {
+	// Aggregation Aggregation applied to the metric, for example `count` or `avg`.
+	Aggregation *string `json:"aggregation,omitempty"`
+
+	// Colors Colors assigned to the series.
+	Colors *[]string `json:"colors,omitempty"`
+
+	// DatasetSource Dataset fields displayed by the series. Used instead of a model.
+	DatasetSource *CreateDatasetSource `json:"dataset_source,omitempty"`
+
+	// DimensionCategory Category of the dimension, for example `prediction`, `actual` or `featureLabel`.
+	DimensionCategory string `json:"dimension_category"`
+
+	// DimensionDataType Data type of the dimension, for example `STRING` or `NUMERIC`.
+	DimensionDataType *string `json:"dimension_data_type,omitempty"`
+
+	// DimensionName Name of the dimension displayed.
+	DimensionName *string `json:"dimension_name,omitempty"`
+
+	// Filters Conditions that limit the data used.
+	Filters *[]CreateWidgetFilter `json:"filters,omitempty"`
+
+	// ModelEnvironmentName Environment of the model data, for example `production`, `validation` or `tracing`.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId ID of the model whose data the widget displays.
+	ModelId *string `json:"model_id,omitempty"`
+
+	// ModelVersionEnvironmentMetadataIds IDs of the model version environment metadata to include.
+	ModelVersionEnvironmentMetadataIds *[]Id `json:"model_version_environment_metadata_ids,omitempty"`
+
+	// ModelVersionIds IDs of the model versions to include. All versions are included when empty.
+	ModelVersionIds *[]Id `json:"model_version_ids,omitempty"`
+
+	// Position Zero-based display order within the widget.
+	Position *int `json:"position,omitempty"`
+
+	// PositiveClass Class treated as positive for classification metrics.
+	PositiveClass *string `json:"positive_class,omitempty"`
+
+	// RankingAtK Value of k for ranking metrics.
+	RankingAtK *int `json:"ranking_at_k,omitempty"`
+
+	// StackDimensionCategory Category of the dimension bars are stacked by.
+	StackDimensionCategory *string `json:"stack_dimension_category,omitempty"`
+
+	// StackDimensionName Name of the dimension bars are stacked by.
+	StackDimensionName *string `json:"stack_dimension_name,omitempty"`
+
+	// Title Display title of the series.
+	Title string `json:"title"`
+}
+
+// BarChartWidget A dashboard widget that compares metric values across categories.
+type BarChartWidget struct {
+	// BinOption Saved binning strategy for numeric values.
+	BinOption *string `json:"bin_option,omitempty"`
+
+	// CreatedAt Timestamp when the widget was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreationStatus Publication state of the widget.
+	CreationStatus WidgetCreationStatus `json:"creation_status"`
+
+	// CreatorUserId Unique identifier for the user who created the widget.
+	CreatorUserId Id `json:"creator_user_id"`
+
+	// CustomBins Custom numeric bin boundaries.
+	CustomBins *[]float32 `json:"custom_bins,omitempty"`
+
+	// DashboardId Unique identifier for the dashboard containing the widget.
+	DashboardId Id `json:"dashboard_id"`
+
+	// EndTime Widget-specific range end, or null when the dashboard range applies.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// FontSize Saved chart font-size setting.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Position and size of the widget in the dashboard grid.
+	GridPosition WidgetGridPosition `json:"grid_position"`
+
+	// Id Unique identifier for the widget.
+	Id Id `json:"id"`
+
+	// IsNormalized Whether values are normalized before display.
+	IsNormalized bool `json:"is_normalized"`
+
+	// IsStacked Whether series are stacked in each category.
+	IsStacked bool `json:"is_stacked"`
+
+	// LegendPlacement Saved placement of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// NumBins Number of bins used when values are grouped numerically.
+	NumBins *int `json:"num_bins,omitempty"`
+
+	// OverwriteGlobalTime Whether this widget uses its own time range instead of the dashboard range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// PerformanceMetric Performance metric displayed by the chart.
+	PerformanceMetric *string `json:"performance_metric,omitempty"`
+
+	// Plots Metric series displayed by the widget.
+	Plots []WidgetPlot `json:"plots"`
+
+	// Quantiles Quantile boundaries used to group values.
+	Quantiles *[]float32 `json:"quantiles,omitempty"`
+
+	// ShowLegend Whether the legend is shown, or null to use the default.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// SortOrder Saved ordering of chart categories.
+	SortOrder *string `json:"sort_order,omitempty"`
+
+	// StartTime Widget-specific range start, or null when the dashboard range applies.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Saved relative time-range selection.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// TimeSeriesDataGranularity Saved aggregation interval for time-series values.
+	TimeSeriesDataGranularity *string `json:"time_series_data_granularity,omitempty"`
+
+	// Timezone Timezone used to display time-series values.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// TopN Maximum number of categories displayed.
+	TopN *int `json:"top_n,omitempty"`
+
+	// Type Identifies this widget as a bar chart.
+	Type WidgetType `json:"type"`
+
+	// XAxisLabel Custom x-axis label, or null to use the default.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Saved rotation setting for x-axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YAxisLabel Custom y-axis label, or null to use the default.
+	YAxisLabel *string `json:"y_axis_label,omitempty"`
+
+	// YMax Maximum value displayed on the y-axis, or null for automatic scaling.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Minimum value displayed on the y-axis, or null for automatic scaling.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
 // BaselineConfig The comparison dataset configuration used by drift and comparison-based data quality monitors. The `type` field determines whether the comparison dataset uses the model's primary baseline or a custom fixed or moving window.
 type BaselineConfig struct {
+	union json.RawMessage
+}
+
+// BaselineConfigInput The comparison dataset a metric is evaluated against. `type` selects the
+// project's primary baseline or a custom production window.
+type BaselineConfigInput struct {
 	union json.RawMessage
 }
 
@@ -4161,6 +5889,88 @@ type CategoricalAnnotationValueRequest struct {
 
 	// Score A score to associate with the label
 	Score *float64 `json:"score,omitempty"`
+}
+
+// ClientCertificate The TLS client certificate a custom endpoint integration presents (mTLS). Only metadata is returned: the certificate, the private key, and its passphrase are write-only. Leaf fields describe the first certificate of the stored chain.
+type ClientCertificate struct {
+	// ApplyToModelEndpoint Whether the certificate is presented to the model endpoint at `base_url`.
+	ApplyToModelEndpoint bool `json:"apply_to_model_endpoint"`
+
+	// ApplyToTokenEndpoint Whether the certificate is presented to the OAuth 2.0 token endpoint. Only true for `OAUTH2_CLIENT_CREDENTIALS` auth.
+	ApplyToTokenEndpoint bool `json:"apply_to_token_endpoint"`
+
+	// ExpiresAt End of the leaf certificate's validity period.
+	ExpiresAt time.Time `json:"expires_at"`
+
+	// FingerprintSha256 SHA-256 fingerprint of the leaf certificate, as colon-separated hexadecimal.
+	FingerprintSha256 string `json:"fingerprint_sha256"`
+
+	// HasPrivateKey Whether a private key is stored (the key itself is never returned).
+	HasPrivateKey bool `json:"has_private_key"`
+
+	// Issuer Issuer distinguished name of the leaf certificate.
+	Issuer string `json:"issuer"`
+
+	// SerialNumber Serial number of the leaf certificate, in hexadecimal.
+	SerialNumber string `json:"serial_number"`
+
+	// Subject Subject distinguished name of the leaf certificate.
+	Subject string `json:"subject"`
+
+	// ValidFrom Start of the leaf certificate's validity period.
+	ValidFrom time.Time `json:"valid_from"`
+}
+
+// ClientCertificateErrorCode Why uploaded client certificate material was rejected. More values may be added.
+// - `TOO_LARGE`: a field is over its size limit.
+// - `NOT_PEM`: a field is not PEM.
+// - `BINARY_FORMAT`: a field holds DER or PKCS#12. Convert it to PEM.
+// - `KEY_IN_CERTIFICATE_FIELD`, `CERTIFICATE_IN_KEY_FIELD`: the two fields are swapped.
+// - `MULTIPLE_KEYS`: `private_key_pem` holds more than one key.
+// - `ENCRYPTED_KEY_NEEDS_PASSPHRASE`, `WRONG_PASSPHRASE`: the passphrase is missing or wrong.
+// - `UNSUPPORTED_KEY_ENCRYPTION`: the key is encrypted with an unsupported scheme or cost.
+// - `KEY_DOES_NOT_MATCH`: the key does not belong to any certificate in `certificate_pem`.
+// - `LEAF_IS_CA`: the certificate is a CA certificate.
+// - `LEAF_KEY_USAGE`: the certificate's key usage does not allow digital signatures.
+// - `EXPIRED`, `NOT_YET_VALID`: the certificate is outside its validity period.
+// - `UNSUPPORTED_KEY_TYPE`, `WEAK_KEY`: the key is not RSA 2048 to 4096 bits, or EC P-256 or P-384.
+type ClientCertificateErrorCode string
+
+// CloudflareConfig Config for a Cloudflare integration. Cloudflare integrations are used only by Decision Judge evaluators and cannot be used in prompts, experiments, or other features. Requests go to the Cloudflare account named by `account_id`, so there is no endpoint field, no custom request headers, and no model list. The API token is write-only and surfaces as `has_api_key`.
+type CloudflareConfig struct {
+	// AccountId The 32-character Cloudflare account ID.
+	AccountId string `json:"account_id"`
+
+	// HasApiKey Whether an API token is configured (the token itself is never returned).
+	HasApiKey bool `json:"has_api_key"`
+
+	// Provider Discriminator identifying the Cloudflare provider.
+	Provider             CloudflareConfigProvider `json:"provider"`
+	AdditionalProperties map[string]interface{}   `json:"-"`
+}
+
+// CloudflareConfigProvider Discriminator identifying the Cloudflare provider.
+type CloudflareConfigProvider string
+
+// CloudflareProviderMetadata Cloudflare provider metadata
+type CloudflareProviderMetadata struct {
+	// AccountId The 32-character Cloudflare account ID
+	AccountId string `json:"account_id"`
+
+	// Kind Discriminator value identifying Cloudflare provider metadata.
+	Kind CloudflareProviderMetadataKind `json:"kind"`
+}
+
+// CloudflareProviderMetadataKind Discriminator value identifying Cloudflare provider metadata.
+type CloudflareProviderMetadataKind string
+
+// CloudflareProviderMetadataRequest Cloudflare provider metadata in a write request (strict form of CloudflareProviderMetadata).
+type CloudflareProviderMetadataRequest struct {
+	// AccountId The 32-character Cloudflare account ID
+	AccountId string `json:"account_id"`
+
+	// Kind Discriminator value identifying Cloudflare provider metadata.
+	Kind CloudflareProviderMetadataKind `json:"kind"`
 }
 
 // CodeConfig Discriminated union representing either a managed (built-in) or custom
@@ -4284,14 +6094,48 @@ type CreateAiIntegrationRequest struct {
 	// Name Integration name
 	Name string `json:"name"`
 
-	// Provider The AI provider for this integration
+	// Provider The AI provider for this integration. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators, and each is available only when that provider is enabled.
 	Provider AiIntegrationProvider `json:"provider"`
 
-	// ProviderMetadata Strict request form of ProviderMetadata. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label.
+	// ProviderMetadata Strict request form of ProviderMetadata. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label. For CLOUDFLARE, must include account_id.
 	ProviderMetadata *ProviderMetadataRequest `json:"provider_metadata,omitempty"`
 
 	// Scopings Visibility scoping rules. Defaults to account-wide.
 	Scopings *[]AiIntegrationScopingRequest `json:"scopings,omitempty"`
+}
+
+// CreateAlignmentRunRequest Body containing alignment run parameters.
+type CreateAlignmentRunRequest struct {
+	// DatasetVersionId The unique identifier for the dataset version to score over. Must belong
+	// to the alignment task's dataset.
+	DatasetVersionId string `json:"dataset_version_id"`
+
+	// EvaluatorVersionId The unique identifier for the evaluator version to score. The caller
+	// must have update access to the evaluator that owns it.
+	EvaluatorVersionId string `json:"evaluator_version_id"`
+
+	// PredictedEntity The entity whose judge labels are compared against the human annotations.
+	PredictedEntity AlignmentPredictedEntity `json:"predicted_entity"`
+}
+
+// CreateAlignmentTaskRequest Parameters for creating an alignment task.
+type CreateAlignmentTaskRequest struct {
+	// AlignmentFunction The comparison function. Defaults to `EXACT_MATCH` if omitted.
+	AlignmentFunction *AlignmentFunction `json:"alignment_function,omitempty"`
+
+	// AnnotationColumn The dataset column holding the human annotations to compare against
+	AnnotationColumn string `json:"annotation_column"`
+
+	// DatasetId The identifier of the dataset that contains the labels and annotations
+	DatasetId string `json:"dataset_id"`
+
+	// JudgeLabelColumn The dataset column holding the evaluator's labels, for example
+	// `eval.hallucination.label` when the labels are already on the dataset, or
+	// `output.label` when an experiment produces them.
+	JudgeLabelColumn string `json:"judge_label_column"`
+
+	// Name The name of the alignment task
+	Name string `json:"name"`
 }
 
 // CreateAnnotationConfigRequest defines model for CreateAnnotationConfigRequest.
@@ -4451,6 +6295,123 @@ type CreateAwsBedrockProxyWithHeadersAuth struct {
 // CreateAwsBedrockProxyWithHeadersAuthAuthType Discriminator identifying proxy auth.
 type CreateAwsBedrockProxyWithHeadersAuthAuthType string
 
+// CreateAzureOpenAiConfig Create config for an Azure OpenAI LLM integration. Supply the endpoint URL and at least one model source by enabling the default catalog or providing deployment names. API keys and request header values are write-only.
+type CreateAzureOpenAiConfig struct {
+	// ApiKey Azure OpenAI API key. Write-only and optional.
+	ApiKey *string `json:"api_key,omitempty"`
+
+	// BaseUrl Azure OpenAI endpoint URL, such as https://my-resource.openai.azure.com.
+	BaseUrl string `json:"base_url"`
+
+	// Headers Additional request headers. Values are write-only. The serialized header map must not exceed 8,175 bytes.
+	Headers *map[string]string `json:"headers,omitempty"`
+
+	// IsDefaultModelsEnabled Enable Arize's default model catalog. Defaults to false.
+	IsDefaultModelsEnabled *bool `json:"is_default_models_enabled,omitempty"`
+
+	// IsFunctionCallingEnabled Enable function and tool calling. Defaults to true.
+	IsFunctionCallingEnabled *bool `json:"is_function_calling_enabled,omitempty"`
+
+	// ModelNames Custom Azure OpenAI deployment names. Leading and trailing whitespace is trimmed. A name cannot be empty, `.`, or `..`. It cannot contain slashes, backslashes, `%`, `?`, `#`, ASCII spaces, or control characters.
+	ModelNames *[]string `json:"model_names,omitempty"`
+
+	// Provider Discriminator identifying the Azure OpenAI provider.
+	Provider CreateAzureOpenAiConfigProvider `json:"provider"`
+}
+
+// CreateAzureOpenAiConfigProvider Discriminator identifying the Azure OpenAI provider.
+type CreateAzureOpenAiConfigProvider string
+
+// CreateBarChartWidgetRequest Request body for creating a bar chart widget.
+type CreateBarChartWidgetRequest struct {
+	// BinOption Binning strategy applied to the dimension values.
+	BinOption *string `json:"bin_option,omitempty"`
+
+	// CreationStatus Whether the widget is created as a draft or published. Defaults to `PUBLISHED`.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// CustomBins Custom bin boundaries.
+	CustomBins *[]float32 `json:"custom_bins,omitempty"`
+
+	// EndTime End of a custom time range. Used with `start_time` when the widget overrides the dashboard time range.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// FontSize Font size used for chart text.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The next available position is used when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// IsNormalized Whether bar values are normalized to percentages.
+	IsNormalized *bool `json:"is_normalized,omitempty"`
+
+	// IsStacked Whether bars are stacked by the stack dimension.
+	IsStacked *bool `json:"is_stacked,omitempty"`
+
+	// LegendPlacement Position of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// NumBins Number of bins when the binning strategy requires one.
+	NumBins *int `json:"num_bins,omitempty"`
+
+	// OverwriteGlobalTime Whether the widget uses its own time range instead of the dashboard time range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// PerformanceMetric Performance metric displayed by the widget.
+	PerformanceMetric *string `json:"performance_metric,omitempty"`
+
+	// Plots Metric series displayed by the chart.
+	Plots []BarChartPlotCreateRequest `json:"plots"`
+
+	// Quantiles Quantile boundaries used when binning by quantile.
+	Quantiles *[]float32 `json:"quantiles,omitempty"`
+
+	// ShowLegend Whether the chart legend is displayed.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// SortOrder Order in which bars are sorted.
+	SortOrder *string `json:"sort_order,omitempty"`
+
+	// StartTime Start of a custom time range. Used with `end_time` when the widget overrides the dashboard time range.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Relative time range key, for example `7d`, or `custom` to use `start_time` and `end_time`.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// TimeSeriesDataGranularity Granularity of the time series buckets, for example `hour` or `day`.
+	TimeSeriesDataGranularity *string `json:"time_series_data_granularity,omitempty"`
+
+	// Timezone IANA timezone used to interpret the time range, for example `America/Los_Angeles`.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// TopN Limits the chart to the top N values.
+	TopN *int `json:"top_n,omitempty"`
+
+	// Type Widget type. Must be `BAR_CHART`.
+	Type CreateBarChartWidgetRequestType `json:"type"`
+
+	// XAxisLabel Label displayed on the x axis.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Rotation applied to the x axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YAxisLabel Label displayed on the y axis.
+	YAxisLabel *string `json:"y_axis_label,omitempty"`
+
+	// YMax Upper bound of the y axis. The axis range is automatic when omitted.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Lower bound of the y axis. The axis range is automatic when omitted.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
+// CreateBarChartWidgetRequestType Widget type. Must be `BAR_CHART`.
+type CreateBarChartWidgetRequestType string
+
 // CreateCategoricalAnnotationConfigRequest defines model for CreateCategoricalAnnotationConfigRequest.
 type CreateCategoricalAnnotationConfigRequest struct {
 	// AnnotationConfigType Discriminator value identifying a categorical annotation config.
@@ -4471,6 +6432,50 @@ type CreateCategoricalAnnotationConfigRequest struct {
 
 // CreateCategoricalAnnotationConfigRequestAnnotationConfigType Discriminator value identifying a categorical annotation config.
 type CreateCategoricalAnnotationConfigRequestAnnotationConfigType string
+
+// CreateClientCertificateInput A TLS client certificate for a custom endpoint integration (mTLS). PEM only.
+// The certificate, key, and passphrase are write-only.
+//
+// Payload requirements:
+// - Set at least one scope flag to true.
+// - Each scope flag needs an `https://` URL for its endpoint.
+// - `apply_to_token_endpoint` needs `OAUTH2_CLIENT_CREDENTIALS` auth.
+// - The integration must not be enabled for agents.
+//
+// A request that breaks one of these rules returns `400`. Rejected material (for
+// example a key that does not match the certificate, or an expired certificate)
+// returns `400` with a `code`.
+type CreateClientCertificateInput struct {
+	// ApplyToModelEndpoint Present the certificate to the model endpoint at `base_url`.
+	ApplyToModelEndpoint bool `json:"apply_to_model_endpoint"`
+
+	// ApplyToTokenEndpoint Present the certificate to the OAuth 2.0 token endpoint. Requires `OAUTH2_CLIENT_CREDENTIALS` auth.
+	ApplyToTokenEndpoint bool `json:"apply_to_token_endpoint"`
+
+	// CertificatePem The client certificate in PEM, followed by any intermediate certificates (write-only, never returned). At most 64 KiB and 10 certificates.
+	CertificatePem string `json:"certificate_pem"`
+
+	// PrivateKeyPassphrase Passphrase for an encrypted `private_key_pem` (write-only). Used once to decrypt the key and never stored. Defaults to none.
+	PrivateKeyPassphrase *string `json:"private_key_passphrase,omitempty"`
+
+	// PrivateKeyPem The private key for the client certificate in PEM: RSA (2048 to 4096 bits) or EC (P-256 or P-384), optionally encrypted (write-only, never returned). At most 16 KiB.
+	PrivateKeyPem string `json:"private_key_pem"`
+}
+
+// CreateCloudflareConfig Create config for a Cloudflare integration, used only by Decision Judge evaluators. `api_key` (a Cloudflare API token) and `account_id` are required. The token is write-only (never returned; it surfaces as `has_api_key` on read). There is no endpoint field, no custom request headers, and no model list. Creating one returns `400` when this deployment has not enabled the Cloudflare provider. This is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`.
+type CreateCloudflareConfig struct {
+	// AccountId The 32-character Cloudflare account ID.
+	AccountId string `json:"account_id"`
+
+	// ApiKey Cloudflare API token (write-only, never returned).
+	ApiKey string `json:"api_key"`
+
+	// Provider Discriminator identifying the Cloudflare provider.
+	Provider CreateCloudflareConfigProvider `json:"provider"`
+}
+
+// CreateCloudflareConfigProvider Discriminator identifying the Cloudflare provider.
+type CreateCloudflareConfigProvider string
 
 // CreateCodeEvaluationTaskRequest Request body for creating a `CODE_EVALUATION` task. Requires `evaluators`
 // and exactly one of `project_id` or `dataset_id`. When `dataset_id` is provided,
@@ -4561,7 +6566,7 @@ type CreateCustomAuth struct {
 	union json.RawMessage
 }
 
-// CreateCustomConfig Create config for a custom OpenAI-compatible endpoint integration. `base_url` is required and must implement the OpenAI API shape (it is validated server-side and must resolve to a public address). `api_key` and `headers` are write-only (never returned; headers surface as `header_names` on read). The integration must have at least one model source: enable `is_default_models_enabled` or provide at least one entry in `model_names`, otherwise the request is rejected with 422.
+// CreateCustomConfig Create config for a custom OpenAI-compatible endpoint integration. `base_url` is required and must implement the OpenAI API shape (it is validated server-side and must resolve to a public address). `api_key` and `headers` are write-only (never returned; headers surface as `header_names` on read). The integration must have at least one model source: enable `is_default_models_enabled` or provide at least one entry in `model_names`, otherwise the request is rejected with 422. `client_certificate` adds a TLS client certificate (mTLS).
 type CreateCustomConfig struct {
 	// ApiKey API key for the endpoint (write-only, never returned). Equivalent to an `auth` block with `auth_type: DEFAULT`; supplying both this and `auth` is rejected with 422.
 	ApiKey *string `json:"api_key,omitempty"`
@@ -4571,6 +6576,9 @@ type CreateCustomConfig struct {
 
 	// BaseUrl Endpoint URL requests are sent to (HTTPS).
 	BaseUrl string `json:"base_url"`
+
+	// ClientCertificate TLS client certificate to present to the endpoint (mTLS). Defaults to none.
+	ClientCertificate *CreateClientCertificateInput `json:"client_certificate,omitempty"`
 
 	// Headers Custom request headers sent to the endpoint, as a name-to-value map. Write-only: values are never returned; names are exposed as `header_names` on read. Defaults to no headers. The serialized header map must not exceed 8,175 bytes.
 	Headers *map[string]string `json:"headers,omitempty"`
@@ -4603,6 +6611,81 @@ type CreateCustomDefaultAuth struct {
 // CreateCustomDefaultAuthAuthType Discriminator identifying API-key auth.
 type CreateCustomDefaultAuthAuthType string
 
+// CreateCustomMetricMonitorRequest defines model for CreateCustomMetricMonitorRequest.
+type CreateCustomMetricMonitorRequest struct {
+	// CustomMetricId The custom metric to evaluate (base64 global ID). It must be an active
+	// custom metric in the project's space, defined for this project or for
+	// the whole space.
+	CustomMetricId string `json:"custom_metric_id"`
+
+	// DelaySeconds Delay before a window is evaluated, in seconds, so late-arriving data
+	// is counted. 0 to 15552000.
+	DelaySeconds *int `json:"delay_seconds,omitempty"`
+
+	// Downtime A recurring pause during which the monitor does not trigger. Defaults to none.
+	Downtime *DowntimeConfigInput `json:"downtime,omitempty"`
+
+	// Environment The environment whose data is monitored.
+	Environment *MlMonitorEnvironment `json:"environment,omitempty"`
+
+	// EvaluationWindowLengthSeconds Length of the evaluated window, in seconds: 300, 600, 900, 1800, or a
+	// whole number of hours up to 8760 hours.
+	EvaluationWindowLengthSeconds *int `json:"evaluation_window_length_seconds,omitempty"`
+
+	// Filters Filters narrowing the data the metric is computed over. At most 25.
+	// Defaults to no filters.
+	Filters *[]MlFilterInput `json:"filters,omitempty"`
+
+	// ManualEvaluationEnabled Evaluate the monitor only on demand. Cannot be combined with an enabled
+	// `scheduled_runtime` or with `downtime`.
+	ManualEvaluationEnabled *bool `json:"manual_evaluation_enabled,omitempty"`
+
+	// ModelVersions External model version IDs the data is limited to, at most 100 with no
+	// duplicates, each an existing version of the project. Defaults to all
+	// versions.
+	ModelVersions *MonitorModelVersionsInput `json:"model_versions,omitempty"`
+
+	// Name Human-readable name of the monitor. 1 to 255 characters after
+	// surrounding whitespace is trimmed.
+	Name string `json:"name"`
+
+	// Notes Notes included in notifications, at most 1000 characters. Supports the
+	// monitor notes variables; `{{threshold2.*}}` variables require a range
+	// threshold.
+	Notes *string `json:"notes,omitempty"`
+
+	// NotificationConfigs Destinations notified on a triggered transition. At most 50, with no
+	// duplicate destination. Defaults to none.
+	NotificationConfigs *[]NotificationConfigInput `json:"notification_configs,omitempty"`
+
+	// NotificationsEnabled Whether notifications fire on a triggered transition.
+	NotificationsEnabled *bool `json:"notifications_enabled,omitempty"`
+
+	// PositiveClassValue The class the custom metric treats as positive. Defaults to the
+	// project's configured positive class, so it is required only when the
+	// custom metric needs a positive class and the project has none
+	// configured. A custom metric that does not use a positive class accepts
+	// only the project's configured class.
+	PositiveClassValue *string `json:"positive_class_value,omitempty"`
+
+	// ProjectId The ML project to monitor (base64 global ID).
+	ProjectId string `json:"project_id"`
+
+	// ScheduledRuntime When the monitor evaluates. Defaults to a disabled schedule, so the
+	// monitor evaluates continuously.
+	ScheduledRuntime *ScheduledRuntimeConfigInput `json:"scheduled_runtime,omitempty"`
+
+	// Threshold The monitor's threshold, in the same shape a monitor returns. The `type`
+	// field selects a manual or dynamic threshold, single or a bounded range.
+	Threshold ThresholdConfigInput `json:"threshold"`
+
+	// Type Creates a monitor that evaluates a custom metric over an ML project's data.
+	Type CreateCustomMetricMonitorRequestType `json:"type"`
+}
+
+// CreateCustomMetricMonitorRequestType Creates a monitor that evaluates a custom metric over an ML project's data.
+type CreateCustomMetricMonitorRequestType string
+
 // CreateCustomOauth2ClientCredentialsAuth Create OAuth 2.0 client-credentials auth (RFC 6749 section 4.4). Arize exchanges these credentials at `token_url` for a short-lived bearer token on each request to the endpoint. Mutually exclusive with a static `api_key`: supplying this auth block clears any stored API key.
 type CreateCustomOauth2ClientCredentialsAuth struct {
 	// Audience Audience to request at the token endpoint, required by some authorization servers. Defaults to not set.
@@ -4627,6 +6710,129 @@ type CreateCustomOauth2ClientCredentialsAuth struct {
 // CreateCustomOauth2ClientCredentialsAuthAuthType Discriminator identifying OAuth 2.0 client-credentials auth.
 type CreateCustomOauth2ClientCredentialsAuthAuthType string
 
+// CreateDashboardRequest defines model for CreateDashboardRequest.
+type CreateDashboardRequest struct {
+	// EndTime The end time for the dashboard's default time range, as an RFC 3339 timestamp. Required when `time_range_key` is `custom`, and must not be earlier than `start_time`.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// Name The dashboard name. Leading and trailing whitespace is trimmed, and the trimmed name must be 1-255 characters.
+	Name string `json:"name"`
+
+	// SpaceId The ID of the space to create the dashboard in.
+	SpaceId string `json:"space_id"`
+
+	// StartTime The start time for the dashboard's default time range, as an RFC 3339 timestamp. Required when `time_range_key` is `custom`.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey The dashboard's default time range. One of `15m`, `1h`, `12h`, `1d`, `7d`, `14d`, `1mo`, `3mo`, `6mo`, or `custom`.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// TimeSeriesDataGranularity The granularity used to display time series data.
+	TimeSeriesDataGranularity *DashboardDataGranularity `json:"time_series_data_granularity,omitempty"`
+
+	// Timezone The timezone used to display dashboard data.
+	Timezone *string `json:"timezone,omitempty"`
+}
+
+// CreateDashboardWidgetRequest Request to create a dashboard widget with its type-specific configuration.
+type CreateDashboardWidgetRequest struct {
+	union json.RawMessage
+}
+
+// CreateDataQualityMonitorRequest defines model for CreateDataQualityMonitorRequest.
+type CreateDataQualityMonitorRequest struct {
+	// BaselineConfig The comparison dataset a metric is evaluated against. `type` selects the
+	// project's primary baseline or a custom production window.
+	BaselineConfig *BaselineConfigInput `json:"baseline_config,omitempty"`
+
+	// DelaySeconds Delay before a window is evaluated, in seconds, so late-arriving data
+	// is counted. 0 to 15552000.
+	DelaySeconds *int `json:"delay_seconds,omitempty"`
+
+	// Dimension The field the metric is computed over. Embedding features cannot be monitored.
+	Dimension MlDimensionInput `json:"dimension"`
+
+	// Downtime A recurring pause during which the monitor does not trigger. Defaults to none.
+	Downtime *DowntimeConfigInput `json:"downtime,omitempty"`
+
+	// Environment The environment whose data is monitored.
+	Environment *MlMonitorEnvironment `json:"environment,omitempty"`
+
+	// EvaluationWindowLengthSeconds Length of the evaluated window, in seconds: 300, 600, 900, 1800, or a
+	// whole number of hours up to 8760 hours.
+	EvaluationWindowLengthSeconds *int `json:"evaluation_window_length_seconds,omitempty"`
+
+	// Filters Filters narrowing the data the metric is computed over. At most 25.
+	// Defaults to no filters.
+	Filters *[]MlFilterInput `json:"filters,omitempty"`
+
+	// ManualEvaluationEnabled Evaluate the monitor only on demand. Cannot be combined with an enabled
+	// `scheduled_runtime` or with `downtime`.
+	ManualEvaluationEnabled *bool `json:"manual_evaluation_enabled,omitempty"`
+
+	// Metric The metric computed over `dimension`. Numeric dimensions support
+	// `COUNT`, `PERCENT_EMPTY`, `AVG`, `SUM`, `STANDARD_DEVIATION`, `P50`,
+	// `P95`, `P99` and `P99_9`. Categorical dimensions support `COUNT`,
+	// `PERCENT_EMPTY`, `CARDINALITY`, `NEW_VALUES` and `MISSING_VALUES`.
+	// String-list dimensions support `AVERAGE_STRING_LIST_LENGTH`, `COUNT`
+	// and `PERCENT_EMPTY`. `NEW_VALUES` and `MISSING_VALUES` require
+	// `baseline_config`.
+	Metric DataQualityMetric `json:"metric"`
+
+	// ModelVersions External model version IDs the data is limited to, at most 100 with no
+	// duplicates, each an existing version of the project. Defaults to all
+	// versions.
+	ModelVersions *MonitorModelVersionsInput `json:"model_versions,omitempty"`
+
+	// Name Human-readable name of the monitor. 1 to 255 characters after
+	// surrounding whitespace is trimmed.
+	Name string `json:"name"`
+
+	// Notes Notes included in notifications, at most 1000 characters. Supports the
+	// monitor notes variables; `{{threshold2.*}}` variables require a range
+	// threshold.
+	Notes *string `json:"notes,omitempty"`
+
+	// NotificationConfigs Destinations notified on a triggered transition. At most 50, with no
+	// duplicate destination. Defaults to none.
+	NotificationConfigs *[]NotificationConfigInput `json:"notification_configs,omitempty"`
+
+	// NotificationsEnabled Whether notifications fire on a triggered transition.
+	NotificationsEnabled *bool `json:"notifications_enabled,omitempty"`
+
+	// ProjectId The ML project to monitor (base64 global ID).
+	ProjectId string `json:"project_id"`
+
+	// ScheduledRuntime When the monitor evaluates. Defaults to a disabled schedule, so the
+	// monitor evaluates continuously.
+	ScheduledRuntime *ScheduledRuntimeConfigInput `json:"scheduled_runtime,omitempty"`
+
+	// Threshold The monitor's threshold, in the same shape a monitor returns. The `type`
+	// field selects a manual or dynamic threshold, single or a bounded range.
+	Threshold ThresholdConfigInput `json:"threshold"`
+
+	// Type Creates a data quality monitor over an ML project's data.
+	Type CreateDataQualityMonitorRequestType `json:"type"`
+}
+
+// CreateDataQualityMonitorRequestType Creates a data quality monitor over an ML project's data.
+type CreateDataQualityMonitorRequestType string
+
+// CreateDatasetColumnSourceField A dataset column used by a chart plot.
+type CreateDatasetColumnSourceField struct {
+	// ColumnName Name of the dataset column.
+	ColumnName string `json:"column_name"`
+
+	// DataType Data type of the column.
+	DataType WidgetSourceDataType `json:"data_type"`
+
+	// Kind Field kind. Must be `DATASET_COLUMN`.
+	Kind CreateDatasetColumnSourceFieldKind `json:"kind"`
+}
+
+// CreateDatasetColumnSourceFieldKind Field kind. Must be `DATASET_COLUMN`.
+type CreateDatasetColumnSourceFieldKind string
+
 // CreateDatasetExampleInput A dataset example with arbitrary user-defined fields. System-managed
 // fields are excluded for creation requests.
 type CreateDatasetExampleInput map[string]interface{}
@@ -4642,6 +6848,182 @@ type CreateDatasetRequest struct {
 	// SpaceId ID of the space the dataset will belong to
 	SpaceId string `json:"space_id"`
 }
+
+// CreateDatasetSource Dataset, version, experiment, and fields used by a chart plot.
+type CreateDatasetSource struct {
+	// DatasetId ID of the dataset.
+	DatasetId string `json:"dataset_id"`
+
+	// DatasetVersionId ID of the dataset version. The latest version is used when omitted.
+	DatasetVersionId *string `json:"dataset_version_id,omitempty"`
+
+	// ExperimentId ID of the experiment whose results are displayed.
+	ExperimentId *string `json:"experiment_id,omitempty"`
+
+	// SourceFields Dataset fields displayed by the plot.
+	SourceFields []CreateWidgetSourceField `json:"source_fields"`
+}
+
+// CreateDecisionJudgeEvaluationTaskRequest Request body for creating a `DECISION_JUDGE_EVALUATION` task. Requires at
+// least one Decision Judge evaluator and exactly one of `project_id` or
+// `dataset_id`. Dataset tasks require `experiment_ids`. The task evaluates
+// single spans, so only the span shape (`query_filter`, per-evaluator
+// `column_mappings`/`query_filter`) is accepted. `query_filters` and
+// `query_mappings` return 422.
+// Returns 403 when Decision Judge evaluators are not enabled for the account.
+type CreateDecisionJudgeEvaluationTaskRequest struct {
+	// DatasetId Dataset identifier (base64). Required when `project_id` is not provided.
+	// Mutually exclusive with `project_id`.
+	DatasetId *string `json:"dataset_id,omitempty"`
+
+	// Evaluators Decision Judge evaluators to attach (at least one required). Every
+	// evaluator must be a `DECISION_JUDGE` evaluator. A list that mixes
+	// Decision Judge and other evaluator kinds returns 400; a list with only
+	// other evaluator kinds returns 422.
+	Evaluators []SpanEvaluatorInput `json:"evaluators"`
+
+	// ExperimentIds Experiment identifiers (base64). Required when `dataset_id` is provided
+	// and omitted for project-based tasks.
+	ExperimentIds *[]string `json:"experiment_ids,omitempty"`
+
+	// IsContinuous Whether the task runs continuously on incoming spans.
+	IsContinuous *bool `json:"is_continuous,omitempty"`
+
+	// Name Task name
+	Name string `json:"name"`
+
+	// ProjectId Project identifier (base64). Required when `dataset_id` is not provided.
+	// Mutually exclusive with `dataset_id`.
+	ProjectId *string `json:"project_id,omitempty"`
+
+	// QueryFilter Task-level query filter applied to all evaluated spans.
+	QueryFilter *string `json:"query_filter,omitempty"`
+
+	// SamplingRate Sampling rate between 0 and 1.
+	SamplingRate *float32 `json:"sampling_rate,omitempty"`
+
+	// Type Task type discriminator. Must be `"DECISION_JUDGE_EVALUATION"`.
+	Type CreateDecisionJudgeEvaluationTaskRequestType `json:"type"`
+}
+
+// CreateDecisionJudgeEvaluationTaskRequestType Task type discriminator. Must be `"DECISION_JUDGE_EVALUATION"`.
+type CreateDecisionJudgeEvaluationTaskRequestType string
+
+// CreateDecisionJudgeEvaluatorVersionRequest defines model for CreateDecisionJudgeEvaluatorVersionRequest.
+type CreateDecisionJudgeEvaluatorVersionRequest struct {
+	// CommitMessage Commit message describing the changes
+	CommitMessage string `json:"commit_message"`
+
+	// DecisionJudgeConfig Configuration of a `DECISION_JUDGE` evaluator version in write requests.
+	// Decision Judge evaluators run on spans only.
+	DecisionJudgeConfig DecisionJudgeConfigInput `json:"decision_judge_config"`
+}
+
+// CreateDeepSeekConfig Create config for a DeepSeek integration. `api_key` is required and is write-only (never returned; it surfaces as `has_api_key` on read). DeepSeek is a single hosted service, so there is no endpoint field and no custom request headers. Neither `is_default_models_enabled` nor `model_names` is required: Arize resolves the models the key can reach from the DeepSeek account, so an integration created with neither still has a selectable model list.
+type CreateDeepSeekConfig struct {
+	// ApiKey DeepSeek API key (write-only, never returned).
+	ApiKey string `json:"api_key"`
+
+	// IsDefaultModelsEnabled Enable Arize's default model catalog. Defaults to false.
+	IsDefaultModelsEnabled *bool `json:"is_default_models_enabled,omitempty"`
+
+	// IsFunctionCallingEnabled Enable function/tool calling. Defaults to true.
+	IsFunctionCallingEnabled *bool `json:"is_function_calling_enabled,omitempty"`
+
+	// ModelNames Custom model names to make available. Defaults to an empty list.
+	ModelNames *[]string `json:"model_names,omitempty"`
+
+	// Provider Discriminator identifying the DeepSeek provider.
+	Provider CreateDeepSeekConfigProvider `json:"provider"`
+}
+
+// CreateDeepSeekConfigProvider Discriminator identifying the DeepSeek provider.
+type CreateDeepSeekConfigProvider string
+
+// CreateDriftMonitorRequest defines model for CreateDriftMonitorRequest.
+type CreateDriftMonitorRequest struct {
+	// BaselineConfig The comparison dataset a metric is evaluated against. `type` selects the
+	// project's primary baseline or a custom production window.
+	BaselineConfig BaselineConfigInput `json:"baseline_config"`
+
+	// DelaySeconds Delay before a window is evaluated, in seconds, so late-arriving data
+	// is counted. 0 to 15552000.
+	DelaySeconds *int `json:"delay_seconds,omitempty"`
+
+	// Dimension The field whose distribution is compared, in production data.
+	Dimension MlDimensionInput `json:"dimension"`
+
+	// Downtime A recurring pause during which the monitor does not trigger. Defaults to none.
+	Downtime *DowntimeConfigInput `json:"downtime,omitempty"`
+
+	// Environment The environment the monitor reads. Drift monitors read production
+	// data only.
+	Environment *CreateDriftMonitorRequestEnvironment `json:"environment,omitempty"`
+
+	// EvaluationWindowLengthSeconds Length of the evaluated window, in seconds: a whole number of hours up
+	// to 8760 hours.
+	EvaluationWindowLengthSeconds *int `json:"evaluation_window_length_seconds,omitempty"`
+
+	// Filters Filters narrowing the production data the metric is computed over. At
+	// most 25. Defaults to no filters.
+	Filters *[]MlFilterInput `json:"filters,omitempty"`
+
+	// ManualEvaluationEnabled Evaluate the monitor only on demand. Cannot be combined with an enabled
+	// `scheduled_runtime` or with `downtime`.
+	ManualEvaluationEnabled *bool `json:"manual_evaluation_enabled,omitempty"`
+
+	// Metric The drift metric computed over `dimension`. Numeric dimensions support
+	// `PSI`, `KL`, `JS` and `KS`. Categorical dimensions support `PSI`, `KL`
+	// and `JS`. Embedding features support `EUCLIDEAN_DISTANCE` and
+	// `COSINE_SIMILARITY`. String-list dimensions cannot be monitored.
+	// Whether a dimension is numeric or categorical follows how Arize graphs
+	// it, not only its data type: on a classification project, a numeric
+	// prediction, actual or class label is categorical, so `KS` is not
+	// supported for it.
+	Metric DriftMetric `json:"metric"`
+
+	// ModelVersions External model version IDs the data is limited to, at most 100 with no
+	// duplicates, each an existing version of the project. Defaults to all
+	// versions.
+	ModelVersions *MonitorModelVersionsInput `json:"model_versions,omitempty"`
+
+	// Name Human-readable name of the monitor. 1 to 255 characters after
+	// surrounding whitespace is trimmed.
+	Name string `json:"name"`
+
+	// Notes Notes included in notifications, at most 1000 characters. Supports the
+	// monitor notes variables; `{{threshold2.*}}` variables require a range
+	// threshold.
+	Notes *string `json:"notes,omitempty"`
+
+	// NotificationConfigs Destinations notified on a triggered transition. At most 50, with no
+	// duplicate destination. Defaults to none.
+	NotificationConfigs *[]NotificationConfigInput `json:"notification_configs,omitempty"`
+
+	// NotificationsEnabled Whether notifications fire on a triggered transition.
+	NotificationsEnabled *bool `json:"notifications_enabled,omitempty"`
+
+	// ProjectId The ML project to monitor (base64 global ID).
+	ProjectId string `json:"project_id"`
+
+	// ScheduledRuntime When the monitor evaluates. Defaults to a disabled schedule, so the
+	// monitor evaluates continuously.
+	ScheduledRuntime *ScheduledRuntimeConfigInput `json:"scheduled_runtime,omitempty"`
+
+	// Threshold The monitor's threshold, in the same shape a monitor returns. The `type`
+	// field selects a manual or dynamic threshold, single or a bounded range.
+	Threshold ThresholdConfigInput `json:"threshold"`
+
+	// Type Creates a drift monitor over an ML project's production data.
+	Type CreateDriftMonitorRequestType `json:"type"`
+}
+
+// CreateDriftMonitorRequestEnvironment The environment the monitor reads. Drift monitors read production
+// data only.
+type CreateDriftMonitorRequestEnvironment string
+
+// CreateDriftMonitorRequestType Creates a drift monitor over an ML project's production data.
+type CreateDriftMonitorRequestType string
 
 // CreateEvaluatorIntegrationConfigInput Write shape for the evaluator config on create. `headers` is encrypted at
 // rest and never returned in responses; reads surface `has_headers`.
@@ -4702,23 +7084,69 @@ type CreateEvaluatorRequest struct {
 	//   `MANAGED` | `CUSTOM`).
 	// - `HARNESS` — test harness evaluator.
 	// - `REMOTE` — remote evaluator.
+	// - `DECISION_JUDGE` — Decision Judge evaluator. It asks a set of typed
+	//   questions about each span and writes one result per question. Requires
+	//   Decision Judge to be enabled for the account. `GET /v2/evaluators`
+	//   returns these evaluators only when `type=DECISION_JUDGE` is passed.
 	//
 	// Applies to both the parent `Evaluator.type` field and every version's `type`
 	// discriminator — a version's `type` must always match its parent evaluator's `type`.
 	Type EvaluatorType `json:"type"`
 
 	// Version Payload for an evaluator version: exactly one of `template_config`, `code_config`,
-	// or `remote_config`. Used both when creating an evaluator (initial `version`) and when
+	// `remote_config`, or `decision_judge_config`. Used both when creating an evaluator (initial `version`) and when
 	// appending a version.
 	Version CreateEvaluatorVersionRequest `json:"version"`
 }
 
 // CreateEvaluatorVersionRequest Payload for an evaluator version: exactly one of `template_config`, `code_config`,
-// or `remote_config`. Used both when creating an evaluator (initial `version`) and when
+// `remote_config`, or `decision_judge_config`. Used both when creating an evaluator (initial `version`) and when
 // appending a version.
 type CreateEvaluatorVersionRequest struct {
 	union json.RawMessage
 }
+
+// CreateExperimentChartWidgetRequest Request body for creating an experiment chart widget.
+type CreateExperimentChartWidgetRequest struct {
+	// CreationStatus Whether the widget is created as a draft or published. Defaults to `PUBLISHED`.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// FontSize Font size used for chart text.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The next available position is used when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// LegendPlacement Position of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// Plots Experiment metric series displayed by the chart.
+	Plots []ExperimentChartPlotCreateRequest `json:"plots"`
+
+	// ShowLegend Whether the chart legend is displayed.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Widget type. Must be `EXPERIMENT_CHART`.
+	Type CreateExperimentChartWidgetRequestType `json:"type"`
+
+	// XAxisLabel Label displayed on the x axis.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Rotation applied to the x axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YMax Upper bound of the y axis. The axis range is automatic when omitted.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Lower bound of the y axis. The axis range is automatic when omitted.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
+// CreateExperimentChartWidgetRequestType Widget type. Must be `EXPERIMENT_CHART`.
+type CreateExperimentChartWidgetRequestType string
 
 // CreateExperimentRequest Experiment creation parameters with an initial set of runs.
 //
@@ -4802,6 +7230,78 @@ type CreateIntegrationRequest struct {
 	union json.RawMessage
 }
 
+// CreateLineChartWidgetRequest Request body for creating a line chart widget.
+type CreateLineChartWidgetRequest struct {
+	// CreationStatus Whether the widget is created as a draft or published. Defaults to `PUBLISHED`.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// EndTime End of a custom time range. Used with `start_time` when the widget overrides the dashboard time range.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// FontSize Font size used for chart text.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The next available position is used when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// LegendPlacement Position of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// MonitorId ID of the monitor displayed. Used by monitor-type line charts.
+	MonitorId *string `json:"monitor_id,omitempty"`
+
+	// OverwriteGlobalTime Whether the widget uses its own time range instead of the dashboard time range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// Plots Metric series displayed by the chart.
+	Plots *[]LineChartPlotCreateRequest `json:"plots,omitempty"`
+
+	// ShowLegend Whether the chart legend is displayed.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// StartTime Start of a custom time range. Used with `end_time` when the widget overrides the dashboard time range.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Relative time range key, for example `7d`, or `custom` to use `start_time` and `end_time`.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// TimeSeriesDataGranularity Granularity of the time series buckets, for example `hour` or `day`.
+	TimeSeriesDataGranularity *string `json:"time_series_data_granularity,omitempty"`
+
+	// TimeSeriesMetricType Category of the metric displayed, for example `modelDataMetric`.
+	TimeSeriesMetricType string `json:"time_series_metric_type"`
+
+	// Timezone IANA timezone used to interpret the time range, for example `America/Los_Angeles`.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Widget type. Must be `LINE_CHART`.
+	Type CreateLineChartWidgetRequestType `json:"type"`
+
+	// WidgetType Visualization mode of the line chart.
+	WidgetType *LineChartType `json:"widget_type,omitempty"`
+
+	// XAxisLabel Label displayed on the x axis.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Rotation applied to the x axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YAxisLabel Label displayed on the y axis.
+	YAxisLabel *string `json:"y_axis_label,omitempty"`
+
+	// YMax Upper bound of the y axis. The axis range is automatic when omitted.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Lower bound of the y axis. The axis range is automatic when omitted.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
+// CreateLineChartWidgetRequestType Widget type. Must be `LINE_CHART`.
+type CreateLineChartWidgetRequestType string
+
 // CreateLiteLlmConfig Create config for a LiteLLM integration. `base_url` is required and points at the LiteLLM endpoint (validated server-side); LiteLLM is self-hosted, so there is no default endpoint. `api_key` is required: the virtual key scopes the models Arize can resolve and call. `api_key` and `headers` are write-only (never returned; headers surface as `header_names` on read).
 type CreateLiteLlmConfig struct {
 	// ApiKey LiteLLM virtual key (write-only, never returned).
@@ -4848,6 +7348,28 @@ type CreateLlmIntegrationRequest struct {
 
 // CreateLlmIntegrationRequestType Discriminator identifying this request as an LLM integration.
 type CreateLlmIntegrationRequestType string
+
+// CreateMonitorRequest The monitor to create. `type` selects the variant: `TRACING` on an LLM
+// tracing project, or `DATA_QUALITY`, `PERFORMANCE`, `CUSTOM_METRIC` or
+// `DRIFT` on an ML project.
+type CreateMonitorRequest struct {
+	union json.RawMessage
+}
+
+// CreateNestedJsonFieldSourceField A nested JSON field used by a chart plot.
+type CreateNestedJsonFieldSourceField struct {
+	// DataType Data type of the field.
+	DataType WidgetSourceDataType `json:"data_type"`
+
+	// Kind Field kind. Must be `NESTED_JSON_FIELD`.
+	Kind CreateNestedJsonFieldSourceFieldKind `json:"kind"`
+
+	// Path Path to the field within the JSON value.
+	Path string `json:"path"`
+}
+
+// CreateNestedJsonFieldSourceFieldKind Field kind. Must be `NESTED_JSON_FIELD`.
+type CreateNestedJsonFieldSourceFieldKind string
 
 // CreateNvidiaNimConfig Create config for an NVIDIA NIM integration. Every connection field is optional: omit `base_url` to use the provider default endpoint, or set it to a self-hosted NIM endpoint (validated server-side). `api_key` and `headers` are write-only (never returned; headers surface as `header_names` on read). The integration must have at least one model source: enable `is_default_models_enabled` or provide at least one entry in `model_names`, otherwise the request is rejected with 422.
 type CreateNvidiaNimConfig struct {
@@ -4899,6 +7421,163 @@ type CreateOrganizationRequest struct {
 	// Name Name of the organization (must be unique within the account)
 	Name string `json:"name"`
 }
+
+// CreatePerformanceMonitorRequest defines model for CreatePerformanceMonitorRequest.
+type CreatePerformanceMonitorRequest struct {
+	// DelaySeconds Delay before a window is evaluated, in seconds, so late-arriving data
+	// is counted. 0 to 15552000.
+	DelaySeconds *int `json:"delay_seconds,omitempty"`
+
+	// Downtime A recurring pause during which the monitor does not trigger. Defaults to none.
+	Downtime *DowntimeConfigInput `json:"downtime,omitempty"`
+
+	// Environment The environment whose data is monitored.
+	Environment *MlMonitorEnvironment `json:"environment,omitempty"`
+
+	// EvaluationWindowLengthSeconds Length of the evaluated window, in seconds: 300, 600, 900, 1800, or a
+	// whole number of hours up to 8760 hours.
+	EvaluationWindowLengthSeconds *int `json:"evaluation_window_length_seconds,omitempty"`
+
+	// Filters Filters narrowing the data the metric is computed over. At most 25.
+	// Defaults to no filters.
+	Filters *[]MlFilterInput `json:"filters,omitempty"`
+
+	// ManualEvaluationEnabled Evaluate the monitor only on demand. Cannot be combined with an enabled
+	// `scheduled_runtime` or with `downtime`.
+	ManualEvaluationEnabled *bool `json:"manual_evaluation_enabled,omitempty"`
+
+	// Metric The performance metric to evaluate. It must be one the project's model
+	// and data support; a `422` for an unsupported metric lists the metrics
+	// the project supports.
+	Metric PerformanceMetricInput `json:"metric"`
+
+	// MetricAtRankingKValue The rank cutoff `k` for ranking metrics computed at `k`, such as
+	// `NDCG`. Required for those metrics and rejected for every other
+	// metric. The project's default cutoff is not applied.
+	MetricAtRankingKValue *int `json:"metric_at_ranking_k_value,omitempty"`
+
+	// ModelVersions External model version IDs the data is limited to, at most 100 with no
+	// duplicates, each an existing version of the project. Defaults to all
+	// versions.
+	ModelVersions *MonitorModelVersionsInput `json:"model_versions,omitempty"`
+
+	// Name Human-readable name of the monitor. 1 to 255 characters after
+	// surrounding whitespace is trimmed.
+	Name string `json:"name"`
+
+	// Notes Notes included in notifications, at most 1000 characters. Supports the
+	// monitor notes variables; `{{threshold2.*}}` variables require a range
+	// threshold.
+	Notes *string `json:"notes,omitempty"`
+
+	// NotificationConfigs Destinations notified on a triggered transition. At most 50, with no
+	// duplicate destination. Defaults to none.
+	NotificationConfigs *[]NotificationConfigInput `json:"notification_configs,omitempty"`
+
+	// NotificationsEnabled Whether notifications fire on a triggered transition.
+	NotificationsEnabled *bool `json:"notifications_enabled,omitempty"`
+
+	// PositiveClassValue The class the metric treats as positive, matched exactly against the
+	// prediction labels. On `multi_class` projects it is the prediction
+	// class a per-class metric such as `MULTI_CLASS_PRECISION` is computed
+	// for. Defaults to the project's configured positive class, so it is
+	// required only when the metric needs a positive class and the project
+	// has none configured. A metric that does not use a positive class
+	// accepts only the project's configured class.
+	PositiveClassValue *string `json:"positive_class_value,omitempty"`
+
+	// ProjectId The ML project to monitor (base64 global ID).
+	ProjectId string `json:"project_id"`
+
+	// ScheduledRuntime When the monitor evaluates. Defaults to a disabled schedule, so the
+	// monitor evaluates continuously.
+	ScheduledRuntime *ScheduledRuntimeConfigInput `json:"scheduled_runtime,omitempty"`
+
+	// Threshold The monitor's threshold, in the same shape a monitor returns. The `type`
+	// field selects a manual or dynamic threshold, single or a bounded range.
+	Threshold ThresholdConfigInput `json:"threshold"`
+
+	// Type Creates a performance monitor over an ML project's predictions and actuals.
+	Type CreatePerformanceMonitorRequestType `json:"type"`
+}
+
+// CreatePerformanceMonitorRequestType Creates a performance monitor over an ML project's predictions and actuals.
+type CreatePerformanceMonitorRequestType string
+
+// CreatePerplexityConfig Create config for a Perplexity integration, used only by Decision Judge evaluators. `api_key` is required and is write-only (never returned; it surfaces as `has_api_key` on read). There is no endpoint field, no custom request headers, and no model list. Creating one returns `400` when this deployment has not enabled the Perplexity provider. This is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`.
+type CreatePerplexityConfig struct {
+	// ApiKey Perplexity API key (write-only, never returned).
+	ApiKey string `json:"api_key"`
+
+	// Provider Discriminator identifying the Perplexity provider.
+	Provider CreatePerplexityConfigProvider `json:"provider"`
+}
+
+// CreatePerplexityConfigProvider Discriminator identifying the Perplexity provider.
+type CreatePerplexityConfigProvider string
+
+// CreatePivotTableWidgetRequest Request body for creating a pivot table widget.
+type CreatePivotTableWidgetRequest struct {
+	// Columns Columns displayed by the pivot table.
+	Columns []PivotTableColumnCreateRequest `json:"columns"`
+
+	// CreationStatus Whether the widget is created as a draft or published. Defaults to `PUBLISHED`.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// EndTime End of a custom time range. Used with `start_time` when the widget overrides the dashboard time range.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// Filters Conditions that limit the data used by the pivot table.
+	Filters []CreateWidgetFilter `json:"filters"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The next available position is used when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// GroupedDimension Name of the dimension rows are grouped by.
+	GroupedDimension *string `json:"grouped_dimension,omitempty"`
+
+	// GroupedDimensionCategory Category of the grouping dimension.
+	GroupedDimensionCategory *string `json:"grouped_dimension_category,omitempty"`
+
+	// GroupedDimensionTitle Display title of the grouping column.
+	GroupedDimensionTitle *string `json:"grouped_dimension_title,omitempty"`
+
+	// ModelEnvironmentName Environment of the model data, for example `production`, `validation` or `tracing`.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId ID of the model whose data the widget displays.
+	ModelId *string `json:"model_id,omitempty"`
+
+	// ModelVersionEnvironmentMetadataIds IDs of the model version environment metadata to include.
+	ModelVersionEnvironmentMetadataIds *[]Id `json:"model_version_environment_metadata_ids,omitempty"`
+
+	// ModelVersionIds IDs of the model versions to include. All versions are included when empty.
+	ModelVersionIds *[]Id `json:"model_version_ids,omitempty"`
+
+	// OverwriteGlobalTime Whether the widget uses its own time range instead of the dashboard time range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// QueryFilter Filter expression applied to the pivot table data.
+	QueryFilter *string `json:"query_filter,omitempty"`
+
+	// StartTime Start of a custom time range. Used with `end_time` when the widget overrides the dashboard time range.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Relative time range key, for example `7d`, or `custom` to use `start_time` and `end_time`.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// Timezone IANA timezone used to interpret the time range, for example `America/Los_Angeles`.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Widget type. Must be `PIVOT_TABLE`.
+	Type CreatePivotTableWidgetRequestType `json:"type"`
+}
+
+// CreatePivotTableWidgetRequestType Widget type. Must be `PIVOT_TABLE`.
+type CreatePivotTableWidgetRequestType string
 
 // CreateProjectRequest defines model for CreateProjectRequest.
 type CreateProjectRequest struct {
@@ -5023,6 +7702,63 @@ type CreateRunExperimentTaskRequest struct {
 // CreateRunExperimentTaskRequestType Task type discriminator. Must be `"RUN_EXPERIMENT"`.
 type CreateRunExperimentTaskRequestType string
 
+// CreateSamlIdentityProviderRequest Supply exactly one metadata source: metadata_url or metadata_xml. Supplying both or neither returns 422.
+type CreateSamlIdentityProviderRequest struct {
+	// AllowLoginWithDefaults Whether users without a matching role mapping receive default roles.
+	AllowLoginWithDefaults bool `json:"allow_login_with_defaults"`
+
+	// DefaultOrganizationId Default organization ID, or null when default login is disabled.
+	DefaultOrganizationId *string `json:"default_organization_id,omitempty"`
+
+	// DefaultOrganizationRoleId Default organization role ID, or null when default login is disabled.
+	DefaultOrganizationRoleId *string `json:"default_organization_role_id,omitempty"`
+
+	// DefaultSpaceId Default space ID, or null when default login is disabled.
+	DefaultSpaceId *string `json:"default_space_id,omitempty"`
+
+	// DefaultSpaceRoleId Default space role ID, or null when default login is disabled.
+	DefaultSpaceRoleId *string `json:"default_space_role_id,omitempty"`
+
+	// EmailDomains Unique email domains served by this identity provider.
+	EmailDomains []string `json:"email_domains"`
+
+	// EnforceSaml Whether users must authenticate through SAML.
+	EnforceSaml bool `json:"enforce_saml"`
+
+	// MetadataUrl HTTPS metadata URL. Supply this or metadata_xml.
+	MetadataUrl *string `json:"metadata_url,omitempty"`
+
+	// MetadataXml Metadata XML, at most 1 MiB. Supply this or metadata_url.
+	MetadataXml *string `json:"metadata_xml,omitempty"`
+
+	// RoleMappings Role mappings for this identity provider.
+	RoleMappings *[]CreateSamlRoleMappingRequest `json:"role_mappings,omitempty"`
+
+	// SignAuthn Whether Arize signs SAML authentication requests sent to the identity provider.
+	SignAuthn bool `json:"sign_authn"`
+
+	// SyncUserRoles Whether login applies role mappings to existing users.
+	SyncUserRoles bool `json:"sync_user_roles"`
+}
+
+// CreateSamlRoleMappingRequest defines model for CreateSamlRoleMappingRequest.
+type CreateSamlRoleMappingRequest struct {
+	// Attributes SAML attribute names and exact values that select this mapping.
+	Attributes map[string]string `json:"attributes"`
+
+	// IsAccountAdmin Whether matching users receive account administrator access.
+	IsAccountAdmin bool `json:"is_account_admin"`
+
+	// Organization Organization role assignment, or null when no organization role is assigned.
+	Organization *SamlOrganizationAssignment `json:"organization,omitempty"`
+
+	// ProjectRoles Project role assignments. Omit to use the default unmanaged state on create. Null leaves this mapping unmanaged. An empty array manages project roles with no assignments. Non-empty assignments require organization. If any mapping in this identity provider supplies an array (including an empty array), SAML replaces all project role bindings for users at login when sync_user_roles is enabled, using their matched mappings. This also replaces manually assigned project roles. Null leaves this mapping unmanaged; manual project roles are preserved only when every mapping is unmanaged.
+	ProjectRoles *[]SamlProjectAssignment `json:"project_roles,omitempty"`
+
+	// SpaceRoles Space role assignments for matching users. An empty array grants no space roles. Non-empty assignments require organization.
+	SpaceRoles *[]SamlSpaceAssignment `json:"space_roles,omitempty"`
+}
+
 // CreateServiceApiKeyRequest defines model for CreateServiceApiKeyRequest.
 type CreateServiceApiKeyRequest struct {
 	// AccountRole Account-level role for the bot user. Only predefined roles are supported at this level.
@@ -5036,7 +7772,9 @@ type CreateServiceApiKeyRequest struct {
 	// Description Optional user-defined description for the API key.
 	Description *string `json:"description,omitempty"`
 
-	// ExpiresAt Optional expiration timestamp. If omitted the key never expires.
+	// ExpiresAt Optional expiration timestamp. If the account has no maximum API key lifetime, omitting
+	// this value creates a key that never expires. If a maximum is configured, an omitted value
+	// defaults to that maximum, and an explicit value exceeding it is rejected with 422.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 
 	// KeyType Must be `"SERVICE"`.
@@ -5046,7 +7784,9 @@ type CreateServiceApiKeyRequest struct {
 	Name string `json:"name"`
 
 	// Organizations Organizations the service account should have access to. Each entry specifies an organization
-	// and the spaces within it. Must include at least one organization with at least one space.
+	// and the spaces within it. May be empty when account_role is ADMIN, which grants inherited
+	// access to all organizations and spaces. Other account roles require at least one
+	// organization with at least one space.
 	// All spaces must belong to the organization they are listed under.
 	Organizations []ServiceKeyOrgAssignment `json:"organizations"`
 }
@@ -5070,6 +7810,69 @@ type CreateSpaceRequest struct {
 	// OrganizationId The unique identifier of the organization to create the space in
 	OrganizationId Id `json:"organization_id"`
 }
+
+// CreateStatisticWidgetRequest Request body for creating a statistic widget.
+type CreateStatisticWidgetRequest struct {
+	// Aggregation Aggregation applied to the metric, for example `count` or `avg`.
+	Aggregation string `json:"aggregation"`
+
+	// CreationStatus Whether the widget is created as a draft or published. Defaults to `PUBLISHED`.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// CustomMetricId ID of the custom metric displayed.
+	CustomMetricId *string `json:"custom_metric_id,omitempty"`
+
+	// CustomStatisticText Custom text displayed alongside the statistic.
+	CustomStatisticText *string `json:"custom_statistic_text,omitempty"`
+
+	// DimensionCategory Category of the dimension, for example `prediction`, `actual` or `featureLabel`.
+	DimensionCategory *string `json:"dimension_category,omitempty"`
+
+	// DimensionDataType Data type of the dimension, for example `STRING` or `NUMERIC`.
+	DimensionDataType *string `json:"dimension_data_type,omitempty"`
+
+	// DimensionName Name of the dimension displayed.
+	DimensionName *string `json:"dimension_name,omitempty"`
+
+	// Filters Conditions that limit the data used by the statistic.
+	Filters []CreateWidgetFilter `json:"filters"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The next available position is used when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// ModelEnvironmentName Environment of the model data, for example `production`, `validation` or `tracing`.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId ID of the model whose data the widget displays.
+	ModelId *string `json:"model_id,omitempty"`
+
+	// ModelVersionEnvironmentMetadataIds IDs of the model version environment metadata to include.
+	ModelVersionEnvironmentMetadataIds *[]Id `json:"model_version_environment_metadata_ids,omitempty"`
+
+	// ModelVersionIds IDs of the model versions to include. All versions are included when empty.
+	ModelVersionIds *[]Id `json:"model_version_ids,omitempty"`
+
+	// PerformanceMetric Performance metric displayed by the widget.
+	PerformanceMetric *string `json:"performance_metric,omitempty"`
+
+	// PredictionValueClass Prediction class used for class-specific metrics.
+	PredictionValueClass *string `json:"prediction_value_class,omitempty"`
+
+	// RankingAtK Value of k for ranking metrics.
+	RankingAtK *int `json:"ranking_at_k,omitempty"`
+
+	// TimeSeriesMetricType Category of the metric displayed, for example `modelDataMetric`.
+	TimeSeriesMetricType string `json:"time_series_metric_type"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Widget type. Must be `STATISTIC`.
+	Type CreateStatisticWidgetRequestType `json:"type"`
+}
+
+// CreateStatisticWidgetRequestType Widget type. Must be `STATISTIC`.
+type CreateStatisticWidgetRequestType string
 
 // CreateTagRequest defines model for CreateTagRequest.
 type CreateTagRequest struct {
@@ -5096,6 +7899,7 @@ type CreateTagRequest struct {
 // | `TEMPLATE_EVALUATION` | `CreateTemplateEvaluationTaskRequest` |
 // | `CODE_EVALUATION` | `CreateCodeEvaluationTaskRequest` |
 // | `RUN_EXPERIMENT` | `CreateRunExperimentTaskRequest` |
+// | `DECISION_JUDGE_EVALUATION` | `CreateDecisionJudgeEvaluationTaskRequest` |
 //
 // `RUN_EXPERIMENT` tasks do not run continuously — they must be triggered
 // explicitly via `POST /v2/tasks/{task_id}/trigger` each time.
@@ -5159,6 +7963,27 @@ type CreateTemplateEvaluatorVersionRequest struct {
 	TemplateConfig TemplateConfigInput `json:"template_config"`
 }
 
+// CreateTextWidgetRequest Request body for creating a text widget.
+type CreateTextWidgetRequest struct {
+	// Content Markdown content displayed by the widget.
+	Content string `json:"content"`
+
+	// CreationStatus Whether the widget is created as a draft or published. Defaults to `PUBLISHED`.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The next available position is used when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Widget type. Must be `TEXT`.
+	Type CreateTextWidgetRequestType `json:"type"`
+}
+
+// CreateTextWidgetRequestType Widget type. Must be `TEXT`.
+type CreateTextWidgetRequestType string
+
 // CreateTogetherAiConfig Create config for a Together AI integration. `api_key` is required and is write-only (never returned; it surfaces as `has_api_key` on read). Together AI is a single hosted service, so there is no endpoint field and no custom request headers. Neither `is_default_models_enabled` nor `model_names` is required: Arize resolves the models the key can reach from the Together AI account, so an integration created with neither still has a selectable model list.
 type CreateTogetherAiConfig struct {
 	// ApiKey Together AI API key (write-only, never returned).
@@ -5180,12 +8005,87 @@ type CreateTogetherAiConfig struct {
 // CreateTogetherAiConfigProvider Discriminator identifying the Together AI provider.
 type CreateTogetherAiConfigProvider string
 
+// CreateTracingMonitorRequest defines model for CreateTracingMonitorRequest.
+type CreateTracingMonitorRequest struct {
+	// DelaySeconds Delay before a window is evaluated, in seconds, so late-arriving spans
+	// are counted. 0 to 15552000.
+	DelaySeconds *int `json:"delay_seconds,omitempty"`
+
+	// Dimension The span attribute or LLM eval the metric is computed over.
+	Dimension TracingAttributeInput `json:"dimension"`
+
+	// Downtime A recurring pause during which the monitor does not trigger. Defaults to none.
+	Downtime *DowntimeConfigInput `json:"downtime,omitempty"`
+
+	// EvaluationWindowLengthSeconds Length of the evaluated window, in seconds: 300, 600, 900, 1800, or a
+	// whole number of hours up to 8760 hours.
+	EvaluationWindowLengthSeconds *int `json:"evaluation_window_length_seconds,omitempty"`
+
+	// Filters Filters narrowing the spans the metric is computed over. At most 25.
+	// Defaults to no filters.
+	Filters *[]TracingFilterInput `json:"filters,omitempty"`
+
+	// ManualEvaluationEnabled Evaluate the monitor only on demand. Cannot be combined with an enabled
+	// `scheduled_runtime` or with `downtime`.
+	ManualEvaluationEnabled *bool `json:"manual_evaluation_enabled,omitempty"`
+
+	// Metric The metric computed over `dimension`. Must suit the attribute's data type.
+	Metric TracingDataQualityMetric `json:"metric"`
+
+	// Name Human-readable name of the monitor. 1 to 255 characters after
+	// surrounding whitespace is trimmed.
+	Name string `json:"name"`
+
+	// Notes Notes included in notifications, at most 1000 characters. Supports the
+	// monitor notes variables; `{{threshold2.*}}` variables require a range
+	// threshold.
+	Notes *string `json:"notes,omitempty"`
+
+	// NotificationConfigs Destinations notified on a triggered transition. At most 50, with no
+	// duplicate destination. Defaults to none.
+	NotificationConfigs *[]NotificationConfigInput `json:"notification_configs,omitempty"`
+
+	// NotificationsEnabled Whether notifications fire on a triggered transition.
+	NotificationsEnabled *bool `json:"notifications_enabled,omitempty"`
+
+	// ProjectId The LLM tracing project to monitor (base64 global ID).
+	ProjectId string `json:"project_id"`
+
+	// ScheduledRuntime When the monitor evaluates. Defaults to a disabled schedule, so the
+	// monitor evaluates continuously.
+	ScheduledRuntime *ScheduledRuntimeConfigInput `json:"scheduled_runtime,omitempty"`
+
+	// Threshold The monitor's threshold, in the same shape a monitor returns. The `type`
+	// field selects a manual or dynamic threshold, single or a bounded range.
+	Threshold ThresholdConfigInput `json:"threshold"`
+
+	// Type Creates a monitor over a project's tracing data.
+	Type CreateTracingMonitorRequestType `json:"type"`
+}
+
+// CreateTracingMonitorRequestType Creates a monitor over a project's tracing data.
+type CreateTracingMonitorRequestType string
+
+// CreateTypeSafeAiConfig Create config for a TypeSafe AI integration, used only by Decision Judge evaluators. `api_key` is required and is write-only (never returned; it surfaces as `has_api_key` on read). There is no endpoint field, no custom request headers, and no model list. Creating one returns `400` when this deployment has not enabled the TypeSafe AI provider. This is a deployment setting, separate from the account's Decision Judge access that the evaluator and task endpoints report as `403`.
+type CreateTypeSafeAiConfig struct {
+	// ApiKey TypeSafe AI API key (write-only, never returned).
+	ApiKey string `json:"api_key"`
+
+	// Provider Discriminator identifying the TypeSafe AI provider.
+	Provider CreateTypeSafeAiConfigProvider `json:"provider"`
+}
+
+// CreateTypeSafeAiConfigProvider Discriminator identifying the TypeSafe AI provider.
+type CreateTypeSafeAiConfigProvider string
+
 // CreateUserApiKeyRequest defines model for CreateUserApiKeyRequest.
 type CreateUserApiKeyRequest struct {
 	// Description Optional user-defined description for the API key.
 	Description *string `json:"description,omitempty"`
 
-	// ExpiresAt Optional expiration timestamp. If omitted the key never expires.
+	// ExpiresAt Optional expiration timestamp. If the account has no maximum API key lifetime, omitting
+	// this value creates a key that never expires. If a maximum is configured, an omitted value
+	// defaults to that maximum, and an explicit value exceeding it is rejected with 422.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 
 	// KeyType Must be `"USER"`.
@@ -5217,7 +8117,7 @@ type CreateUserRequest struct {
 
 // CreateUserResponse defines model for CreateUserResponse.
 type CreateUserResponse struct {
-	// CreatedAt Timestamp for when the user was created
+	// CreatedAt Timestamp for when the user or invitation was created
 	CreatedAt time.Time `json:"created_at"`
 
 	// Email Email address of the user
@@ -5244,8 +8144,8 @@ type CreateUserResponse struct {
 
 	// Status Current status of the user in the account.
 	// - `ACTIVE`: User has verified their email and can access the platform.
-	// - `INVITED`: User has been invited and their verification token is still valid.
-	// - `EXPIRED`: User was invited but their verification token has expired or is missing. A new invite is required.
+	// - `INVITED`: User has a pending invitation whose link is still valid.
+	// - `EXPIRED`: The invitation link has expired or is missing. A new invite is required.
 	Status UserStatus `json:"status"`
 
 	// TemporaryPassword Temporary password issued when `invite_mode` is `TEMPORARY_PASSWORD`.
@@ -5364,7 +8264,8 @@ type CreateWebhookSubscriptionRequest struct {
 	// Event The event to deliver. Must belong to the source type.
 	Event WebhookEventType `json:"event"`
 
-	// SourceId The unique identifier of the prompt or evaluator to attach the webhook to
+	// SourceId The unique identifier of the prompt, evaluator, evaluation task, or
+	// space to attach the webhook to
 	SourceId Id `json:"source_id"`
 
 	// SourceType The kind of resource to attach the webhook to
@@ -5372,6 +8273,38 @@ type CreateWebhookSubscriptionRequest struct {
 
 	// WebhookId The unique identifier of the webhook to deliver the event to. Must belong to the source's organization.
 	WebhookId Id `json:"webhook_id"`
+}
+
+// CreateWidgetFilter A condition that limits the data used by a plot or widget.
+type CreateWidgetFilter struct {
+	// BinaryValues Binary values matched by the filter.
+	BinaryValues *[]string `json:"binary_values,omitempty"`
+
+	// CategoricalValues Categorical values matched by the filter.
+	CategoricalValues *[]string `json:"categorical_values,omitempty"`
+
+	// DimensionDataType Data type of the dimension, for example `STRING` or `NUMERIC`.
+	DimensionDataType *string `json:"dimension_data_type,omitempty"`
+
+	// DimensionName Name of the dimension displayed.
+	DimensionName *string `json:"dimension_name,omitempty"`
+
+	// DimensionValues Dimension values matched by the filter.
+	DimensionValues *[]string `json:"dimension_values,omitempty"`
+
+	// FilterType Kind of filter, for example `dimension` or `prediction`.
+	FilterType string `json:"filter_type"`
+
+	// NumericValues Numeric values or bounds used by the filter.
+	NumericValues *[]float32 `json:"numeric_values,omitempty"`
+
+	// Operator Comparison operator applied by the filter.
+	Operator string `json:"operator"`
+}
+
+// CreateWidgetSourceField A dataset column or nested JSON field used by a chart plot.
+type CreateWidgetSourceField struct {
+	union json.RawMessage
 }
 
 // CreatedServiceApiKey defines model for CreatedServiceApiKey.
@@ -5430,8 +8363,8 @@ type CreatedServiceKeyBotUser struct {
 	Name string `json:"name"`
 
 	// Organizations Organization access assignments for the service account, each containing nested
-	// space assignments. Always has at least one entry — creating a service key requires
-	// at least one organization.
+	// space assignments. Empty for account-only Admin keys, which inherit access to
+	// all organizations and spaces.
 	Organizations []ServiceKeyBotUserOrgAssignment `json:"organizations"`
 }
 
@@ -5500,8 +8433,33 @@ type CustomBaselineConfig struct {
 // CustomBaselineConfigType Identifies this comparison dataset as a custom fixed or moving window.
 type CustomBaselineConfigType string
 
+// CustomBaselineConfigInput defines model for CustomBaselineConfigInput.
+type CustomBaselineConfigInput struct {
+	// Filters Filters narrowing the comparison dataset, on fields in the project's production data. At most 25. Defaults to no filters.
+	Filters *[]MlFilterInput `json:"filters,omitempty"`
+
+	// ModelVersions External model version IDs the data is limited to, at most 100 with no
+	// duplicates, each an existing version of the project. Defaults to all
+	// versions.
+	ModelVersions *MonitorModelVersionsInput `json:"model_versions,omitempty"`
+
+	// Type Compare against a fixed or moving window of production data.
+	Type CustomBaselineConfigInputType `json:"type"`
+
+	// Window The custom comparison window. `type` selects a fixed range or a moving window.
+	Window CustomBaselineWindowInput `json:"window"`
+}
+
+// CustomBaselineConfigInputType Compare against a fixed or moving window of production data.
+type CustomBaselineConfigInputType string
+
 // CustomBaselineWindow The custom comparison window. The `type` field determines whether the window is fixed or moving.
 type CustomBaselineWindow struct {
+	union json.RawMessage
+}
+
+// CustomBaselineWindowInput The custom comparison window. `type` selects a fixed range or a moving window.
+type CustomBaselineWindowInput struct {
 	union json.RawMessage
 }
 
@@ -5571,13 +8529,16 @@ type CustomCodeConfigRequest struct {
 // CustomCodeConfigRequestType Discriminator identifying this as a custom (user-supplied Python) code evaluator
 type CustomCodeConfigRequestType string
 
-// CustomConfig Config for a custom OpenAI-compatible endpoint integration. `base_url` is the endpoint Arize sends requests to; it must implement the OpenAI API shape. Secrets are write-only: the API key surfaces as `has_api_key` and custom request headers surface as `header_names` (names only). `auth` is how the endpoint is authenticated.
+// CustomConfig Config for a custom OpenAI-compatible endpoint integration. `base_url` is the endpoint Arize sends requests to; it must implement the OpenAI API shape. Secrets are write-only: the API key surfaces as `has_api_key` and custom request headers surface as `header_names` (names only). `auth` is how the endpoint is authenticated. `client_certificate` is the TLS client certificate presented to the endpoint, or null when none is configured.
 type CustomConfig struct {
 	// Auth Custom endpoint auth settings, discriminated by `auth_type`.
 	Auth CustomAuth `json:"auth"`
 
 	// BaseUrl Endpoint URL requests are sent to.
 	BaseUrl string `json:"base_url"`
+
+	// ClientCertificate TLS client certificate presented to the endpoint (mTLS). Null when none is configured.
+	ClientCertificate *ClientCertificate `json:"client_certificate"`
 
 	// HasApiKey Whether an API key is configured (the key itself is never returned). An API key and OAuth credentials are mutually exclusive, and switching to `OAUTH2_CLIENT_CREDENTIALS` clears any stored key, so this reads false on an integration authenticated that way.
 	HasApiKey bool `json:"has_api_key"`
@@ -5629,6 +8590,9 @@ type CustomMetricMonitor struct {
 	DelaySeconds *int            `json:"delay_seconds,omitempty"`
 	Downtime     *DowntimeConfig `json:"downtime,omitempty"`
 
+	// Environment The model environment whose data a monitor evaluates.
+	Environment *MlMonitorEnvironment `json:"environment,omitempty"`
+
 	// EvaluatedAt The last time the metric was computed. Omitted if it has never been evaluated.
 	EvaluatedAt *time.Time `json:"evaluated_at,omitempty"`
 
@@ -5661,6 +8625,9 @@ type CustomMetricMonitor struct {
 
 	// NotificationsEnabled Whether notifications fire on a triggered transition.
 	NotificationsEnabled bool `json:"notifications_enabled"`
+
+	// PositiveClassValue The positive class the custom metric is computed for. Omitted when unset.
+	PositiveClassValue *string `json:"positive_class_value,omitempty"`
 
 	// ProjectId The project that the monitor belongs to (base64 global ID).
 	ProjectId        string                  `json:"project_id"`
@@ -5753,6 +8720,104 @@ type CustomUserRoleAssignmentRequest struct {
 	Type UserRoleAssignmentType `json:"type"`
 }
 
+// Dashboard A dashboard groups charts, statistics, text, and tables to help you monitor
+// and analyze your application data. The response includes published widgets only.
+type Dashboard struct {
+	// CreatedAt When the dashboard was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreatorUserId The ID of the user who created the dashboard.
+	CreatorUserId string `json:"creator_user_id"`
+
+	// EndTime The dashboard end time.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// Id The dashboard ID.
+	Id string `json:"id"`
+
+	// Name The dashboard name.
+	Name string `json:"name"`
+
+	// SpaceId The space ID the dashboard belongs to.
+	SpaceId string `json:"space_id"`
+
+	// StartTime The dashboard start time.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// Status The dashboard status. Values are `ACTIVE`, `INACTIVE`, or `DELETED`.
+	Status DashboardStatus `json:"status"`
+
+	// Tags Tags applied to the dashboard.
+	Tags []DashboardTagSummary `json:"tags"`
+
+	// TimeRangeKey The dashboard time range key, such as `7d` or `custom`.
+	TimeRangeKey string `json:"time_range_key"`
+
+	// TimeSeriesDataGranularity The dashboard time series data granularity.
+	TimeSeriesDataGranularity *DashboardDataGranularity `json:"time_series_data_granularity,omitempty"`
+
+	// Timezone Saved timezone for the dashboard; null means clients use the viewer's local timezone.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Widgets Summaries of the published widgets on the dashboard. Full widget configuration is available from `GET /v2/dashboards/{dashboard_id}/widgets/{widget_id}` (get_dashboard_widget).
+	Widgets []WidgetSummary `json:"widgets"`
+}
+
+// DashboardDataGranularity The dashboard's time series data granularity, such as `hour` or `day`.
+type DashboardDataGranularity = string
+
+// DashboardStatus The dashboard status. Values are `ACTIVE`, `INACTIVE`, or `DELETED`.
+type DashboardStatus string
+
+// DashboardSummary A dashboard without its widgets. Use `GET /v2/dashboards/{dashboard_id}`
+// (get_dashboard) to retrieve a dashboard's widgets.
+type DashboardSummary struct {
+	// CreatedAt When the dashboard was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreatorUserId The ID of the user who created the dashboard.
+	CreatorUserId string `json:"creator_user_id"`
+
+	// EndTime The dashboard end time.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// Id The dashboard ID.
+	Id string `json:"id"`
+
+	// Name The dashboard name.
+	Name string `json:"name"`
+
+	// SpaceId The space ID the dashboard belongs to.
+	SpaceId string `json:"space_id"`
+
+	// StartTime The dashboard start time.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// Status The dashboard status. Values are `ACTIVE`, `INACTIVE`, or `DELETED`.
+	Status DashboardStatus `json:"status"`
+
+	// Tags Tags applied to the dashboard.
+	Tags []DashboardTagSummary `json:"tags"`
+
+	// TimeRangeKey The dashboard time range key, such as `7d` or `custom`.
+	TimeRangeKey string `json:"time_range_key"`
+
+	// TimeSeriesDataGranularity The dashboard time series data granularity.
+	TimeSeriesDataGranularity *DashboardDataGranularity `json:"time_series_data_granularity,omitempty"`
+
+	// Timezone The dashboard timezone.
+	Timezone *string `json:"timezone,omitempty"`
+}
+
+// DashboardTagSummary defines model for DashboardTagSummary.
+type DashboardTagSummary struct {
+	// Id The tag ID.
+	Id string `json:"id"`
+
+	// Name The tag name.
+	Name string `json:"name"`
+}
+
 // DataGranularity Data granularity level for evaluation.
 // - SPAN - Evaluate at the individual span level.
 // - TRACE - Evaluate at the full trace level.
@@ -5777,6 +8842,9 @@ type DataQualityMonitor struct {
 	DelaySeconds *int            `json:"delay_seconds,omitempty"`
 	Dimension    Dimension       `json:"dimension"`
 	Downtime     *DowntimeConfig `json:"downtime,omitempty"`
+
+	// Environment The model environment whose data a monitor evaluates.
+	Environment *MlMonitorEnvironment `json:"environment,omitempty"`
 
 	// EvaluatedAt The last time the metric was computed. Omitted if it has never been evaluated.
 	EvaluatedAt *time.Time `json:"evaluated_at,omitempty"`
@@ -5861,6 +8929,18 @@ type Dataset struct {
 	Versions *[]DatasetVersion `json:"versions,omitempty"`
 }
 
+// DatasetColumnSourceField A top-level dataset column used by a widget.
+type DatasetColumnSourceField struct {
+	// ColumnName Name of the selected dataset column.
+	ColumnName string `json:"column_name"`
+
+	// DataType Data type of the selected column.
+	DataType WidgetSourceDataType `json:"data_type"`
+
+	// Kind Identifies this source as a top-level dataset column.
+	Kind WidgetSourceFieldKind `json:"kind"`
+}
+
 // DatasetExample A dataset example with arbitrary user-defined fields. System-managed
 // fields are included as read-only for responses.
 type DatasetExample struct {
@@ -5876,6 +8956,21 @@ type DatasetExample struct {
 	// UpdatedAt Timestamp for the last update of the example
 	UpdatedAt            *time.Time             `json:"updated_at,omitempty"`
 	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// DatasetSource Dataset, version, experiment, and fields used as a widget data source.
+type DatasetSource struct {
+	// DatasetId Dataset supplying the values, or null when it is inferred from the experiment.
+	DatasetId *string `json:"dataset_id"`
+
+	// DatasetVersionId Dataset version supplying the values, or null when no version is selected.
+	DatasetVersionId *string `json:"dataset_version_id"`
+
+	// ExperimentId Experiment supplying evaluation values, or null when no experiment is selected.
+	ExperimentId *string `json:"experiment_id"`
+
+	// SourceFields One or two dataset fields used to compute the widget value.
+	SourceFields []WidgetSourceField `json:"source_fields"`
 }
 
 // DatasetVersion A dataset version is a saved snapshot of a dataset. Arize stores datasets
@@ -5923,6 +9018,295 @@ type DatasetVersionWithExampleIds struct {
 
 	// UpdatedAt Timestamp for the last update of the dataset
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// DecisionJudgeBooleanCriteria Optional descriptions of what each answer means for a `BOOLEAN` question.
+type DecisionJudgeBooleanCriteria struct {
+	// FalseMeans What a `false` answer means.
+	FalseMeans *string `json:"false_means,omitempty"`
+
+	// TrueMeans What a `true` answer means.
+	TrueMeans *string `json:"true_means,omitempty"`
+}
+
+// DecisionJudgeBooleanCriteriaInput Optional descriptions of what each answer means for a `BOOLEAN` question in a write request.
+type DecisionJudgeBooleanCriteriaInput struct {
+	// FalseMeans What a `false` answer means.
+	FalseMeans *string `json:"false_means,omitempty"`
+
+	// TrueMeans What a `true` answer means.
+	TrueMeans *string `json:"true_means,omitempty"`
+}
+
+// DecisionJudgeBooleanQuestion A Decision Judge question with a yes or no answer.
+type DecisionJudgeBooleanQuestion struct {
+	// Criteria Optional descriptions of what each answer means for a `BOOLEAN` question.
+	Criteria *DecisionJudgeBooleanCriteria `json:"criteria,omitempty"`
+
+	// Instructions The full instruction the model answers. The question name is not sent to the model.
+	Instructions string `json:"instructions"`
+
+	// Name Question name. Results are written as
+	// `eval.<evaluator name> <question name>.label` and `.score`.
+	Name string `json:"name"`
+
+	// Threshold The answer is `true` when the model's probability of `true` is at
+	// least this value. Between 0 and 1, exclusive. `0.5` for questions
+	// created without a threshold. Absent in responses from self-hosted
+	// versions that predate thresholds, which score at `0.5`.
+	Threshold *float64 `json:"threshold,omitempty"`
+
+	// Type Discriminator identifying this as a boolean question. Always `BOOLEAN` for this variant.
+	Type DecisionJudgeBooleanQuestionType `json:"type"`
+}
+
+// DecisionJudgeBooleanQuestionType Discriminator identifying this as a boolean question. Always `BOOLEAN` for this variant.
+type DecisionJudgeBooleanQuestionType string
+
+// DecisionJudgeBooleanQuestionInput A Decision Judge question with a yes or no answer, in a write request.
+type DecisionJudgeBooleanQuestionInput struct {
+	// Criteria Optional descriptions of what each answer means for a `BOOLEAN` question in a write request.
+	Criteria *DecisionJudgeBooleanCriteriaInput `json:"criteria,omitempty"`
+
+	// Instructions The full instruction the model answers. The question name is not sent to the model. Leading and trailing whitespace is removed before it is stored.
+	Instructions string `json:"instructions"`
+
+	// Name Question name, unique within the evaluator (case-insensitive). The
+	// string `<evaluator name> <question name>` is the result column name
+	// and must match `^[a-zA-Z0-9_\s\-&()]+$`. Leading and trailing
+	// whitespace is removed before the name is stored.
+	Name string `json:"name"`
+
+	// Threshold The answer is `true` when the model's probability of `true` is at
+	// least this value. Between 0 and 1, exclusive. Defaults to `0.5` when
+	// omitted. Only `BOOLEAN` questions take a threshold. Sending one on a
+	// `CHOICE` or `SCORE` question is rejected.
+	Threshold *float64 `json:"threshold,omitempty"`
+
+	// Type Discriminator identifying this as a boolean question. Always `BOOLEAN` for this variant.
+	Type DecisionJudgeBooleanQuestionInputType `json:"type"`
+}
+
+// DecisionJudgeBooleanQuestionInputType Discriminator identifying this as a boolean question. Always `BOOLEAN` for this variant.
+type DecisionJudgeBooleanQuestionInputType string
+
+// DecisionJudgeChoiceCriteria The options of a `CHOICE` question.
+type DecisionJudgeChoiceCriteria struct {
+	// Options Map of option label to a description of when the option applies.
+	Options map[string]string `json:"options"`
+}
+
+// DecisionJudgeChoiceCriteriaInput The options of a `CHOICE` question in a write request.
+type DecisionJudgeChoiceCriteriaInput struct {
+	// Options Map of option label to a description of when the option applies.
+	// Between 2 and 255 options.
+	Options map[string]string `json:"options"`
+}
+
+// DecisionJudgeChoiceQuestion A Decision Judge question whose answer is one option from a fixed set.
+type DecisionJudgeChoiceQuestion struct {
+	// Criteria The options of a `CHOICE` question.
+	Criteria DecisionJudgeChoiceCriteria `json:"criteria"`
+
+	// Instructions The full instruction the model answers. The question name is not sent to the model.
+	Instructions string `json:"instructions"`
+
+	// Name Question name. Results are written as
+	// `eval.<evaluator name> <question name>.label` and `.score`.
+	Name string `json:"name"`
+
+	// Type Discriminator identifying this as a choice question. Always `CHOICE` for this variant.
+	Type DecisionJudgeChoiceQuestionType `json:"type"`
+}
+
+// DecisionJudgeChoiceQuestionType Discriminator identifying this as a choice question. Always `CHOICE` for this variant.
+type DecisionJudgeChoiceQuestionType string
+
+// DecisionJudgeChoiceQuestionInput A Decision Judge question whose answer is one option from a fixed set, in a write request.
+type DecisionJudgeChoiceQuestionInput struct {
+	// Criteria The options of a `CHOICE` question in a write request.
+	Criteria DecisionJudgeChoiceCriteriaInput `json:"criteria"`
+
+	// Instructions The full instruction the model answers. The question name is not sent to the model. Leading and trailing whitespace is removed before it is stored.
+	Instructions string `json:"instructions"`
+
+	// Name Question name, unique within the evaluator (case-insensitive). The
+	// string `<evaluator name> <question name>` is the result column name
+	// and must match `^[a-zA-Z0-9_\s\-&()]+$`. Leading and trailing
+	// whitespace is removed before the name is stored.
+	Name string `json:"name"`
+
+	// Type Discriminator identifying this as a choice question. Always `CHOICE` for this variant.
+	Type DecisionJudgeChoiceQuestionInputType `json:"type"`
+}
+
+// DecisionJudgeChoiceQuestionInputType Discriminator identifying this as a choice question. Always `CHOICE` for this variant.
+type DecisionJudgeChoiceQuestionInputType string
+
+// DecisionJudgeConfig Configuration of a `DECISION_JUDGE` evaluator version. The model answers
+// every question once per span, from the state that `state_template`
+// renders. Each question writes its own result, named
+// `eval.<evaluator name> <question name>.label` and `.score`.
+type DecisionJudgeConfig struct {
+	// AiIntegrationId AI integration identifier (base64) of the integration that runs the evaluator.
+	AiIntegrationId string `json:"ai_integration_id"`
+
+	// DataGranularity Data granularity level. Always `SPAN`; Decision Judge evaluators run on spans only.
+	DataGranularity *DataGranularity `json:"data_granularity,omitempty"`
+
+	// ModelName The Decision Judge model the evaluator calls (e.g. `gpt-6-luna`).
+	ModelName string `json:"model_name"`
+
+	// Questions The questions, in the order they were defined.
+	Questions []DecisionJudgeQuestion `json:"questions"`
+
+	// StateTemplate Template of the state sent to the model, with `{variable}`
+	// placeholders filled from span attributes.
+	StateTemplate string `json:"state_template"`
+}
+
+// DecisionJudgeConfigInput Configuration of a `DECISION_JUDGE` evaluator version in write requests.
+// Decision Judge evaluators run on spans only.
+type DecisionJudgeConfigInput struct {
+	// AiIntegrationId AI integration identifier (base64). Must reference an integration
+	// whose provider supports Decision Judge and that is available in the
+	// evaluator's space.
+	AiIntegrationId string `json:"ai_integration_id"`
+
+	// ModelName The Decision Judge model to call. Must be a Decision Judge model of the
+	// integration's provider (e.g. `gpt-6-luna` for OpenAI).
+	ModelName string `json:"model_name"`
+
+	// Questions The questions to ask, between 1 and 64.
+	Questions []DecisionJudgeQuestionInput `json:"questions"`
+
+	// StateTemplate Template of the state sent to the model, with `{variable}`
+	// placeholders filled from span attributes. Leading and trailing
+	// whitespace is removed before it is stored.
+	StateTemplate string `json:"state_template"`
+}
+
+// DecisionJudgeQuestion One question of a Decision Judge evaluator. The `type` field selects the
+// shape of `criteria`.
+type DecisionJudgeQuestion struct {
+	union json.RawMessage
+}
+
+// DecisionJudgeQuestionInput One question of a Decision Judge evaluator in a write request. The `type`
+// field selects the shape of `criteria`.
+type DecisionJudgeQuestionInput struct {
+	union json.RawMessage
+}
+
+// DecisionJudgeScoreCriteria The ordered levels of a `SCORE` question.
+type DecisionJudgeScoreCriteria struct {
+	// Levels Level descriptions, from the lowest level to the highest level.
+	Levels []string `json:"levels"`
+}
+
+// DecisionJudgeScoreCriteriaInput The ordered levels of a `SCORE` question in a write request.
+type DecisionJudgeScoreCriteriaInput struct {
+	// Levels Level descriptions, from the lowest level to the highest level.
+	// Between 2 and 10 levels.
+	Levels []string `json:"levels"`
+}
+
+// DecisionJudgeScoreQuestion A Decision Judge question whose answer is one level from an ordered scale.
+type DecisionJudgeScoreQuestion struct {
+	// Criteria The ordered levels of a `SCORE` question.
+	Criteria DecisionJudgeScoreCriteria `json:"criteria"`
+
+	// Direction Whether higher or lower levels are better.
+	Direction OptimizationDirection `json:"direction"`
+
+	// Instructions The full instruction the model answers. The question name is not sent to the model.
+	Instructions string `json:"instructions"`
+
+	// Name Question name. Results are written as
+	// `eval.<evaluator name> <question name>.label` and `.score`.
+	Name string `json:"name"`
+
+	// Type Discriminator identifying this as a score question. Always `SCORE` for this variant.
+	Type DecisionJudgeScoreQuestionType `json:"type"`
+}
+
+// DecisionJudgeScoreQuestionType Discriminator identifying this as a score question. Always `SCORE` for this variant.
+type DecisionJudgeScoreQuestionType string
+
+// DecisionJudgeScoreQuestionInput A Decision Judge question whose answer is one level from an ordered scale, in a write request.
+type DecisionJudgeScoreQuestionInput struct {
+	// Criteria The ordered levels of a `SCORE` question in a write request.
+	Criteria DecisionJudgeScoreCriteriaInput `json:"criteria"`
+
+	// Direction Whether higher or lower levels are better. Defaults to `MAXIMIZE` when omitted.
+	Direction *OptimizationDirection `json:"direction,omitempty"`
+
+	// Instructions The full instruction the model answers. The question name is not sent to the model. Leading and trailing whitespace is removed before it is stored.
+	Instructions string `json:"instructions"`
+
+	// Name Question name, unique within the evaluator (case-insensitive). The
+	// string `<evaluator name> <question name>` is the result column name
+	// and must match `^[a-zA-Z0-9_\s\-&()]+$`. Leading and trailing
+	// whitespace is removed before the name is stored.
+	Name string `json:"name"`
+
+	// Type Discriminator identifying this as a score question. Always `SCORE` for this variant.
+	Type DecisionJudgeScoreQuestionInputType `json:"type"`
+}
+
+// DecisionJudgeScoreQuestionInputType Discriminator identifying this as a score question. Always `SCORE` for this variant.
+type DecisionJudgeScoreQuestionInputType string
+
+// DeepSeekConfig Config for a DeepSeek integration. DeepSeek is a single hosted service, so there is no endpoint field and no custom request headers. The API key is write-only and surfaces as `has_api_key`. `model_names` lists only the model names configured on this integration; models resolved live from the DeepSeek account are served through the Arize UI and are not returned here.
+type DeepSeekConfig struct {
+	// HasApiKey Whether an API key is configured (the key itself is never returned).
+	HasApiKey bool `json:"has_api_key"`
+
+	// IsDefaultModelsEnabled Whether Arize's default model catalog is enabled.
+	IsDefaultModelsEnabled bool `json:"is_default_models_enabled"`
+
+	// IsFunctionCallingEnabled Whether function/tool calling is enabled.
+	IsFunctionCallingEnabled bool `json:"is_function_calling_enabled"`
+
+	// ModelNames Custom model names configured on this integration. Empty when none.
+	ModelNames []string `json:"model_names"`
+
+	// Provider Discriminator identifying the DeepSeek provider.
+	Provider             DeepSeekConfigProvider `json:"provider"`
+	AdditionalProperties map[string]interface{} `json:"-"`
+}
+
+// DeepSeekConfigProvider Discriminator identifying the DeepSeek provider.
+type DeepSeekConfigProvider string
+
+// DefaultAgentRuntime defines model for DefaultAgentRuntime.
+type DefaultAgentRuntime struct {
+	// IntegrationId The unique identifier of the integration.
+	IntegrationId Id `json:"integration_id"`
+}
+
+// DefaultAgentRuntimeResponse defines model for DefaultAgentRuntimeResponse.
+type DefaultAgentRuntimeResponse struct {
+	// IntegrationId The unique identifier of the integration.
+	IntegrationId Id `json:"integration_id"`
+}
+
+// DefaultLLMIntegration defines model for DefaultLLMIntegration.
+type DefaultLLMIntegration struct {
+	// IntegrationId The unique identifier of the integration.
+	IntegrationId Id `json:"integration_id"`
+
+	// ModelName The model name selected for the integration.
+	ModelName string `json:"model_name"`
+}
+
+// DefaultLLMIntegrationResponse defines model for DefaultLLMIntegrationResponse.
+type DefaultLLMIntegrationResponse struct {
+	// IntegrationId The unique identifier of the integration.
+	IntegrationId Id `json:"integration_id"`
+
+	// ModelName The model name selected for the integration.
+	ModelName string `json:"model_name"`
 }
 
 // DeleteAnnotationQueueRecordsRequest defines model for DeleteAnnotationQueueRecordsRequest.
@@ -6033,6 +9417,51 @@ type DeleteEvaluatorVersionsResponse struct {
 	NotDeletedVersionIds []string `json:"not_deleted_version_ids"`
 }
 
+// DeleteExperimentRunsProblem defines model for DeleteExperimentRunsProblem.
+type DeleteExperimentRunsProblem struct {
+	// Completed False because processing has not fully completed.
+	Completed bool `json:"completed"`
+
+	// DeletedRunIds Requested IDs confirmed removed or already absent after experiment updates completed, in request order.
+	DeletedRunIds []string `json:"deleted_run_ids"`
+
+	// Detail A human-readable explanation specific to this occurrence of the problem
+	Detail *string `json:"detail,omitempty"`
+
+	// Instance A URI reference that identifies the specific occurrence of the problem
+	Instance *string `json:"instance,omitempty"`
+
+	// NotDeletedRunIds Requested IDs whose processing is incomplete, including IDs awaiting experiment updates, in request order.
+	NotDeletedRunIds []string `json:"not_deleted_run_ids"`
+
+	// Status The HTTP status code generated by the origin server for this occurrence of the problem
+	Status int `json:"status"`
+
+	// Title A short, human-readable summary of the problem type
+	Title string `json:"title"`
+
+	// Type A URI reference that identifies the problem type
+	Type *string `json:"type,omitempty"`
+}
+
+// DeleteExperimentRunsRequest defines model for DeleteExperimentRunsRequest.
+type DeleteExperimentRunsRequest struct {
+	// RunIds Experiment run IDs to delete.
+	RunIds []string `json:"run_ids"`
+}
+
+// DeleteExperimentRunsResponse defines model for DeleteExperimentRunsResponse.
+type DeleteExperimentRunsResponse struct {
+	// Completed True when all requested runs are absent and experiment updates have completed.
+	Completed bool `json:"completed"`
+
+	// DeletedRunIds Requested IDs confirmed removed or already absent after experiment updates completed, in request order.
+	DeletedRunIds []string `json:"deleted_run_ids"`
+
+	// NotDeletedRunIds Requested IDs whose processing is incomplete, including IDs awaiting experiment updates, in request order.
+	NotDeletedRunIds []string `json:"not_deleted_run_ids"`
+}
+
 // DeleteSpansProblem defines model for DeleteSpansProblem.
 type DeleteSpansProblem struct {
 	// DeletedSpanIds Span IDs confirmed deleted before the failure occurred. Safe to include
@@ -6045,8 +9474,8 @@ type DeleteSpansProblem struct {
 	// Instance A URI reference that identifies the specific occurrence of the problem
 	Instance *string `json:"instance,omitempty"`
 
-	// NotDeletedSpanIds Span IDs that were not deleted before the failure occurred. Retry the
-	// original request to attempt deletion of these IDs.
+	// NotDeletedSpanIds Requested span IDs without a confirmed deletion. Some may already
+	// have been deleted. Retry the original request to finish processing.
 	NotDeletedSpanIds *[]string `json:"not_deleted_span_ids,omitempty"`
 
 	// Status The HTTP status code generated by the origin server for this occurrence of the problem
@@ -6083,7 +9512,7 @@ type DeleteSpansRequest struct {
 // DeleteSpansResponse Result of a DELETE /v2/spans request.
 //
 // `deleted_span_ids` lists every span ID confirmed deleted. `not_deleted_span_ids`
-// lists every requested span ID that was **not** deleted.
+// lists every requested span ID without a confirmed deletion.
 //
 // `completed` indicates whether the server fully processed all data for the
 // request — **not** whether all spans were found and deleted. A span may appear
@@ -6094,22 +9523,23 @@ type DeleteSpansRequest struct {
 // `deleted_span_ids` or `not_deleted_span_ids`. No retry is needed.
 //
 // When `completed` is `false`, the server could not fully process all data.
-// Some IDs in `not_deleted_span_ids` may still be deletable — retry the
-// original full request to resolve them. The delete is idempotent.
+// Some spans may already have been deleted. The delete is idempotent. If you
+// know when the spans started, retry with narrower time ranges. You can also
+// try fewer IDs per request. To finish the original delete, cover all original
+// IDs and the original time range across the smaller requests.
 type DeleteSpansResponse struct {
 	// Completed `true` when the server fully processed all data for the request — both
 	// lists are complete and no retry is needed. `false` when processing could
-	// not fully complete; retry the original request. Note: `completed` reflects
+	// not fully complete and you need to retry. Note: `completed` reflects
 	// whether all data was processed, not whether all requested spans existed.
 	Completed bool `json:"completed"`
 
 	// DeletedSpanIds Span IDs confirmed deleted in this request.
 	DeletedSpanIds []string `json:"deleted_span_ids"`
 
-	// NotDeletedSpanIds Requested span IDs that were not deleted. When `completed` is `true`,
-	// these were not found in the system (never ingested or already deleted).
-	// When `completed` is `false`, some IDs may not have been reached — retry
-	// to resolve them.
+	// NotDeletedSpanIds Requested span IDs without a confirmed deletion. If `completed` is
+	// `true`, these IDs were not found. If `completed` is `false`, some of
+	// these spans may already have been deleted.
 	NotDeletedSpanIds []string `json:"not_deleted_span_ids"`
 }
 
@@ -6137,6 +9567,19 @@ type DowntimeConfig struct {
 	Start time.Time `json:"start"`
 }
 
+// DowntimeConfigInput defines model for DowntimeConfigInput.
+type DowntimeConfigInput struct {
+	// DurationSeconds Length of each downtime window, in seconds. A whole number of hours
+	// from 1 to 1344, and no longer than `frequency_days`.
+	DurationSeconds int `json:"duration_seconds"`
+
+	// FrequencyDays Days between the starts of successive downtime windows, from 1 to 56.
+	FrequencyDays int `json:"frequency_days"`
+
+	// Start When the first downtime window begins, as an RFC 3339 timestamp with an offset.
+	Start time.Time `json:"start"`
+}
+
 // DriftMetric The statistical drift metric. `PSI`/`KL`/`JS`/`KS` apply to structured data;
 // `EUCLIDEAN_DISTANCE`/`COSINE_SIMILARITY` apply to unstructured (embedding) data.
 type DriftMetric string
@@ -6156,6 +9599,9 @@ type DriftMonitor struct {
 	DelaySeconds *int            `json:"delay_seconds,omitempty"`
 	Dimension    Dimension       `json:"dimension"`
 	Downtime     *DowntimeConfig `json:"downtime,omitempty"`
+
+	// Environment The model environment whose data a monitor evaluates.
+	Environment *MlMonitorEnvironment `json:"environment,omitempty"`
 
 	// EvaluatedAt The last time the metric was computed. Omitted if it has never been evaluated.
 	EvaluatedAt *time.Time `json:"evaluated_at,omitempty"`
@@ -6237,6 +9683,24 @@ type DynamicRangeThreshold struct {
 // DynamicRangeThresholdType Identifies this threshold as a lower/upper bound range derived from a statistical calculation.
 type DynamicRangeThresholdType string
 
+// DynamicRangeThresholdInput defines model for DynamicRangeThresholdInput.
+type DynamicRangeThresholdInput struct {
+	// Calculation The statistical calculation both bounds are derived from.
+	Calculation ThresholdCalculation `json:"calculation"`
+
+	// Lower The lower bound. Its operator must be `GREATER_THAN` or `GREATER_THAN_OR_EQUAL`.
+	Lower DynamicThresholdBoundInput `json:"lower"`
+
+	// Type Identifies this threshold as a lower/upper bound range derived from the metric's history.
+	Type DynamicRangeThresholdInputType `json:"type"`
+
+	// Upper The upper bound. Its operator must be `LESS_THAN` or `LESS_THAN_OR_EQUAL`.
+	Upper DynamicThresholdBoundInput `json:"upper"`
+}
+
+// DynamicRangeThresholdInputType Identifies this threshold as a lower/upper bound range derived from the metric's history.
+type DynamicRangeThresholdInputType string
+
 // DynamicSingleThreshold defines model for DynamicSingleThreshold.
 type DynamicSingleThreshold struct {
 	// Calculation The statistical calculation used to derive a dynamic threshold.
@@ -6258,12 +9722,39 @@ type DynamicSingleThreshold struct {
 // DynamicSingleThresholdType Identifies this threshold as a single value derived from a statistical calculation.
 type DynamicSingleThresholdType string
 
+// DynamicSingleThresholdInput defines model for DynamicSingleThresholdInput.
+type DynamicSingleThresholdInput struct {
+	// Calculation The statistical calculation the threshold is derived from.
+	Calculation ThresholdCalculation `json:"calculation"`
+
+	// Multiplier Number of deviations from the baseline. Greater than 0 and at most 10.
+	Multiplier float32 `json:"multiplier"`
+
+	// Operator Comparison between the computed metric and the derived threshold. Any operator except `NOT_EQUALS`.
+	Operator ThresholdOperator `json:"operator"`
+
+	// Type Identifies this threshold as a single value derived from the metric's history.
+	Type DynamicSingleThresholdInputType `json:"type"`
+}
+
+// DynamicSingleThresholdInputType Identifies this threshold as a single value derived from the metric's history.
+type DynamicSingleThresholdInputType string
+
 // DynamicThresholdBound defines model for DynamicThresholdBound.
 type DynamicThresholdBound struct {
 	// Multiplier The multiplier applied to the calculation (e.g. number of standard deviations) to derive this bound.
 	Multiplier float32 `json:"multiplier"`
 
 	// Operator Numeric comparison operators used when evaluating a computed metric value against a threshold.
+	Operator ThresholdOperator `json:"operator"`
+}
+
+// DynamicThresholdBoundInput defines model for DynamicThresholdBoundInput.
+type DynamicThresholdBoundInput struct {
+	// Multiplier Number of deviations from the baseline for this bound. Greater than 0 and at most 10.
+	Multiplier float32 `json:"multiplier"`
+
+	// Operator Comparison between the computed metric and this bound.
 	Operator ThresholdOperator `json:"operator"`
 }
 
@@ -6282,6 +9773,18 @@ type EmailNotificationConfig struct {
 // EmailNotificationConfigType Identifies this notification channel as an email address.
 type EmailNotificationConfigType string
 
+// EmailNotificationConfigInput defines model for EmailNotificationConfigInput.
+type EmailNotificationConfigInput struct {
+	// EmailAddress A valid email address, at most 254 characters, notified on a triggered transition.
+	EmailAddress openapi_types.Email `json:"email_address"`
+
+	// Type Identifies this notification channel as an email address.
+	Type EmailNotificationConfigInputType `json:"type"`
+}
+
+// EmailNotificationConfigInputType Identifies this notification channel as an email address.
+type EmailNotificationConfigInputType string
+
 // Evaluation An evaluation result on a record.
 type Evaluation struct {
 	// Explanation Explanation for the evaluation result
@@ -6289,6 +9792,10 @@ type Evaluation struct {
 
 	// Label Categorical label for the evaluation
 	Label *string `json:"label,omitempty"`
+
+	// Metadata Metadata associated with the evaluation, including task and run identifiers
+	// when available. Omitted when no metadata is available.
+	Metadata *map[string]interface{} `json:"metadata,omitempty"`
 
 	// Name The name of the evaluation
 	Name string `json:"name"`
@@ -6300,7 +9807,8 @@ type Evaluation struct {
 // Evaluator An evaluator defines reusable evaluation logic that can be attached to
 // evaluation tasks. The type field determines the kind of evaluation:
 // TEMPLATE (LLM-based template evaluation), CODE (custom code evaluation),
-// or REMOTE (externally hosted evaluation).
+// REMOTE (externally hosted evaluation), or DECISION_JUDGE (typed questions
+// answered by a Decision Judge model).
 type Evaluator struct {
 	// CreatedAt When the evaluator was created
 	CreatedAt time.Time `json:"created_at"`
@@ -6328,6 +9836,10 @@ type Evaluator struct {
 	//   `MANAGED` | `CUSTOM`).
 	// - `HARNESS` — test harness evaluator.
 	// - `REMOTE` — remote evaluator.
+	// - `DECISION_JUDGE` — Decision Judge evaluator. It asks a set of typed
+	//   questions about each span and writes one result per question. Requires
+	//   Decision Judge to be enabled for the account. `GET /v2/evaluators`
+	//   returns these evaluators only when `type=DECISION_JUDGE` is passed.
 	//
 	// Applies to both the parent `Evaluator.type` field and every version's `type`
 	// discriminator — a version's `type` must always match its parent evaluator's `type`.
@@ -6336,6 +9848,9 @@ type Evaluator struct {
 	// UpdatedAt When the evaluator was last updated
 	UpdatedAt time.Time `json:"updated_at"`
 }
+
+// EvaluatorInputMode Select raw text or a file type for a mapped evaluator variable.
+type EvaluatorInputMode string
 
 // EvaluatorIntegration An evaluator integration (type=EVALUATOR): a customer-hosted HTTPS endpoint
 // plus a JSON Schema describing the request payload. Used to run remote
@@ -6474,6 +9989,10 @@ type EvaluatorTemplate struct {
 //     `MANAGED` | `CUSTOM`).
 //   - `HARNESS` — test harness evaluator.
 //   - `REMOTE` — remote evaluator.
+//   - `DECISION_JUDGE` — Decision Judge evaluator. It asks a set of typed
+//     questions about each span and writes one result per question. Requires
+//     Decision Judge to be enabled for the account. `GET /v2/evaluators`
+//     returns these evaluators only when `type=DECISION_JUDGE` is passed.
 //
 // Applies to both the parent `Evaluator.type` field and every version's `type`
 // discriminator — a version's `type` must always match its parent evaluator's `type`.
@@ -6546,11 +10065,48 @@ type EvaluatorVersionCommon struct {
 	//   `MANAGED` | `CUSTOM`).
 	// - `HARNESS` — test harness evaluator.
 	// - `REMOTE` — remote evaluator.
+	// - `DECISION_JUDGE` — Decision Judge evaluator. It asks a set of typed
+	//   questions about each span and writes one result per question. Requires
+	//   Decision Judge to be enabled for the account. `GET /v2/evaluators`
+	//   returns these evaluators only when `type=DECISION_JUDGE` is passed.
 	//
 	// Applies to both the parent `Evaluator.type` field and every version's `type`
 	// discriminator — a version's `type` must always match its parent evaluator's `type`.
 	Type EvaluatorType `json:"type"`
 }
+
+// EvaluatorVersionDecisionJudge defines model for EvaluatorVersionDecisionJudge.
+type EvaluatorVersionDecisionJudge struct {
+	// CommitHash A unique hash identifying this version
+	CommitHash string `json:"commit_hash"`
+
+	// CommitMessage A message describing the changes in this version
+	CommitMessage *string `json:"commit_message"`
+
+	// CreatedAt When this version was created
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreatedByUserId The unique identifier for the user who created this version
+	CreatedByUserId *string `json:"created_by_user_id"`
+
+	// DecisionJudgeConfig Configuration of a `DECISION_JUDGE` evaluator version. The model answers
+	// every question once per span, from the state that `state_template`
+	// renders. Each question writes its own result, named
+	// `eval.<evaluator name> <question name>.label` and `.score`.
+	DecisionJudgeConfig DecisionJudgeConfig `json:"decision_judge_config"`
+
+	// EvaluatorId The parent evaluator ID
+	EvaluatorId string `json:"evaluator_id"`
+
+	// Id The unique identifier for this version
+	Id string `json:"id"`
+
+	// Type Discriminator identifying this as a Decision Judge evaluator version. Always `DECISION_JUDGE` for this variant.
+	Type EvaluatorVersionDecisionJudgeType `json:"type"`
+}
+
+// EvaluatorVersionDecisionJudgeType Discriminator identifying this as a Decision Judge evaluator version. Always `DECISION_JUDGE` for this variant.
+type EvaluatorVersionDecisionJudgeType string
 
 // EvaluatorVersionHarness defines model for EvaluatorVersionHarness.
 type EvaluatorVersionHarness struct {
@@ -6672,6 +10228,10 @@ type EvaluatorWithVersion struct {
 	//   `MANAGED` | `CUSTOM`).
 	// - `HARNESS` — test harness evaluator.
 	// - `REMOTE` — remote evaluator.
+	// - `DECISION_JUDGE` — Decision Judge evaluator. It asks a set of typed
+	//   questions about each span and writes one result per question. Requires
+	//   Decision Judge to be enabled for the account. `GET /v2/evaluators`
+	//   returns these evaluators only when `type=DECISION_JUDGE` is passed.
 	//
 	// Applies to both the parent `Evaluator.type` field and every version's `type`
 	// discriminator — a version's `type` must always match its parent evaluator's `type`.
@@ -6722,6 +10282,110 @@ type Experiment struct {
 
 	// UpdatedAt Timestamp for the last update of the experiment
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// ExperimentChartPlotCreateRequest Dataset metric series configuration for an experiment chart.
+type ExperimentChartPlotCreateRequest struct {
+	union json.RawMessage
+}
+
+// ExperimentChartPlotCreateRequest0 defines model for .
+type ExperimentChartPlotCreateRequest0 struct {
+	// DatasetId ID of the dataset for this series.
+	DatasetId string `json:"dataset_id"`
+
+	// EvaluationMetric Evaluation metric displayed by the series.
+	EvaluationMetric string `json:"evaluation_metric"`
+
+	// Position Zero-based display order within the widget.
+	Position *int `json:"position,omitempty"`
+
+	// Title Display title of the series.
+	Title string `json:"title"`
+}
+
+// ExperimentChartPlotCreateRequest1 defines model for .
+type ExperimentChartPlotCreateRequest1 struct {
+	// DatasetId ID of the dataset for this series.
+	DatasetId string `json:"dataset_id"`
+
+	// PerformanceMetric Alias for the evaluation metric displayed by the series.
+	PerformanceMetric string `json:"performance_metric"`
+
+	// Position Zero-based display order within the widget.
+	Position *int `json:"position,omitempty"`
+
+	// Title Display title of the series.
+	Title string `json:"title"`
+}
+
+// ExperimentChartWidget A dashboard widget that compares evaluation metrics across experiments.
+type ExperimentChartWidget struct {
+	// CreatedAt Timestamp when the widget was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreationStatus Publication state of the widget.
+	CreationStatus WidgetCreationStatus `json:"creation_status"`
+
+	// CreatorUserId Unique identifier for the user who created the widget.
+	CreatorUserId Id `json:"creator_user_id"`
+
+	// DashboardId Unique identifier for the dashboard containing the widget.
+	DashboardId Id `json:"dashboard_id"`
+
+	// FontSize Saved chart font-size setting.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Position and size of the widget in the dashboard grid.
+	GridPosition WidgetGridPosition `json:"grid_position"`
+
+	// Id Unique identifier for the widget.
+	Id Id `json:"id"`
+
+	// LegendPlacement Saved placement of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// Plots Experiment metric series displayed by the widget.
+	Plots []ExperimentChartWidgetPlot `json:"plots"`
+
+	// ShowLegend Whether the legend is shown, or null to use the default.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Identifies this widget as an experiment chart.
+	Type WidgetType `json:"type"`
+
+	// XAxisLabel Custom x-axis label, or null to use the default.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Saved rotation setting for x-axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YMax Maximum value displayed on the y-axis, or null for automatic scaling.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Minimum value displayed on the y-axis, or null for automatic scaling.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
+// ExperimentChartWidgetPlot One experiment metric series displayed by an experiment chart widget.
+type ExperimentChartWidgetPlot struct {
+	// DatasetId Dataset whose experiments are represented by the plot.
+	DatasetId Id `json:"dataset_id"`
+
+	// Id Unique identifier for the plot.
+	Id Id `json:"id"`
+
+	// PerformanceMetric Performance metric represented by the plot.
+	PerformanceMetric *string `json:"performance_metric,omitempty"`
+
+	// Position Display order of the plot within the widget.
+	Position int `json:"position"`
+
+	// Title Display title of the plot.
+	Title string `json:"title"`
 }
 
 // ExperimentRun An experiment run with experiment data including outputs, evaluations, and trace metadata
@@ -6828,6 +10492,55 @@ type FixedCustomBaselineWindow struct {
 // FixedCustomBaselineWindowType Identifies this comparison window as a fixed date range.
 type FixedCustomBaselineWindowType string
 
+// FixedCustomBaselineWindowInput defines model for FixedCustomBaselineWindowInput.
+type FixedCustomBaselineWindowInput struct {
+	// FixedEndDate End of the comparison range, with a UTC offset.
+	FixedEndDate time.Time `json:"fixed_end_date"`
+
+	// FixedStartDate Start of the comparison range, with a UTC offset. Must be before `fixed_end_date`.
+	FixedStartDate time.Time `json:"fixed_start_date"`
+
+	// Type Compare against data between two timestamps.
+	Type FixedCustomBaselineWindowInputType `json:"type"`
+}
+
+// FixedCustomBaselineWindowInputType Compare against data between two timestamps.
+type FixedCustomBaselineWindowInputType string
+
+// ForbiddenProblem RFC 9457 Problem Details for a 403. When the account's plan doesn't include the capability,
+// `entitlement` names it and `required_plan` says which plan unlocks it. When the account has
+// reached its plan's limit on how many of something it may have, `entitlement` names the limit,
+// `limit` and `current_count` describe it and `required_plan` says which plan raises it. When the
+// caller lacks a permission, all of these are absent.
+type ForbiddenProblem struct {
+	// CurrentCount Set when `entitlement` is a count limit; how many the account has.
+	CurrentCount *int `json:"current_count,omitempty"`
+
+	// Detail A human-readable explanation specific to this occurrence of the problem
+	Detail *string `json:"detail,omitempty"`
+
+	// Entitlement Set when the plan doesn't include the capability or the account has reached its plan's limit on a count; the uppercase key, such as `DASHBOARD_CUSTOMIZATION` or `SPACES`.
+	Entitlement *string `json:"entitlement,omitempty"`
+
+	// Instance A URI reference that identifies the specific occurrence of the problem
+	Instance *string `json:"instance,omitempty"`
+
+	// Limit Set when `entitlement` is a count limit; how many the account's plan allows.
+	Limit *int `json:"limit,omitempty"`
+
+	// RequiredPlan The lowest plan that includes the capability. `PRO` can be purchased in the product; `ENTERPRISE` requires contacting Arize sales.
+	RequiredPlan *UpgradePlan `json:"required_plan,omitempty"`
+
+	// Status The HTTP status code generated by the origin server for this occurrence of the problem
+	Status int `json:"status"`
+
+	// Title A short, human-readable summary of the problem type
+	Title string `json:"title"`
+
+	// Type A URI reference that identifies the problem type
+	Type *string `json:"type,omitempty"`
+}
+
 // FreeformAnnotationConfig defines model for FreeformAnnotationConfig.
 type FreeformAnnotationConfig struct {
 	// CreatedAt The timestamp for when the annotation config was created
@@ -6925,6 +10638,39 @@ type Integration struct {
 	union                json.RawMessage
 }
 
+// IntegrationBadRequestProblem RFC 9457 Problem Details for a `400` from an integration create or update. `code` is set when uploaded client certificate material was rejected, and absent otherwise.
+type IntegrationBadRequestProblem struct {
+	// Code Why uploaded client certificate material was rejected. More values may be added.
+	// - `TOO_LARGE`: a field is over its size limit.
+	// - `NOT_PEM`: a field is not PEM.
+	// - `BINARY_FORMAT`: a field holds DER or PKCS#12. Convert it to PEM.
+	// - `KEY_IN_CERTIFICATE_FIELD`, `CERTIFICATE_IN_KEY_FIELD`: the two fields are swapped.
+	// - `MULTIPLE_KEYS`: `private_key_pem` holds more than one key.
+	// - `ENCRYPTED_KEY_NEEDS_PASSPHRASE`, `WRONG_PASSPHRASE`: the passphrase is missing or wrong.
+	// - `UNSUPPORTED_KEY_ENCRYPTION`: the key is encrypted with an unsupported scheme or cost.
+	// - `KEY_DOES_NOT_MATCH`: the key does not belong to any certificate in `certificate_pem`.
+	// - `LEAF_IS_CA`: the certificate is a CA certificate.
+	// - `LEAF_KEY_USAGE`: the certificate's key usage does not allow digital signatures.
+	// - `EXPIRED`, `NOT_YET_VALID`: the certificate is outside its validity period.
+	// - `UNSUPPORTED_KEY_TYPE`, `WEAK_KEY`: the key is not RSA 2048 to 4096 bits, or EC P-256 or P-384.
+	Code *ClientCertificateErrorCode `json:"code,omitempty"`
+
+	// Detail A human-readable explanation specific to this occurrence of the problem
+	Detail *string `json:"detail,omitempty"`
+
+	// Instance A URI reference that identifies the specific occurrence of the problem
+	Instance *string `json:"instance,omitempty"`
+
+	// Status The HTTP status code generated by the origin server for this occurrence of the problem
+	Status int `json:"status"`
+
+	// Title A short, human-readable summary of the problem type
+	Title string `json:"title"`
+
+	// Type A URI reference that identifies the problem type
+	Type *string `json:"type,omitempty"`
+}
+
 // IntegrationNotificationConfig defines model for IntegrationNotificationConfig.
 type IntegrationNotificationConfig struct {
 	// IntegrationId The integration to notify (base64 global ID).
@@ -6936,6 +10682,18 @@ type IntegrationNotificationConfig struct {
 
 // IntegrationNotificationConfigType Identifies this notification channel as a connected integration.
 type IntegrationNotificationConfigType string
+
+// IntegrationNotificationConfigInput defines model for IntegrationNotificationConfigInput.
+type IntegrationNotificationConfigInput struct {
+	// IntegrationId The alert integration to notify (base64 global ID). It must belong to the project's organization.
+	IntegrationId string `json:"integration_id"`
+
+	// Type Identifies this notification channel as a connected alert integration.
+	Type IntegrationNotificationConfigInputType `json:"type"`
+}
+
+// IntegrationNotificationConfigInputType Identifies this notification channel as a connected alert integration.
+type IntegrationNotificationConfigInputType string
 
 // IntegrationScoping Visibility scoping for the integration.
 type IntegrationScoping struct {
@@ -7127,10 +10885,204 @@ type LLMMessageRequest struct {
 	ToolCalls *[]ToolCallRequest `json:"tool_calls,omitempty"`
 }
 
+// LineChartPlotCreateRequest Model metric series configuration for a line chart.
+type LineChartPlotCreateRequest struct {
+	// Cohorts Cohorts included in the series.
+	Cohorts *[]string `json:"cohorts,omitempty"`
+
+	// ColorByDimensionCategory Category of the color dimension.
+	ColorByDimensionCategory *string `json:"color_by_dimension_category,omitempty"`
+
+	// ColorByDimensionName Name of the dimension used to color points.
+	ColorByDimensionName *string `json:"color_by_dimension_name,omitempty"`
+
+	// Colors Colors assigned to the series.
+	Colors *[]string `json:"colors,omitempty"`
+
+	// ComparisonModelBaselineId ID of the model baseline the series is compared against.
+	ComparisonModelBaselineId *string `json:"comparison_model_baseline_id,omitempty"`
+
+	// CustomMetricId ID of the custom metric displayed.
+	CustomMetricId *string `json:"custom_metric_id,omitempty"`
+
+	// DimensionCategory Category of the dimension, for example `prediction`, `actual` or `featureLabel`.
+	DimensionCategory *string `json:"dimension_category,omitempty"`
+
+	// DimensionDataType Data type of the dimension, for example `STRING` or `NUMERIC`.
+	DimensionDataType *string `json:"dimension_data_type,omitempty"`
+
+	// DimensionName Name of the dimension displayed.
+	DimensionName *string `json:"dimension_name,omitempty"`
+
+	// Filters Conditions that limit the data used.
+	Filters *[]CreateWidgetFilter `json:"filters,omitempty"`
+
+	// Metric Metric displayed by the series.
+	Metric string `json:"metric"`
+
+	// MetricAggregationType How the metric is aggregated across values.
+	MetricAggregationType *string `json:"metric_aggregation_type,omitempty"`
+
+	// ModelEnvironmentName Environment of the model data, for example `production`, `validation` or `tracing`.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId ID of the model for this series.
+	ModelId string `json:"model_id"`
+
+	// ModelVersionEnvironmentMetadataIds IDs of the model version environment metadata to include.
+	ModelVersionEnvironmentMetadataIds *[]Id `json:"model_version_environment_metadata_ids,omitempty"`
+
+	// ModelVersionIds IDs of the model versions to include. All versions are included when empty.
+	ModelVersionIds *[]Id `json:"model_version_ids,omitempty"`
+
+	// Position Zero-based display order within the widget.
+	Position *int `json:"position,omitempty"`
+
+	// PositiveClass Class treated as positive for classification metrics.
+	PositiveClass *string `json:"positive_class,omitempty"`
+
+	// RankingAtK Value of k for ranking metrics.
+	RankingAtK *int `json:"ranking_at_k,omitempty"`
+
+	// SplitByAllValuesLiveUpdateEnabled Whether all split values are updated as new values arrive.
+	SplitByAllValuesLiveUpdateEnabled *bool `json:"split_by_all_values_live_update_enabled,omitempty"`
+
+	// SplitByDimension Name of the dimension the series is split by.
+	SplitByDimension *string `json:"split_by_dimension,omitempty"`
+
+	// SplitByDimensionCategory Category of the split dimension.
+	SplitByDimensionCategory *string `json:"split_by_dimension_category,omitempty"`
+
+	// SplitByEnabled Whether the series is split by a dimension.
+	SplitByEnabled *bool `json:"split_by_enabled,omitempty"`
+
+	// SplitByOverallMetricEnabled Whether the overall metric is shown alongside the split series.
+	SplitByOverallMetricEnabled *bool `json:"split_by_overall_metric_enabled,omitempty"`
+
+	// Title Display title of the series.
+	Title string `json:"title"`
+
+	// XAxisDimensionCategory Category of the x axis dimension.
+	XAxisDimensionCategory *string `json:"x_axis_dimension_category,omitempty"`
+
+	// XAxisDimensionName Name of the dimension plotted on the x axis.
+	XAxisDimensionName *string `json:"x_axis_dimension_name,omitempty"`
+
+	// YAxisDimensionCategory Category of the y axis dimension.
+	YAxisDimensionCategory *string `json:"y_axis_dimension_category,omitempty"`
+
+	// YAxisDimensionName Name of the dimension plotted on the y axis.
+	YAxisDimensionName *string `json:"y_axis_dimension_name,omitempty"`
+}
+
+// LineChartType The visualization mode used by a line chart widget.
+type LineChartType string
+
+// LineChartWidget A dashboard widget that displays one or more metric series.
+type LineChartWidget struct {
+	// CreatedAt Timestamp when the widget was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreationStatus Publication state of the widget.
+	CreationStatus WidgetCreationStatus `json:"creation_status"`
+
+	// CreatorUserId Unique identifier for the user who created the widget.
+	CreatorUserId Id `json:"creator_user_id"`
+
+	// DashboardId Unique identifier for the dashboard containing the widget.
+	DashboardId Id `json:"dashboard_id"`
+
+	// EndTime Widget-specific range end, or null when the dashboard range applies.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// FontSize Saved chart font-size setting.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Position and size of the widget in the dashboard grid.
+	GridPosition WidgetGridPosition `json:"grid_position"`
+
+	// Id Unique identifier for the widget.
+	Id Id `json:"id"`
+
+	// LegendPlacement Saved placement of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// MonitorId Monitor represented by the widget when using the monitor chart mode.
+	MonitorId *Id `json:"monitor_id,omitempty"`
+
+	// OverwriteGlobalTime Whether this widget uses its own time range instead of the dashboard range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// Plots Metric series displayed by the widget.
+	Plots []WidgetPlot `json:"plots"`
+
+	// ShowLegend Whether the legend is shown, or null to use the default.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// StartTime Widget-specific range start, or null when the dashboard range applies.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Saved relative time-range selection.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// TimeSeriesDataGranularity Saved aggregation interval for the time series.
+	TimeSeriesDataGranularity *string `json:"time_series_data_granularity,omitempty"`
+
+	// TimeSeriesMetricType Metric used to compute the time series.
+	TimeSeriesMetricType string `json:"time_series_metric_type"`
+
+	// Timezone Timezone used to display time-series values.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Identifies this widget as a line chart.
+	Type WidgetType `json:"type"`
+
+	// WidgetType Visualization mode used by the chart.
+	WidgetType LineChartType `json:"widget_type"`
+
+	// XAxisLabel Custom x-axis label, or null to use the default.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Saved rotation setting for x-axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YAxisLabel Custom y-axis label, or null to use the default.
+	YAxisLabel *string `json:"y_axis_label,omitempty"`
+
+	// YMax Maximum value displayed on the y-axis, or null for automatic scaling.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Minimum value displayed on the y-axis, or null for automatic scaling.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
 // ListAiIntegrationsResponse defines model for ListAiIntegrationsResponse.
 type ListAiIntegrationsResponse struct {
 	// AiIntegrations A list of AI integrations
 	AiIntegrations []AiIntegration `json:"ai_integrations"`
+
+	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
+	// request's `cursor` query parameter.
+	Pagination PaginationMetadata `json:"pagination"`
+}
+
+// ListAlignmentRunsResponse defines model for ListAlignmentRunsResponse.
+type ListAlignmentRunsResponse struct {
+	// AlignmentRuns A list of alignment runs, most recently created first
+	AlignmentRuns []AlignmentRun `json:"alignment_runs"`
+
+	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
+	// request's `cursor` query parameter.
+	Pagination PaginationMetadata `json:"pagination"`
+}
+
+// ListAlignmentTasksResponse defines model for ListAlignmentTasksResponse.
+type ListAlignmentTasksResponse struct {
+	// AlignmentTasks A list of alignment tasks, most recently created first
+	AlignmentTasks []AlignmentTask `json:"alignment_tasks"`
 
 	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
 	// request's `cursor` query parameter.
@@ -7181,6 +11133,26 @@ type ListApiKeysResponse struct {
 type ListAuditLogsResponse struct {
 	// Logs A list of audit log entries, newest first.
 	Logs []AuditLog `json:"logs"`
+
+	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
+	// request's `cursor` query parameter.
+	Pagination PaginationMetadata `json:"pagination"`
+}
+
+// ListDashboardWidgetsResponse defines model for ListDashboardWidgetsResponse.
+type ListDashboardWidgetsResponse struct {
+	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
+	// request's `cursor` query parameter.
+	Pagination PaginationMetadata `json:"pagination"`
+
+	// Widgets A list of widget summaries.
+	Widgets []WidgetSummary `json:"widgets"`
+}
+
+// ListDashboardsResponse defines model for ListDashboardsResponse.
+type ListDashboardsResponse struct {
+	// Dashboards A list of dashboards.
+	Dashboards []DashboardSummary `json:"dashboards"`
 
 	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
 	// request's `cursor` query parameter.
@@ -7343,6 +11315,24 @@ type ListRolesResponse struct {
 
 	// Roles A list of roles.
 	Roles []Role `json:"roles"`
+}
+
+// ListSamlIdentityProvidersResponse defines model for ListSamlIdentityProvidersResponse.
+type ListSamlIdentityProvidersResponse struct {
+	// Data Identity providers in this page.
+	Data []SamlIdentityProviderSummary `json:"data"`
+
+	// Pagination Pagination state for this response.
+	Pagination PaginationMetadata `json:"pagination"`
+}
+
+// ListSamlRoleMappingsResponse defines model for ListSamlRoleMappingsResponse.
+type ListSamlRoleMappingsResponse struct {
+	// Data Role mappings in this page.
+	Data []SamlRoleMapping `json:"data"`
+
+	// Pagination Pagination state for this response.
+	Pagination PaginationMetadata `json:"pagination"`
 }
 
 // ListSpacesResponse defines model for ListSpacesResponse.
@@ -7664,7 +11654,7 @@ type LlmIntegration struct {
 // LlmIntegrationType Discriminator identifying an LLM integration.
 type LlmIntegrationType string
 
-// LlmIntegrationProvider The LLM vendor for an `LLM` integration. Selects the per-provider `config` member. `OPEN_AI`, `ANTHROPIC`, `GEMINI`, `AWS_BEDROCK`, `CUSTOM`, `VERTEX_AI`, `NVIDIA_NIM`, `LITELLM`, `FIREWORKS`, and `TOGETHER_AI` are implemented; additional providers are added non-breakingly.
+// LlmIntegrationProvider The LLM vendor for an `LLM` integration. Selects the per-provider `config` member. Supported providers are `ANTHROPIC`, `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CLOUDFLARE`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `GEMINI`, `LITELLM`, `NVIDIA_NIM`, `OPEN_AI`, `PERPLEXITY`, `TOGETHER_AI`, `TYPE_SAFE_AI`, and `VERTEX_AI`. `CLOUDFLARE`, `PERPLEXITY`, and `TYPE_SAFE_AI` integrations are used only by Decision Judge evaluators and require the corresponding provider to be enabled.
 type LlmIntegrationProvider string
 
 // LlmProvider The LLM provider to use
@@ -7754,6 +11744,22 @@ type ManualRangeThreshold struct {
 // ManualRangeThresholdType Identifies this threshold as a manually-set lower/upper bound range.
 type ManualRangeThresholdType string
 
+// ManualRangeThresholdInput defines model for ManualRangeThresholdInput.
+type ManualRangeThresholdInput struct {
+	// Lower The lower bound. Its operator must be `GREATER_THAN` or
+	// `GREATER_THAN_OR_EQUAL`, and its value must be below `upper.value`.
+	Lower ManualThresholdBoundInput `json:"lower"`
+
+	// Type Identifies this threshold as a manually-set lower/upper bound range.
+	Type ManualRangeThresholdInputType `json:"type"`
+
+	// Upper The upper bound. Its operator must be `LESS_THAN` or `LESS_THAN_OR_EQUAL`.
+	Upper ManualThresholdBoundInput `json:"upper"`
+}
+
+// ManualRangeThresholdInputType Identifies this threshold as a manually-set lower/upper bound range.
+type ManualRangeThresholdInputType string
+
 // ManualSingleThreshold defines model for ManualSingleThreshold.
 type ManualSingleThreshold struct {
 	// Operator Numeric comparison operators used when evaluating a computed metric value against a threshold.
@@ -7769,6 +11775,21 @@ type ManualSingleThreshold struct {
 // ManualSingleThresholdType Identifies this threshold as a single, manually-set value.
 type ManualSingleThresholdType string
 
+// ManualSingleThresholdInput defines model for ManualSingleThresholdInput.
+type ManualSingleThresholdInput struct {
+	// Operator Comparison between the computed metric and `value`. Any operator except `NOT_EQUALS`.
+	Operator ThresholdOperator `json:"operator"`
+
+	// Type Identifies this threshold as a single, manually-set value.
+	Type ManualSingleThresholdInputType `json:"type"`
+
+	// Value The value the computed metric is compared against.
+	Value float32 `json:"value"`
+}
+
+// ManualSingleThresholdInputType Identifies this threshold as a single, manually-set value.
+type ManualSingleThresholdInputType string
+
 // ManualThresholdBound defines model for ManualThresholdBound.
 type ManualThresholdBound struct {
 	// Operator Numeric comparison operators used when evaluating a computed metric value against a threshold.
@@ -7778,8 +11799,55 @@ type ManualThresholdBound struct {
 	Value float32 `json:"value"`
 }
 
+// ManualThresholdBoundInput defines model for ManualThresholdBoundInput.
+type ManualThresholdBoundInput struct {
+	// Operator Comparison between the computed metric and this bound.
+	Operator ThresholdOperator `json:"operator"`
+
+	// Value The bound value.
+	Value float32 `json:"value"`
+}
+
 // MessageRole The role of the message author
 type MessageRole string
+
+// MlDimensionCategory The kind of ML project field a monitor or filter is computed over. Model
+// versions are selected with `model_versions`, not as a dimension or filter.
+type MlDimensionCategory string
+
+// MlDimensionInput defines model for MlDimensionInput.
+type MlDimensionInput struct {
+	// Category The kind of ML project field a monitor or filter is computed over. Model
+	// versions are selected with `model_versions`, not as a dimension or filter.
+	Category MlDimensionCategory `json:"category"`
+
+	// Name Exact, case-sensitive name of the feature, tag, prediction or actual
+	// in the project's schema for the monitored environment, for example
+	// `fico_score` or `scorePredictionLabel`.
+	Name string `json:"name"`
+}
+
+// MlFilterInput defines model for MlFilterInput.
+type MlFilterInput struct {
+	// Dimension The field the filter applies to. Embedding features cannot be filtered.
+	Dimension MlDimensionInput `json:"dimension"`
+
+	// Operator Comparison applied to the field. Numeric fields support `EQUALS`,
+	// `NOT_EQUALS`, `GREATER_THAN`, `GREATER_THAN_OR_EQUAL`, `LESS_THAN` and
+	// `LESS_THAN_OR_EQUAL`; categorical fields support `EQUALS`,
+	// `NOT_EQUALS` and `CONTAINS_STRING`; string-list fields support
+	// `CONTAINS`.
+	Operator MonitorFilterInputOperator `json:"operator"`
+
+	// Values Values compared against, at most 100, each 1 to 1000 characters.
+	// Numeric fields take decimal strings such as `"0.5"`. The
+	// `GREATER_THAN`, `GREATER_THAN_OR_EQUAL`, `LESS_THAN` and
+	// `LESS_THAN_OR_EQUAL` operators take exactly one value.
+	Values []string `json:"values"`
+}
+
+// MlMonitorEnvironment The model environment whose data a monitor evaluates.
+type MlMonitorEnvironment string
 
 // ModelBaselineConfig Uses the model's primary baseline as the comparison dataset.
 type ModelBaselineConfig struct {
@@ -7792,6 +11860,20 @@ type ModelBaselineConfig struct {
 
 // ModelBaselineConfigType Identifies this comparison dataset as the model's primary baseline.
 type ModelBaselineConfigType string
+
+// ModelBaselineConfigInput defines model for ModelBaselineConfigInput.
+type ModelBaselineConfigInput struct {
+	// Filters Filters narrowing the comparison dataset, on fields in the monitored data. At most 25. Defaults to no filters.
+	Filters *[]MlFilterInput `json:"filters,omitempty"`
+
+	// Type Compare against the project's primary baseline. Rejected when the
+	// project has no primary baseline.
+	Type ModelBaselineConfigInputType `json:"type"`
+}
+
+// ModelBaselineConfigInputType Compare against the project's primary baseline. Rejected when the
+// project has no primary baseline.
+type ModelBaselineConfigInputType string
 
 // Monitor A monitor. The `type` field discriminates which variant (and therefore which type-specific fields) applies.
 type Monitor struct {
@@ -7871,6 +11953,14 @@ type MonitorFilter struct {
 	Values []string `json:"values"`
 }
 
+// MonitorFilterInputOperator Operators a monitor's filter can use.
+type MonitorFilterInputOperator string
+
+// MonitorModelVersionsInput External model version IDs the data is limited to, at most 100 with no
+// duplicates, each an existing version of the project. Defaults to all
+// versions.
+type MonitorModelVersionsInput = []string
+
 // MonitorStatus The monitor's current state from its most recent evaluation.
 // - `TRIGGERED` - The metric breached the threshold.
 // - `CLEARED` - The metric is within healthy bounds.
@@ -7900,8 +11990,40 @@ type MovingCustomBaselineWindow struct {
 // MovingCustomBaselineWindowType Identifies this comparison window as a moving window relative to now.
 type MovingCustomBaselineWindowType string
 
+// MovingCustomBaselineWindowInput defines model for MovingCustomBaselineWindowInput.
+type MovingCustomBaselineWindowInput struct {
+	// MovingWindowDelaySeconds How far before the evaluation time the moving window ends, in seconds. A whole number of hours from 0 to 19710.
+	MovingWindowDelaySeconds int `json:"moving_window_delay_seconds"`
+
+	// MovingWindowSeconds Length of the moving window, in seconds. A whole number of hours from 1 to 19710.
+	MovingWindowSeconds int `json:"moving_window_seconds"`
+
+	// Type Compare against a window that moves with the evaluation time.
+	Type MovingCustomBaselineWindowInputType `json:"type"`
+}
+
+// MovingCustomBaselineWindowInputType Compare against a window that moves with the evaluation time.
+type MovingCustomBaselineWindowInputType string
+
+// NestedJsonFieldSourceField A nested field inside a JSON dataset column used by a widget.
+type NestedJsonFieldSourceField struct {
+	// DataType Data type of the selected nested field.
+	DataType WidgetSourceDataType `json:"data_type"`
+
+	// Kind Identifies this source as a nested JSON field.
+	Kind WidgetSourceFieldKind `json:"kind"`
+
+	// Path Saved path to the nested field.
+	Path string `json:"path"`
+}
+
 // NotificationConfig defines model for NotificationConfig.
 type NotificationConfig struct {
+	union json.RawMessage
+}
+
+// NotificationConfigInput A destination notified on a triggered transition. `type` selects the channel.
+type NotificationConfigInput struct {
 	union json.RawMessage
 }
 
@@ -7996,7 +12118,8 @@ type OrganizationCustomRoleAssignmentRequest struct {
 
 // OrganizationMembership defines model for OrganizationMembership.
 type OrganizationMembership struct {
-	// Id Unique identifier for the membership record
+	// Id Unique identifier for the membership record. It identifies the current
+	// role assignment, so it changes when the member's role is replaced.
 	Id Id `json:"id"`
 
 	// OrganizationId The unique identifier of the organization
@@ -8075,6 +12198,12 @@ type PaginationMetadata struct {
 // PerformanceMetric The model performance metric.
 type PerformanceMetric string
 
+// PerformanceMetricInput The performance metrics a monitor can be created with: every
+// `PerformanceMetric` except `MASE` and the fairness metrics
+// `DISPARATE_IMPACT`, `FALSE_POSITIVE_RATE_PARITY` and `RECALL_PARITY`,
+// which cannot be monitored.
+type PerformanceMetricInput string
+
 // PerformanceMonitor defines model for PerformanceMonitor.
 type PerformanceMonitor struct {
 	// CreatedAt When the monitor was created.
@@ -8086,6 +12215,9 @@ type PerformanceMonitor struct {
 	// DelaySeconds The delay applied before evaluating a window, in seconds. Omitted when unset.
 	DelaySeconds *int            `json:"delay_seconds,omitempty"`
 	Downtime     *DowntimeConfig `json:"downtime,omitempty"`
+
+	// Environment The model environment whose data a monitor evaluates.
+	Environment *MlMonitorEnvironment `json:"environment,omitempty"`
 
 	// EvaluatedAt The last time the metric was computed. Omitted if it has never been evaluated.
 	EvaluatedAt *time.Time `json:"evaluated_at,omitempty"`
@@ -8155,6 +12287,133 @@ type PerformanceMonitorType string
 // Permission A permission identifier following the pattern {RESOURCE}_{ACTION}.
 // Auto-generated from proto/auth/protocol/permissions.proto.
 type Permission string
+
+// PerplexityConfig Config for a Perplexity integration. Perplexity integrations are used only by Decision Judge evaluators and cannot be used in prompts, experiments, or other features. Perplexity is a single hosted service, so there is no endpoint field, no custom request headers, and no model list. The API key is write-only and surfaces as `has_api_key`.
+type PerplexityConfig struct {
+	// HasApiKey Whether an API key is configured (the key itself is never returned).
+	HasApiKey bool `json:"has_api_key"`
+
+	// Provider Discriminator identifying the Perplexity provider.
+	Provider             PerplexityConfigProvider `json:"provider"`
+	AdditionalProperties map[string]interface{}   `json:"-"`
+}
+
+// PerplexityConfigProvider Discriminator identifying the Perplexity provider.
+type PerplexityConfigProvider string
+
+// PivotTableColumn A saved column definition in a pivot table widget.
+type PivotTableColumn struct {
+	// Aggregation Aggregation applied to values in the column.
+	Aggregation *string `json:"aggregation,omitempty"`
+
+	// DatasetSource Dataset-backed source configuration for the column.
+	DatasetSource *DatasetSource `json:"dataset_source,omitempty"`
+
+	// Dimension Dimension or metric represented by the column.
+	Dimension *string `json:"dimension,omitempty"`
+
+	// DimensionCategory Category of the selected dimension.
+	DimensionCategory *string `json:"dimension_category,omitempty"`
+
+	// Id Unique identifier for the column.
+	Id Id `json:"id"`
+
+	// Position Display order of the column, or null when no order is saved.
+	Position *int `json:"position"`
+
+	// Title Display title of the column.
+	Title *string `json:"title,omitempty"`
+}
+
+// PivotTableColumnCreateRequest A dimension or metric column displayed by a pivot table.
+type PivotTableColumnCreateRequest struct {
+	// Aggregation Aggregation applied to the column, for example `count`.
+	Aggregation string `json:"aggregation"`
+
+	// Dimension Name of the dimension the column displays.
+	Dimension string `json:"dimension"`
+
+	// DimensionCategory Category of the dimension, for example `prediction`.
+	DimensionCategory *string `json:"dimension_category,omitempty"`
+
+	// Position Zero-based display order within the widget.
+	Position *int `json:"position,omitempty"`
+
+	// Title Display title of the column.
+	Title *string `json:"title,omitempty"`
+}
+
+// PivotTableWidget A dashboard widget that groups metrics and dimensions into a table.
+type PivotTableWidget struct {
+	// Columns Ordered columns displayed in the table.
+	Columns []PivotTableColumn `json:"columns"`
+
+	// CreatedAt Timestamp when the widget was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreationStatus Publication state of the widget.
+	CreationStatus WidgetCreationStatus `json:"creation_status"`
+
+	// CreatorUserId Unique identifier for the user who created the widget.
+	CreatorUserId Id `json:"creator_user_id"`
+
+	// DashboardId Unique identifier for the dashboard containing the widget.
+	DashboardId Id `json:"dashboard_id"`
+
+	// EndTime Widget-specific range end, or null when the dashboard range applies.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// Filters Filters applied to table values.
+	Filters []WidgetFilter `json:"filters"`
+
+	// GridPosition Position and size of the widget in the dashboard grid.
+	GridPosition WidgetGridPosition `json:"grid_position"`
+
+	// GroupedDimension Dimension used to group table rows.
+	GroupedDimension *string `json:"grouped_dimension,omitempty"`
+
+	// GroupedDimensionCategory Category of the dimension used to group table rows.
+	GroupedDimensionCategory *string `json:"grouped_dimension_category,omitempty"`
+
+	// GroupedDimensionTitle Display title for the grouped dimension.
+	GroupedDimensionTitle *string `json:"grouped_dimension_title,omitempty"`
+
+	// Id Unique identifier for the widget.
+	Id Id `json:"id"`
+
+	// ModelEnvironmentName Model environment name used by the table.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId Model used by the table, or null when the source is a dataset.
+	ModelId *string `json:"model_id,omitempty"`
+
+	// ModelVersionEnvironmentMetadataIds Model lineage records included in the table.
+	ModelVersionEnvironmentMetadataIds []Id `json:"model_version_environment_metadata_ids"`
+
+	// ModelVersionIds Model versions included in the table.
+	ModelVersionIds []Id `json:"model_version_ids"`
+
+	// OverwriteGlobalTime Whether this widget uses its own time range instead of the dashboard range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// QueryFilter Saved query expression applied to the table.
+	QueryFilter *string `json:"query_filter,omitempty"`
+
+	// StartTime Widget-specific range start, or null when the dashboard range applies.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Saved relative time-range selection.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// Timezone Timezone used to display time-based values.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Identifies this widget as a pivot table.
+	Type WidgetType `json:"type"`
+}
 
 // PredefinedRoleAssignment A predefined space role assignment.
 type PredefinedRoleAssignment struct {
@@ -8370,12 +12629,12 @@ type PromptWithVersion struct {
 	Version PromptVersion `json:"version"`
 }
 
-// ProviderMetadata Provider-specific configuration. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label.
+// ProviderMetadata Provider-specific configuration. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label. For CLOUDFLARE, must include account_id.
 type ProviderMetadata struct {
 	union json.RawMessage
 }
 
-// ProviderMetadataRequest Strict request form of ProviderMetadata. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label.
+// ProviderMetadataRequest Strict request form of ProviderMetadata. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label. For CLOUDFLARE, must include account_id.
 type ProviderMetadataRequest struct {
 	union json.RawMessage
 }
@@ -8432,7 +12691,10 @@ type RefreshApiKeyRequest struct {
 	// specific expiry. The value must be no later than the old key's expiry — a
 	// request that would extend the key's lifetime is rejected with 422. To create
 	// a key with a longer lifetime, use `POST /v2/api-keys` to issue a new key
-	// rather than refreshing.
+	// rather than refreshing. If your account limits the maximum API key lifetime, a value
+	// beyond that maximum is rejected with 422. Providing a compliant value lets you bring a
+	// key that exceeds the limit into policy. When the existing key has no expiry and
+	// `expires_at` is omitted, the refreshed key expires at the maximum lifetime from now.
 	ExpiresAt *time.Time `json:"expires_at,omitempty"`
 
 	// GracePeriodSeconds Grace period in seconds during which the old key remains valid after the
@@ -8654,6 +12916,150 @@ type RunConfigurationRequest struct {
 	union json.RawMessage
 }
 
+// SamlDomainVerification defines model for SamlDomainVerification.
+type SamlDomainVerification struct {
+	// Domain Email domain.
+	Domain string `json:"domain"`
+
+	// Validated Whether ownership of this domain is verified.
+	Validated bool `json:"validated"`
+}
+
+// SamlIdentityProvider defines model for SamlIdentityProvider.
+type SamlIdentityProvider struct {
+	// AllowLoginWithDefaults Whether users without a matching role mapping receive default roles.
+	AllowLoginWithDefaults bool `json:"allow_login_with_defaults"`
+
+	// CreatedAt Creation time in UTC, or null for file-managed configuration.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// DefaultOrganizationId Default organization ID, or null when default login is disabled.
+	DefaultOrganizationId *string `json:"default_organization_id,omitempty"`
+
+	// DefaultOrganizationRoleId Default organization role ID, or null when default login is disabled.
+	DefaultOrganizationRoleId *string `json:"default_organization_role_id,omitempty"`
+
+	// DefaultSpaceId Default space ID, or null when default login is disabled.
+	DefaultSpaceId *string `json:"default_space_id,omitempty"`
+
+	// DefaultSpaceRoleId Default space role ID, or null when default login is disabled.
+	DefaultSpaceRoleId *string `json:"default_space_role_id,omitempty"`
+
+	// DomainVerification Current email domain verification state.
+	DomainVerification []SamlDomainVerification `json:"domain_verification"`
+
+	// EmailDomains Unique email domains served by this identity provider.
+	EmailDomains []string `json:"email_domains"`
+
+	// EnforceSaml Whether users must authenticate through SAML.
+	EnforceSaml bool `json:"enforce_saml"`
+
+	// Id Identity provider ID.
+	Id string `json:"id"`
+
+	// IsManagedByFile Whether configuration comes from a file. File configurations are read-only.
+	IsManagedByFile bool `json:"is_managed_by_file"`
+
+	// MetadataUrl Configured metadata URL, or null when XML is used.
+	MetadataUrl *string `json:"metadata_url,omitempty"`
+
+	// MetadataXml Configured metadata XML, or null when a URL is used.
+	MetadataXml *string `json:"metadata_xml,omitempty"`
+
+	// RoleMappings Role mappings for this identity provider.
+	RoleMappings []SamlRoleMapping `json:"role_mappings"`
+
+	// SignAuthn Whether Arize signs SAML authentication requests sent to the identity provider.
+	SignAuthn bool `json:"sign_authn"`
+
+	// SyncUserRoles Whether login applies role mappings to existing users.
+	SyncUserRoles bool `json:"sync_user_roles"`
+
+	// UpdatedAt Last update time in UTC, or null for file-managed configuration.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// SamlIdentityProviderSummary Identity provider summary. Use the detail endpoint to read metadata, default roles and role mappings.
+type SamlIdentityProviderSummary struct {
+	// AllowLoginWithDefaults Whether users without a matching role mapping receive default roles.
+	AllowLoginWithDefaults bool `json:"allow_login_with_defaults"`
+
+	// CreatedAt Creation time in UTC, or null for file-managed configuration.
+	CreatedAt *time.Time `json:"created_at,omitempty"`
+
+	// DomainVerification Current email domain verification state.
+	DomainVerification []SamlDomainVerification `json:"domain_verification"`
+
+	// EmailDomains Unique email domains served by this identity provider.
+	EmailDomains []string `json:"email_domains"`
+
+	// EnforceSaml Whether users must authenticate through SAML.
+	EnforceSaml bool `json:"enforce_saml"`
+
+	// Id Identity provider ID.
+	Id string `json:"id"`
+
+	// IsManagedByFile Whether configuration comes from a file. File configurations are read-only.
+	IsManagedByFile bool `json:"is_managed_by_file"`
+
+	// SignAuthn Whether Arize signs SAML authentication requests sent to the identity provider.
+	SignAuthn bool `json:"sign_authn"`
+
+	// SyncUserRoles Whether login applies role mappings to existing users.
+	SyncUserRoles bool `json:"sync_user_roles"`
+
+	// UpdatedAt Last update time in UTC, or null for file-managed configuration.
+	UpdatedAt *time.Time `json:"updated_at,omitempty"`
+}
+
+// SamlOrganizationAssignment defines model for SamlOrganizationAssignment.
+type SamlOrganizationAssignment struct {
+	// OrganizationId Organization ID in the caller account.
+	OrganizationId string `json:"organization_id"`
+
+	// RoleId Role ID for this resource.
+	RoleId string `json:"role_id"`
+}
+
+// SamlProjectAssignment defines model for SamlProjectAssignment.
+type SamlProjectAssignment struct {
+	// ProjectId Project ID in the selected organization.
+	ProjectId string `json:"project_id"`
+
+	// RoleId Role ID for this resource.
+	RoleId string `json:"role_id"`
+}
+
+// SamlRoleMapping defines model for SamlRoleMapping.
+type SamlRoleMapping struct {
+	// Attributes SAML attribute names and exact values that select this mapping.
+	Attributes map[string]string `json:"attributes"`
+
+	// Id Persistent server-generated mapping ID. File-managed mapping IDs identify the current file configuration. If a successful write returns null, read the configuration again before using the mapping ID.
+	Id *string `json:"id"`
+
+	// IsAccountAdmin Whether matching users receive account administrator access.
+	IsAccountAdmin bool `json:"is_account_admin"`
+
+	// Organization Organization role assignment, or null when no organization role is assigned.
+	Organization *SamlOrganizationAssignment `json:"organization,omitempty"`
+
+	// ProjectRoles Configured project role assignments, or null when this mapping is unmanaged. If any mapping in this identity provider supplies an array (including an empty array), SAML replaces all project role bindings for users at login when sync_user_roles is enabled, using their matched mappings. This also replaces manually assigned project roles. Null leaves this mapping unmanaged; manual project roles are preserved only when every mapping is unmanaged.
+	ProjectRoles *[]SamlProjectAssignment `json:"project_roles"`
+
+	// SpaceRoles Space role assignments for matching users. An empty array grants no space roles.
+	SpaceRoles []SamlSpaceAssignment `json:"space_roles"`
+}
+
+// SamlSpaceAssignment defines model for SamlSpaceAssignment.
+type SamlSpaceAssignment struct {
+	// RoleId Role ID for this resource.
+	RoleId string `json:"role_id"`
+
+	// SpaceId Space ID in the selected organization.
+	SpaceId string `json:"space_id"`
+}
+
 // ScheduledRuntimeConfig defines model for ScheduledRuntimeConfig.
 type ScheduledRuntimeConfig struct {
 	// CadenceSeconds How often the monitor evaluates, in seconds.
@@ -8663,6 +13069,22 @@ type ScheduledRuntimeConfig struct {
 	DaysOfWeek *[]int `json:"days_of_week,omitempty"`
 
 	// Enabled Whether the monitor runs on a schedule. `false` means automatic scheduled evaluation is disabled.
+	Enabled bool `json:"enabled"`
+}
+
+// ScheduledRuntimeConfigInput defines model for ScheduledRuntimeConfigInput.
+type ScheduledRuntimeConfigInput struct {
+	// CadenceSeconds Interval between evaluations, in seconds: 300, 600, 900, 1800, 1 to 24
+	// hours, 1 to 30 days, 1 to 4 weeks, or 1 to 12 months of 30 days.
+	// Required when `enabled` is true; defaults to 10800 otherwise.
+	CadenceSeconds *int `json:"cadence_seconds,omitempty"`
+
+	// DaysOfWeek Days the monitor may evaluate on, from `0` (Sunday) to `6`
+	// (Saturday). Required when `enabled` is true. Defaults to every day
+	// when omitted.
+	DaysOfWeek *[]int `json:"days_of_week,omitempty"`
+
+	// Enabled Whether the monitor evaluates only on the schedule below.
 	Enabled bool `json:"enabled"`
 }
 
@@ -8753,8 +13175,10 @@ type ServiceApiKeyKeyType string
 // ServiceKeyBotUser defines model for ServiceKeyBotUser.
 type ServiceKeyBotUser struct {
 	// AccountRole Account-level role assigned to the bot user. Always present — defaults are resolved
-	// server-side. In a list response (`GET /v2/api-keys`) for a bot user that could not be
-	// resolved, this is a `MEMBER` placeholder and `name` is empty.
+	// server-side. For a deactivated bot user whose Account role predates role bindings, this
+	// is the role it last held; it grants no access. In a list response (`GET /v2/api-keys`)
+	// for a bot user that could not be resolved, this is a `MEMBER` placeholder and `name` is
+	// empty.
 	AccountRole UserRoleAssignment `json:"account_role"`
 
 	// Id Global ID of the bot user.
@@ -8766,9 +13190,8 @@ type ServiceKeyBotUser struct {
 	// Organizations Organization access assignments for the service account, each containing nested
 	// space assignments. Always empty in a list response (`GET /v2/api-keys`) filtered by
 	// `space_id`. Also empty in a list response for a bot user whose bindings could not be
-	// resolved (e.g. a stale or otherwise unrecoverable bot user). `CreatedServiceKeyBotUser` (used in the `POST /v2/api-keys` response)
-	// tightens this to at least one entry, since creating a service key always requires
-	// an organization.
+	// resolved (e.g. a stale or otherwise unrecoverable bot user). Empty for account-only
+	// Admin keys, which inherit access to all organizations and spaces.
 	Organizations []ServiceKeyBotUserOrgAssignment `json:"organizations"`
 }
 
@@ -8841,10 +13264,18 @@ type SetPromptVersionLabelsRequest struct {
 // experimentation with role-based access control.
 type Space struct {
 	// CreatedAt Timestamp for when the space was created
-	CreatedAt time.Time `json:"created_at"`
+	CreatedAt             time.Time                      `json:"created_at"`
+	DefaultAgentRuntime   *DefaultAgentRuntimeResponse   `json:"default_agent_runtime,omitempty"`
+	DefaultLlmIntegration *DefaultLLMIntegrationResponse `json:"default_llm_integration,omitempty"`
 
 	// Description A brief description of the space's purpose
 	Description string `json:"description"`
+
+	// GradientEndColor The second color in the gradient used for the space's avatar.
+	GradientEndColor *string `json:"gradient_end_color,omitempty"`
+
+	// GradientStartColor The first color in the gradient used for the space's avatar.
+	GradientStartColor *string `json:"gradient_start_color,omitempty"`
 
 	// Id Unique identifier for the space
 	Id string `json:"id"`
@@ -8852,6 +13283,9 @@ type Space struct {
 	// IsPrivate Whether the space is private. Private spaces are only visible to their
 	// members and account/org/space admins.
 	IsPrivate bool `json:"is_private"`
+
+	// MlModelsEnabled Whether machine learning models are enabled for the space.
+	MlModelsEnabled *bool `json:"ml_models_enabled,omitempty"`
 
 	// Name Name of the space
 	Name string `json:"name"`
@@ -8862,7 +13296,8 @@ type Space struct {
 
 // SpaceMembership A space membership record.
 type SpaceMembership struct {
-	// Id Unique identifier for the membership record
+	// Id Unique identifier for the membership record. It identifies the current
+	// role assignment, so it changes when the member's role is replaced.
 	Id Id `json:"id"`
 
 	// Role Specifies which role to assign within a space. Discriminated by `type`:
@@ -8963,6 +13398,9 @@ type SpanEvaluatorInput struct {
 	// `evaluator_id`, otherwise the request returns 422.
 	EvaluatorVersionId *string `json:"evaluator_version_id,omitempty"`
 
+	// InputModes Input mode for each mapped evaluator variable.
+	InputModes *map[string]EvaluatorInputMode `json:"input_modes,omitempty"`
+
 	// QueryFilter Per-evaluator query filter (span shape). Combined with the task-level filter (AND).
 	QueryFilter *string `json:"query_filter,omitempty"`
 }
@@ -9050,6 +13488,81 @@ type StaticParamRequest_DefaultValue struct {
 // - REGEX - A regular expression string.
 type StaticParamType string
 
+// StatisticWidget A dashboard widget that displays a single aggregated metric value.
+type StatisticWidget struct {
+	// Aggregation Aggregation applied to the selected metric.
+	Aggregation string `json:"aggregation"`
+
+	// CreatedAt Timestamp when the widget was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreationStatus Publication state of the widget.
+	CreationStatus WidgetCreationStatus `json:"creation_status"`
+
+	// CreatorUserId Unique identifier for the user who created the widget.
+	CreatorUserId Id `json:"creator_user_id"`
+
+	// CustomMetricId Custom metric used by the statistic.
+	CustomMetricId *string `json:"custom_metric_id,omitempty"`
+
+	// CustomStatisticText Custom text displayed with the statistic.
+	CustomStatisticText *string `json:"custom_statistic_text,omitempty"`
+
+	// DashboardId Unique identifier for the dashboard containing the widget.
+	DashboardId Id `json:"dashboard_id"`
+
+	// DatasetSource Dataset-backed source configuration for the statistic.
+	DatasetSource *DatasetSource `json:"dataset_source,omitempty"`
+
+	// DimensionCategory Category of the selected dimension.
+	DimensionCategory *string `json:"dimension_category,omitempty"`
+
+	// DimensionDataType Data type of the selected dimension.
+	DimensionDataType *string `json:"dimension_data_type,omitempty"`
+
+	// DimensionName Name of the selected dimension.
+	DimensionName *string `json:"dimension_name,omitempty"`
+
+	// Filters Filters applied before computing the statistic.
+	Filters []WidgetFilter `json:"filters"`
+
+	// GridPosition Position and size of the widget in the dashboard grid.
+	GridPosition WidgetGridPosition `json:"grid_position"`
+
+	// Id Unique identifier for the widget.
+	Id Id `json:"id"`
+
+	// ModelEnvironmentName Model environment name used by the statistic.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId Model used by the statistic, or null when the source is a dataset.
+	ModelId *string `json:"model_id,omitempty"`
+
+	// ModelVersionEnvironmentMetadataIds Model lineage records included in the calculation.
+	ModelVersionEnvironmentMetadataIds []Id `json:"model_version_environment_metadata_ids"`
+
+	// ModelVersionIds Model versions included in the calculation.
+	ModelVersionIds []Id `json:"model_version_ids"`
+
+	// PerformanceMetric Performance metric used by the statistic.
+	PerformanceMetric *string `json:"performance_metric,omitempty"`
+
+	// PredictionValueClass Prediction class selected for class-specific metrics.
+	PredictionValueClass *string `json:"prediction_value_class,omitempty"`
+
+	// RankingAtK Ranking cutoff used by ranking metrics.
+	RankingAtK *int `json:"ranking_at_k,omitempty"`
+
+	// TimeSeriesMetricType Metric used to compute the statistic.
+	TimeSeriesMetricType string `json:"time_series_metric_type"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Identifies this widget as a statistic.
+	Type WidgetType `json:"type"`
+}
+
 // Tag A tag is a reusable label defined once per space and attached to many
 // resources across the platform, so the same vocabulary can be applied to
 // projects, datasets, prompts, and more.
@@ -9104,6 +13617,9 @@ type TagColor string
 //     `query_filter` is null.
 //
 // All evaluators on a task must use the same shape; mixing shapes returns 400.
+//
+// `DECISION_JUDGE_EVALUATION` tasks always use the span shape and have
+// exactly one of `project_id` or `dataset_id`.
 type Task struct {
 	// CreatedAt When the task was created.
 	CreatedAt time.Time `json:"created_at"`
@@ -9156,6 +13672,10 @@ type Task struct {
 	// - TEMPLATE_EVALUATION - An LLM template-based evaluation task.
 	// - CODE_EVALUATION - A code-based evaluation task.
 	// - RUN_EXPERIMENT - A task that runs experiments.
+	// - DECISION_JUDGE_EVALUATION - A task that runs Decision Judge evaluators on
+	//   the spans of a project or on the experiments of a dataset.
+	//   `GET /v2/tasks` returns these tasks only when
+	//   `type=DECISION_JUDGE_EVALUATION` is passed.
 	Type TaskType `json:"type"`
 
 	// UpdatedAt When the task was last updated.
@@ -9179,6 +13699,9 @@ type TaskEvaluator struct {
 	// default and means the attachment is not pinned, so it runs the evaluator's
 	// latest version.
 	EvaluatorVersionId *string `json:"evaluator_version_id"`
+
+	// InputModes Input mode for each mapped evaluator variable.
+	InputModes *map[string]EvaluatorInputMode `json:"input_modes,omitempty"`
 
 	// QueryFilter Per-evaluator query filter, combined with the task-level filter (AND).
 	// Span-granularity shape only; null for trace/session evaluators.
@@ -9337,6 +13860,10 @@ type TaskRun struct {
 	// - COMPLETED - The run finished successfully.
 	// - FAILED - The run encountered an error and stopped.
 	// - CANCELLED - The run was cancelled before completion.
+	// - PARTIAL_COMPLETED - The run stopped partway on an error after writing some evaluations.
+	//
+	// Responses currently report PARTIAL_COMPLETED runs as CANCELLED. Clients should
+	// still handle PARTIAL_COMPLETED, because responses will return it in a future release.
 	Status TaskRunStatus `json:"status"`
 
 	// TaskId The parent task identifier (base64).
@@ -9350,12 +13877,20 @@ type TaskRun struct {
 // - COMPLETED - The run finished successfully.
 // - FAILED - The run encountered an error and stopped.
 // - CANCELLED - The run was cancelled before completion.
+// - PARTIAL_COMPLETED - The run stopped partway on an error after writing some evaluations.
+//
+// Responses currently report PARTIAL_COMPLETED runs as CANCELLED. Clients should
+// still handle PARTIAL_COMPLETED, because responses will return it in a future release.
 type TaskRunStatus string
 
 // TaskType The task type.
-// - TEMPLATE_EVALUATION - An LLM template-based evaluation task.
-// - CODE_EVALUATION - A code-based evaluation task.
-// - RUN_EXPERIMENT - A task that runs experiments.
+//   - TEMPLATE_EVALUATION - An LLM template-based evaluation task.
+//   - CODE_EVALUATION - A code-based evaluation task.
+//   - RUN_EXPERIMENT - A task that runs experiments.
+//   - DECISION_JUDGE_EVALUATION - A task that runs Decision Judge evaluators on
+//     the spans of a project or on the experiments of a dataset.
+//     `GET /v2/tasks` returns these tasks only when
+//     `type=DECISION_JUDGE_EVALUATION` is passed.
 type TaskType string
 
 // TemplateConfig defines model for TemplateConfig.
@@ -9433,6 +13968,9 @@ type TemplateEvaluationRunConfig struct {
 	// ExperimentType Discriminator. Must be `"TEMPLATE_EVALUATION"`.
 	ExperimentType TemplateEvaluationRunConfigExperimentType `json:"experiment_type"`
 
+	// InputModes Input mode for each mapped evaluator variable.
+	InputModes *map[string]EvaluatorInputMode `json:"input_modes,omitempty"`
+
 	// InvocationParameters Parameters for the LLM invocation
 	InvocationParameters *InvocationParams `json:"invocation_parameters,omitempty"`
 
@@ -9471,6 +14009,9 @@ type TemplateEvaluationRunConfigRequest struct {
 	// ExperimentType Discriminator. Must be `"TEMPLATE_EVALUATION"`.
 	ExperimentType TemplateEvaluationRunConfigRequestExperimentType `json:"experiment_type"`
 
+	// InputModes Input mode for each mapped evaluator variable.
+	InputModes *map[string]EvaluatorInputMode `json:"input_modes,omitempty"`
+
 	// InvocationParameters Parameters for the LLM invocation in a write request (strict form of InvocationParams; leaf schemas use *Request variants)
 	InvocationParameters *InvocationParamsRequest `json:"invocation_parameters,omitempty"`
 
@@ -9500,6 +14041,36 @@ type TestWebhookResponse struct {
 	StatusCode int `json:"status_code"`
 }
 
+// TextWidget A dashboard widget that displays formatted text.
+type TextWidget struct {
+	// Content Saved text content displayed by the widget.
+	Content string `json:"content"`
+
+	// CreatedAt Timestamp when the widget was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// CreationStatus Publication state of the widget.
+	CreationStatus WidgetCreationStatus `json:"creation_status"`
+
+	// CreatorUserId Unique identifier for the user who created the widget.
+	CreatorUserId Id `json:"creator_user_id"`
+
+	// DashboardId Unique identifier for the dashboard containing the widget.
+	DashboardId Id `json:"dashboard_id"`
+
+	// GridPosition Position and size of the widget in the dashboard grid.
+	GridPosition WidgetGridPosition `json:"grid_position"`
+
+	// Id Unique identifier for the widget.
+	Id Id `json:"id"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type Identifies this widget as a text widget.
+	Type WidgetType `json:"type"`
+}
+
 // ThresholdCalculation The statistical calculation used to derive a dynamic threshold.
 // - `STDEV` - standard deviation of the metric over the baseline.
 // - `MAD` - median absolute deviation of the metric over the baseline.
@@ -9507,6 +14078,12 @@ type ThresholdCalculation string
 
 // ThresholdConfig The monitor's threshold. The `type` field discriminates whether the threshold is manual or dynamic, and single or a bounded range.
 type ThresholdConfig struct {
+	union json.RawMessage
+}
+
+// ThresholdConfigInput The monitor's threshold, in the same shape a monitor returns. The `type`
+// field selects a manual or dynamic threshold, single or a bounded range.
+type ThresholdConfigInput struct {
 	union json.RawMessage
 }
 
@@ -9647,8 +14224,25 @@ type TraceOrSessionEvaluatorInput struct {
 	// `evaluator_id`, otherwise the request returns 422.
 	EvaluatorVersionId *string `json:"evaluator_version_id,omitempty"`
 
+	// InputModes Input mode for each mapped evaluator variable.
+	InputModes *map[string]EvaluatorInputMode `json:"input_modes,omitempty"`
+
 	// QueryMappings Per-evaluator variable-to-query mappings (trace/session shape).
 	QueryMappings []TaskQueryMappingInput `json:"query_mappings"`
+}
+
+// TracingAttributeCategory The kind of tracing attribute a tracing monitor or filter is computed over.
+type TracingAttributeCategory string
+
+// TracingAttributeInput defines model for TracingAttributeInput.
+type TracingAttributeInput struct {
+	// Category The kind of tracing attribute a tracing monitor or filter is computed over.
+	Category TracingAttributeCategory `json:"category"`
+
+	// Name Exact, case-sensitive name of the attribute as it appears in the
+	// project's recent tracing data. LLM eval names include their scope
+	// prefix, for example `eval.correctness.score`.
+	Name string `json:"name"`
 }
 
 // TracingDataQualityMetric The data quality metrics computed by a tracing monitor.
@@ -9656,6 +14250,25 @@ type TraceOrSessionEvaluatorInput struct {
 // categorical attributes support `COUNT`, `PERCENT_EMPTY`, and `CARDINALITY`.
 // Comparison metrics (`NEW_VALUES`, `MISSING_VALUES`) are not supported.
 type TracingDataQualityMetric string
+
+// TracingFilterInput defines model for TracingFilterInput.
+type TracingFilterInput struct {
+	// Dimension The attribute the filter applies to.
+	Dimension TracingAttributeInput `json:"dimension"`
+
+	// Operator Comparison applied to the attribute. Numeric attributes support
+	// `EQUALS`, `NOT_EQUALS`, `GREATER_THAN`, `GREATER_THAN_OR_EQUAL`,
+	// `LESS_THAN` and `LESS_THAN_OR_EQUAL`; string attributes support
+	// `EQUALS`, `NOT_EQUALS` and `CONTAINS_STRING`; string-list attributes
+	// support `CONTAINS`.
+	Operator MonitorFilterInputOperator `json:"operator"`
+
+	// Values Values compared against, at most 100, each 1 to 1000 characters.
+	// Numeric attributes take decimal strings such as `"0.5"`. The
+	// `GREATER_THAN`, `GREATER_THAN_OR_EQUAL`, `LESS_THAN` and
+	// `LESS_THAN_OR_EQUAL` operators take exactly one value.
+	Values []string `json:"values"`
+}
 
 // TracingMonitor defines model for TracingMonitor.
 type TracingMonitor struct {
@@ -9728,7 +14341,8 @@ type TracingMonitor struct {
 // TracingMonitorType Identifies this monitor as a tracing monitor.
 type TracingMonitorType string
 
-// TriggerEvaluationTaskRunRequest Trigger request for `TEMPLATE_EVALUATION` or `CODE_EVALUATION` tasks.
+// TriggerEvaluationTaskRunRequest Trigger request for `TEMPLATE_EVALUATION`, `CODE_EVALUATION` or
+// `DECISION_JUDGE_EVALUATION` tasks.
 // `data_start_time` and `data_end_time` together must span no more than 30 days.
 // `data_start_time` must be before `data_end_time`.
 type TriggerEvaluationTaskRunRequest struct {
@@ -9742,7 +14356,9 @@ type TriggerEvaluationTaskRunRequest struct {
 	DataStartTime *time.Time `json:"data_start_time,omitempty"`
 
 	// ExperimentIds Experiment identifiers (base64) to run against. Only for dataset-based
-	// `TEMPLATE_EVALUATION` / `CODE_EVALUATION` tasks.
+	// tasks. Each experiment must belong to the task's dataset. Returns 422
+	// on project-based tasks, or when an experiment belongs to another
+	// dataset.
 	ExperimentIds *[]string `json:"experiment_ids,omitempty"`
 
 	// MaxSpans Maximum number of spans to process (default 10000).
@@ -9751,6 +14367,24 @@ type TriggerEvaluationTaskRunRequest struct {
 	// OverrideEvaluations Whether to re-evaluate data that already has evaluation labels
 	// (default `false`).
 	OverrideEvaluations *bool `json:"override_evaluations,omitempty"`
+}
+
+// TriggerIntegrationTestRequest Parameters for testing a saved integration. The integration's stored credentials and configuration are used; they cannot be overridden.
+type TriggerIntegrationTestRequest struct {
+	// Model The model name to send the test request to.
+	Model string `json:"model"`
+
+	// SpaceId The ID of the space to run the test in. The integration must be available in this space, and you need permission to run models in it.
+	SpaceId string `json:"space_id"`
+}
+
+// TriggerIntegrationTestResponse The outcome of a test request to an integration's provider.
+type TriggerIntegrationTestResponse struct {
+	// ErrorMessage Why the test failed. `null` when the test succeeded.
+	ErrorMessage *string `json:"error_message"`
+
+	// Success Whether the test request to the provider succeeded.
+	Success bool `json:"success"`
 }
 
 // TriggerRunExperimentTaskRunRequest Trigger request for `RUN_EXPERIMENT` tasks. `example_ids` and `max_examples`
@@ -9801,6 +14435,7 @@ type TriggerRunExperimentTaskRunRequest struct {
 // |---|---|
 // | `TEMPLATE_EVALUATION` | `TriggerEvaluationTaskRunRequest` |
 // | `CODE_EVALUATION` | `TriggerEvaluationTaskRunRequest` |
+// | `DECISION_JUDGE_EVALUATION` | `TriggerEvaluationTaskRunRequest` |
 // | `RUN_EXPERIMENT` | `TriggerRunExperimentTaskRunRequest` |
 //
 // Sending a field that is not valid for the resolved task type returns 400.
@@ -9809,6 +14444,19 @@ type TriggerRunExperimentTaskRunRequest struct {
 type TriggerTaskRunRequest struct {
 	union json.RawMessage
 }
+
+// TypeSafeAiConfig Config for a TypeSafe AI integration. TypeSafe AI integrations are used only by Decision Judge evaluators and cannot be used in prompts, experiments, or other features. TypeSafe AI is a single hosted service, so there is no endpoint field, no custom request headers, and no model list. The API key is write-only and surfaces as `has_api_key`.
+type TypeSafeAiConfig struct {
+	// HasApiKey Whether an API key is configured (the key itself is never returned).
+	HasApiKey bool `json:"has_api_key"`
+
+	// Provider Discriminator identifying the TypeSafe AI provider.
+	Provider             TypeSafeAiConfigProvider `json:"provider"`
+	AdditionalProperties map[string]interface{}   `json:"-"`
+}
+
+// TypeSafeAiConfigProvider Discriminator identifying the TypeSafe AI provider.
+type TypeSafeAiConfigProvider string
 
 // UpdateAgentConfig Partial agent config for PATCH. All collection fields are
 // replace-on-provide.
@@ -9894,10 +14542,10 @@ type UpdateAiIntegrationRequest struct {
 	// Name New integration name
 	Name *string `json:"name,omitempty"`
 
-	// Provider The AI provider for this integration
+	// Provider The AI provider for this integration. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators, and each is available only when that provider is enabled.
 	Provider *AiIntegrationProvider `json:"provider,omitempty"`
 
-	// ProviderMetadata Provider-specific configuration. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label. Pass null to remove.
+	// ProviderMetadata Provider-specific configuration. For AWS_BEDROCK, must include role_arn. For VERTEX_AI, must include project_id, location, and project_access_label. For CLOUDFLARE, must include account_id and cannot be removed. Pass null to remove.
 	ProviderMetadata *ProviderMetadataRequest `json:"provider_metadata,omitempty"`
 
 	// Scopings Visibility scoping rules (replaces all existing scopings)
@@ -9939,6 +14587,96 @@ type UpdateAnnotationQueueRequest struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// UpdateBarChartWidgetRequest Settings changed on an existing bar chart widget.
+type UpdateBarChartWidgetRequest struct {
+	// BinOption Binning strategy applied to the dimension values.
+	BinOption *string `json:"bin_option,omitempty"`
+
+	// CreationStatus Whether the widget is a draft or published.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// CustomBins Custom bin boundaries.
+	CustomBins *[]float32 `json:"custom_bins,omitempty"`
+
+	// EndTime End of a custom time range. Used with `start_time` when the widget overrides the dashboard time range.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// FontSize Font size used for chart text.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The existing position is kept when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// IsNormalized Whether bar values are normalized to percentages.
+	IsNormalized *bool `json:"is_normalized,omitempty"`
+
+	// IsStacked Whether bars are stacked by the stack dimension.
+	IsStacked *bool `json:"is_stacked,omitempty"`
+
+	// LegendPlacement Position of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// NumBins Number of bins when the binning strategy requires one.
+	NumBins *int `json:"num_bins,omitempty"`
+
+	// OverwriteGlobalTime Whether the widget uses its own time range instead of the dashboard time range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// PerformanceMetric Performance metric displayed by the widget.
+	PerformanceMetric *string `json:"performance_metric,omitempty"`
+
+	// Plots Metric series displayed by the chart.
+	Plots *[]BarChartPlotCreateRequest `json:"plots,omitempty"`
+
+	// Quantiles Quantile boundaries used when binning by quantile.
+	Quantiles *[]float32 `json:"quantiles,omitempty"`
+
+	// ShowLegend Whether the chart legend is displayed.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// SortOrder Order in which bars are sorted.
+	SortOrder *string `json:"sort_order,omitempty"`
+
+	// StartTime Start of a custom time range. Used with `end_time` when the widget overrides the dashboard time range.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Relative time range key, for example `7d`, or `custom` to use `start_time` and `end_time`.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// TimeSeriesDataGranularity Granularity of the time series buckets, for example `hour` or `day`.
+	TimeSeriesDataGranularity *string `json:"time_series_data_granularity,omitempty"`
+
+	// Timezone IANA timezone used to interpret the time range, for example `America/Los_Angeles`.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title *string `json:"title,omitempty"`
+
+	// TopN Limits the chart to the top N values.
+	TopN *int `json:"top_n,omitempty"`
+
+	// XAxisLabel Label displayed on the x axis.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Rotation applied to the x axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YAxisLabel Label displayed on the y axis.
+	YAxisLabel *string `json:"y_axis_label,omitempty"`
+
+	// YMax Upper bound of the y axis. Pass null to use automatic scaling.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Lower bound of the y axis. Pass null to use automatic scaling.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
+// UpdateBaselineConfigInput The comparison dataset sent to `PATCH /v2/monitors/{monitor_id}`. `type`
+// must match the monitor's stored comparison dataset.
+type UpdateBaselineConfigInput struct {
+	union json.RawMessage
+}
+
 // UpdateCategoricalAnnotationConfigRequest defines model for UpdateCategoricalAnnotationConfigRequest.
 type UpdateCategoricalAnnotationConfigRequest struct {
 	// AnnotationConfigType Discriminator value identifying a categorical annotation config. The config
@@ -9958,6 +14696,37 @@ type UpdateCategoricalAnnotationConfigRequest struct {
 // UpdateCategoricalAnnotationConfigRequestAnnotationConfigType Discriminator value identifying a categorical annotation config. The config
 // `type` is immutable and must match the stored config's type.
 type UpdateCategoricalAnnotationConfigRequestAnnotationConfigType string
+
+// UpdateClientCertificateInput A change to a custom endpoint integration's TLS client certificate (mTLS).
+// PEM only. The certificate, key, and passphrase are write-only.
+//
+// Payload requirements:
+// - Send `certificate_pem` and `private_key_pem` together to replace the material. Both are required when no certificate is stored yet.
+// - Omit both to keep the stored material and change only the scope flags.
+// - Set at least one scope flag to true.
+// - Each scope flag needs an `https://` URL for its endpoint.
+// - `apply_to_token_endpoint` needs `OAUTH2_CLIENT_CREDENTIALS` auth.
+// - The integration must not be enabled for agents.
+//
+// A request that breaks one of these rules returns `400`. Rejected material (for
+// example a key that does not match the certificate, or an expired certificate)
+// returns `400` with a `code`.
+type UpdateClientCertificateInput struct {
+	// ApplyToModelEndpoint Present the certificate to the model endpoint at `base_url`.
+	ApplyToModelEndpoint bool `json:"apply_to_model_endpoint"`
+
+	// ApplyToTokenEndpoint Present the certificate to the OAuth 2.0 token endpoint. Requires `OAUTH2_CLIENT_CREDENTIALS` auth.
+	ApplyToTokenEndpoint bool `json:"apply_to_token_endpoint"`
+
+	// CertificatePem The client certificate in PEM, followed by any intermediate certificates (write-only, never returned). At most 64 KiB and 10 certificates.
+	CertificatePem *string `json:"certificate_pem,omitempty"`
+
+	// PrivateKeyPassphrase Passphrase for an encrypted `private_key_pem` (write-only). Used once to decrypt the key and never stored. Defaults to none.
+	PrivateKeyPassphrase *string `json:"private_key_passphrase,omitempty"`
+
+	// PrivateKeyPem The private key for the client certificate in PEM: RSA (2048 to 4096 bits) or EC (P-256 or P-384), optionally encrypted (write-only, never returned). At most 16 KiB.
+	PrivateKeyPem *string `json:"private_key_pem,omitempty"`
+}
 
 // UpdateContinuousAnnotationConfigRequest defines model for UpdateContinuousAnnotationConfigRequest.
 type UpdateContinuousAnnotationConfigRequest struct {
@@ -9981,6 +14750,73 @@ type UpdateContinuousAnnotationConfigRequest struct {
 // UpdateContinuousAnnotationConfigRequestAnnotationConfigType Discriminator value identifying a continuous annotation config. The config
 // `type` is immutable and must match the stored config's type.
 type UpdateContinuousAnnotationConfigRequestAnnotationConfigType string
+
+// UpdateCustomBaselineConfigInput defines model for UpdateCustomBaselineConfigInput.
+type UpdateCustomBaselineConfigInput struct {
+	// Filters Filters narrowing the comparison dataset, on fields in the project's production data. Omitting the list removes every stored filter, so send the list a `GET` returns to keep them. A list equal to the one a `GET` returns keeps every stored filter. A changed list removes each stored filter it does not send, including one a `GET` does not show. A list that adds a filter holds at most 25, and a filter it adds must not repeat an earlier entry.
+	Filters *[]UpdateMonitorFilterInput `json:"filters,omitempty"`
+
+	// ModelVersions External model version IDs the comparison dataset is limited to.
+	// Omitting the list removes every stored version, so the comparison
+	// dataset covers every version. Send the list a `GET` returns to keep
+	// them. A list equal to the one a `GET` returns
+	// keeps the stored versions. A changed list replaces them and keeps each
+	// version a `GET` shows as stored. Every other version must be an
+	// existing version of the project that the list does not repeat, and a
+	// list that adds one holds at most 100. A changed list returns `422` for
+	// a monitor whose comparison dataset stores its versions on its filters,
+	// which a `GET` shows in both `baseline_config.filters` and
+	// `baseline_config.model_versions`. On such a monitor, a request that
+	// omits the list returns `422` too.
+	ModelVersions *[]string `json:"model_versions,omitempty"`
+
+	// Type Compare against a fixed or moving window of production data.
+	Type UpdateCustomBaselineConfigInputType `json:"type"`
+
+	// Window The custom comparison window sent to `PATCH /v2/monitors/{monitor_id}`.
+	// It accepts every window a `GET` returns. A window equal to the one a
+	// `GET` returns is kept as stored, and any other window follows the bounds
+	// on its fields.
+	Window UpdateCustomBaselineWindowInput `json:"window"`
+}
+
+// UpdateCustomBaselineConfigInputType Compare against a fixed or moving window of production data.
+type UpdateCustomBaselineConfigInputType string
+
+// UpdateCustomBaselineWindowInput The custom comparison window sent to `PATCH /v2/monitors/{monitor_id}`.
+// It accepts every window a `GET` returns. A window equal to the one a
+// `GET` returns is kept as stored, and any other window follows the bounds
+// on its fields.
+type UpdateCustomBaselineWindowInput struct {
+	union json.RawMessage
+}
+
+// UpdateDashboardRequest defines model for UpdateDashboardRequest.
+type UpdateDashboardRequest struct {
+	// EndTime The end time for the dashboard's default time range, as an RFC 3339 timestamp. Set to `null` to clear it. Required when the resulting `time_range_key` is `custom`, and must not be earlier than `start_time`.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// Name The dashboard name. Leading and trailing whitespace is trimmed, and the trimmed name must be 1-255 characters.
+	Name *string `json:"name,omitempty"`
+
+	// StartTime The start time for the dashboard's default time range, as an RFC 3339 timestamp. Set to `null` to clear it. Required when the resulting `time_range_key` is `custom`.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey The dashboard's default time range. One of `15m`, `1h`, `12h`, `1d`, `7d`, `14d`, `1mo`, `3mo`, `6mo`, or `custom`.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// TimeSeriesDataGranularity The granularity used to display time series data. Set to `null` to clear it.
+	TimeSeriesDataGranularity *DashboardDataGranularity `json:"time_series_data_granularity,omitempty"`
+
+	// Timezone The timezone used to display dashboard data. Set to `null` to clear it.
+	Timezone *string `json:"timezone,omitempty"`
+}
+
+// UpdateDashboardWidgetRequest Partial settings for the widget's existing type. The widget type determines
+// which fields are accepted. Omitted fields retain their saved values.
+type UpdateDashboardWidgetRequest struct {
+	union json.RawMessage
+}
 
 // UpdateDatasetExampleInput A dataset example with arbitrary user-defined fields. System-managed
 // fields, except 'id', are excluded for update requests.
@@ -10008,21 +14844,27 @@ type UpdateDatasetRequest struct {
 	Name string `json:"name"`
 }
 
-// UpdateEvaluationTaskRequest PATCH body for `TEMPLATE_EVALUATION` and `CODE_EVALUATION` tasks. The two
-// types share the same updatable shape; the server derives the task type
-// from the URL's task record. At least one field must be provided.
+// UpdateEvaluationTaskRequest PATCH body for `TEMPLATE_EVALUATION`, `CODE_EVALUATION` and
+// `DECISION_JUDGE_EVALUATION` tasks. The types share the same updatable shape;
+// the server derives the task type from the URL's task record. At least one
+// field must be provided.
 //
 // Evaluators carry one of two mutually exclusive shapes depending on their data
 // granularity. Span evaluators use task-level `query_filter` plus per-evaluator
 // `column_mappings`/`query_filter`. Trace/session evaluators use task-level
 // `query_filters` plus per-evaluator `query_mappings`. Mixing the two shapes
 // returns 400.
+//
+// `DECISION_JUDGE_EVALUATION` tasks accept only the span shape and only
+// Decision Judge evaluators. Sending `query_filters` or `query_mappings`
+// returns 422.
 type UpdateEvaluationTaskRequest struct {
 	// Evaluators Replaces the entire evaluator list. At least one evaluator is required
 	// when provided. Omit the field to leave evaluators unchanged.
 	Evaluators *[]TaskEvaluatorInput `json:"evaluators,omitempty"`
 
-	// IsContinuous Whether the task runs continuously. Only applicable for project-based tasks.
+	// IsContinuous Whether the task runs continuously. Only for project-based tasks.
+	// `true` returns 422 on dataset-based tasks.
 	IsContinuous *bool `json:"is_continuous,omitempty"`
 
 	// Name New task name.
@@ -10037,7 +14879,8 @@ type UpdateEvaluationTaskRequest struct {
 	// expression together). Mutually exclusive with `query_filter`.
 	QueryFilters *TaskQueryFiltersInput `json:"query_filters,omitempty"`
 
-	// SamplingRate Sampling rate between 0 and 1. Only applicable for project-based tasks.
+	// SamplingRate Sampling rate between 0 and 1. Only for project-based tasks. Returns
+	// 422 on dataset-based tasks.
 	SamplingRate *float32 `json:"sampling_rate,omitempty"`
 }
 
@@ -10087,6 +14930,58 @@ type UpdateEvaluatorRequest struct {
 	Name *string `json:"name,omitempty"`
 }
 
+// UpdateExperimentChartWidgetRequest Settings changed on an existing experiment chart widget.
+type UpdateExperimentChartWidgetRequest struct {
+	// CreationStatus Whether the widget is a draft or published.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// FontSize Font size used for chart text.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The existing position is kept when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// LegendPlacement Position of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// Plots Experiment metric series displayed by the chart.
+	Plots *[]ExperimentChartPlotCreateRequest `json:"plots,omitempty"`
+
+	// ShowLegend Whether the chart legend is displayed.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// Title Display title of the widget.
+	Title *string `json:"title,omitempty"`
+
+	// XAxisLabel Label displayed on the x axis.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Rotation applied to the x axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YMax Upper bound of the y axis. Pass null to use automatic scaling.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Lower bound of the y axis. Pass null to use automatic scaling.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
+// UpdateFixedCustomBaselineWindowInput defines model for UpdateFixedCustomBaselineWindowInput.
+type UpdateFixedCustomBaselineWindowInput struct {
+	// FixedEndDate End of the comparison range, with a UTC offset.
+	FixedEndDate time.Time `json:"fixed_end_date"`
+
+	// FixedStartDate Start of the comparison range, with a UTC offset. A changed window
+	// starts before `fixed_end_date`.
+	FixedStartDate time.Time `json:"fixed_start_date"`
+
+	// Type Compare against data between two timestamps.
+	Type UpdateFixedCustomBaselineWindowInputType `json:"type"`
+}
+
+// UpdateFixedCustomBaselineWindowInputType Compare against data between two timestamps.
+type UpdateFixedCustomBaselineWindowInputType string
+
 // UpdateFreeformAnnotationConfigRequest defines model for UpdateFreeformAnnotationConfigRequest.
 type UpdateFreeformAnnotationConfigRequest struct {
 	// AnnotationConfigType Discriminator value identifying a freeform annotation config. The config
@@ -10106,6 +15001,72 @@ type UpdateIntegrationRequest struct {
 	union json.RawMessage
 }
 
+// UpdateLineChartWidgetRequest Settings changed on an existing line chart widget.
+type UpdateLineChartWidgetRequest struct {
+	// CreationStatus Whether the widget is a draft or published.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// EndTime End of a custom time range. Used with `start_time` when the widget overrides the dashboard time range.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// FontSize Font size used for chart text.
+	FontSize *string `json:"font_size,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The existing position is kept when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// LegendPlacement Position of the chart legend.
+	LegendPlacement *string `json:"legend_placement,omitempty"`
+
+	// MonitorId ID of the monitor displayed. Used by monitor-type line charts.
+	MonitorId *string `json:"monitor_id,omitempty"`
+
+	// OverwriteGlobalTime Whether the widget uses its own time range instead of the dashboard time range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// Plots Metric series displayed by the chart.
+	Plots *[]LineChartPlotCreateRequest `json:"plots,omitempty"`
+
+	// ShowLegend Whether the chart legend is displayed.
+	ShowLegend *bool `json:"show_legend,omitempty"`
+
+	// StartTime Start of a custom time range. Used with `end_time` when the widget overrides the dashboard time range.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Relative time range key, for example `7d`, or `custom` to use `start_time` and `end_time`.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// TimeSeriesDataGranularity Granularity of the time series buckets, for example `hour` or `day`.
+	TimeSeriesDataGranularity *string `json:"time_series_data_granularity,omitempty"`
+
+	// TimeSeriesMetricType Category of the metric displayed, for example `modelDataMetric`.
+	TimeSeriesMetricType *string `json:"time_series_metric_type,omitempty"`
+
+	// Timezone IANA timezone used to interpret the time range, for example `America/Los_Angeles`.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title *string `json:"title,omitempty"`
+
+	// WidgetType Visualization mode of the line chart.
+	WidgetType *LineChartType `json:"widget_type,omitempty"`
+
+	// XAxisLabel Label displayed on the x axis.
+	XAxisLabel *string `json:"x_axis_label,omitempty"`
+
+	// XAxisTilt Rotation applied to the x axis labels.
+	XAxisTilt *string `json:"x_axis_tilt,omitempty"`
+
+	// YAxisLabel Label displayed on the y axis.
+	YAxisLabel *string `json:"y_axis_label,omitempty"`
+
+	// YMax Upper bound of the y axis. Pass null to use automatic scaling.
+	YMax *float32 `json:"y_max,omitempty"`
+
+	// YMin Lower bound of the y axis. Pass null to use automatic scaling.
+	YMin *float32 `json:"y_min,omitempty"`
+}
+
 // UpdateLlmAuth Replacement auth settings for the providers that model credentials as an auth block: `AWS_BEDROCK` and `CUSTOM`. The block must match the stored provider; a Bedrock block on a `CUSTOM` integration (or the reverse) is rejected with 422. There is no discriminator here because `auth_type: DEFAULT` means different things for the two providers — role assumption for Bedrock, API-key auth for a custom endpoint — so the correct variant is determined by the stored provider rather than by `auth_type` alone.
 type UpdateLlmAuth struct {
 	union json.RawMessage
@@ -10113,38 +15074,52 @@ type UpdateLlmAuth struct {
 
 // UpdateLlmConfig Partial LLM config for PATCH. `provider` is immutable; if present it must
 // match the stored value. Invalid provider/field combinations return 422.
+// An empty config or a config containing only `provider` must accompany a
+// `name` or `scopings` update.
 //
 // Provider-specific fields:
-// - `api_key`, `is_function_calling_enabled`: all except `AWS_BEDROCK`, `VERTEX_AI`
+// - `api_key`: all except `AWS_BEDROCK`, `VERTEX_AI`
+// - `is_function_calling_enabled`: all except `AWS_BEDROCK`, `VERTEX_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, `CLOUDFLARE`
 // - `auth`: `AWS_BEDROCK`, `CUSTOM`
-// - `base_url`: `ANTHROPIC`, `CUSTOM`, `LITELLM`, `NVIDIA_NIM`
-// - `headers`: `CUSTOM`, `LITELLM`, `NVIDIA_NIM`
-// - `is_default_models_enabled`: `AWS_BEDROCK`, `CUSTOM`, `FIREWORKS`, `NVIDIA_NIM`, `TOGETHER_AI`
-// - `model_names`: `AWS_BEDROCK`, `CUSTOM`, `FIREWORKS`, `LITELLM`, `NVIDIA_NIM`, `TOGETHER_AI`
+// - `base_url`: `ANTHROPIC`, `AZURE_OPEN_AI`, `CUSTOM`, `LITELLM`, `NVIDIA_NIM`
+// - `headers`: `AZURE_OPEN_AI`, `CUSTOM`, `LITELLM`, `NVIDIA_NIM`
+// - `is_default_models_enabled`: `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `NVIDIA_NIM`, `TOGETHER_AI`
+// - `model_names`: `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `LITELLM`, `NVIDIA_NIM`, `TOGETHER_AI`
 // - `project_id`, `location`, `project_access_label`: `VERTEX_AI` only
+// - `account_id`: `CLOUDFLARE` only
+// - `client_certificate`: `CUSTOM` only (null is accepted and ignored for other providers)
+//
+// `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by
+// Decision Judge evaluators.
 type UpdateLlmConfig struct {
-	// ApiKey Rotate the API key. Pass null to clear it. Omit to keep unchanged. Not valid for `AWS_BEDROCK` (bearer tokens are rotated via `auth`) or `VERTEX_AI`. For `CUSTOM` it cannot be combined with `auth` in the same request; use one or the other.
+	// AccountId (`CLOUDFLARE` only) New 32-character Cloudflare account ID. Required on the resource, so it may be changed but never cleared. Omit to keep unchanged.
+	AccountId *string `json:"account_id,omitempty"`
+
+	// ApiKey Rotate the API key with a non-blank value. Omit to keep unchanged. `AZURE_OPEN_AI`, `CUSTOM`, and `NVIDIA_NIM` accept null to clear it. Other providers that accept API keys require a key and reject null with 422. `AWS_BEDROCK` rotates bearer tokens via `auth`, and `VERTEX_AI` does not accept API keys. For `CUSTOM`, provide either `api_key` or `auth`.
 	ApiKey *string `json:"api_key,omitempty"`
 
 	// Auth Replacement auth settings for the providers that model credentials as an auth block: `AWS_BEDROCK` and `CUSTOM`. The block must match the stored provider; a Bedrock block on a `CUSTOM` integration (or the reverse) is rejected with 422. There is no discriminator here because `auth_type: DEFAULT` means different things for the two providers — role assumption for Bedrock, API-key auth for a custom endpoint — so the correct variant is determined by the stored provider rather than by `auth_type` alone.
 	Auth *UpdateLlmAuth `json:"auth,omitempty"`
 
-	// BaseUrl (`CUSTOM`, `NVIDIA_NIM`, `LITELLM`, and `ANTHROPIC` only) New endpoint URL. For `NVIDIA_NIM` and `ANTHROPIC` the field is optional on the resource, so null clears it (falling back to the provider default endpoint). For `CUSTOM` and `LITELLM` it is required on the resource — null is rejected with 422. Omit to keep unchanged.
+	// BaseUrl (`ANTHROPIC`, `AZURE_OPEN_AI`, `CUSTOM`, `LITELLM`, and `NVIDIA_NIM` only) New endpoint URL. A supplied string must contain a non-whitespace character. For `NVIDIA_NIM` and `ANTHROPIC` the field is optional on the resource, so null clears it (falling back to the provider default endpoint). For `AZURE_OPEN_AI`, `CUSTOM`, and `LITELLM`, null returns 422. Omit to keep the current URL. Older Azure OpenAI integrations without a URL must supply one when updating. When changing the URL for Azure OpenAI, re-enter or clear stored credentials.
 	BaseUrl *string `json:"base_url,omitempty"`
 
-	// Headers (`CUSTOM`, `NVIDIA_NIM`, and `LITELLM` only) Replaces the configured custom request headers: the provided map becomes the full header set. Pass null to clear all headers. Omit to keep unchanged. Write-only; names are exposed as `header_names` on read. The serialized header map must not exceed 8,175 bytes.
+	// ClientCertificate (`CUSTOM` only) Sets the TLS client certificate (mTLS). Omit to keep the stored certificate; pass null to delete it. To change only the scope flags, send them without `certificate_pem` and `private_key_pem`. When `auth` changes away from `OAUTH2_CLIENT_CREDENTIALS`, the token-endpoint scope turns off, and a certificate used only for the token endpoint is deleted. An object for another provider returns `422`; null is accepted and ignored.
+	ClientCertificate *UpdateClientCertificateInput `json:"client_certificate,omitempty"`
+
+	// Headers (`AZURE_OPEN_AI`, `CUSTOM`, `LITELLM`, and `NVIDIA_NIM` only) Replaces the configured custom request headers: the provided map becomes the full header set. Pass null to clear all headers. Omit to keep unchanged. Write-only; names are exposed as `header_names` on read. The serialized header map must not exceed 8,175 bytes.
 	Headers *map[string]string `json:"headers,omitempty"`
 
-	// IsDefaultModelsEnabled (`AWS_BEDROCK`, `CUSTOM`, `FIREWORKS`, `NVIDIA_NIM`, and `TOGETHER_AI` only) Enable or disable Arize's default model catalog. For `AWS_BEDROCK`, `CUSTOM`, and `NVIDIA_NIM` the effective config must keep at least one model source or the request is rejected with 422. Omit to keep unchanged.
+	// IsDefaultModelsEnabled (`AWS_BEDROCK`, `AZURE_OPEN_AI`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `NVIDIA_NIM`, and `TOGETHER_AI` only) Enable or disable Arize's default model catalog. For `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CUSTOM`, and `NVIDIA_NIM` the effective config must keep at least one model source or the request is rejected with 422. Omit to keep unchanged.
 	IsDefaultModelsEnabled *bool `json:"is_default_models_enabled,omitempty"`
 
-	// IsFunctionCallingEnabled Enable or disable function/tool calling. Omit to keep unchanged. Not valid for `AWS_BEDROCK` or `VERTEX_AI`.
+	// IsFunctionCallingEnabled Enable or disable function/tool calling. Omit to keep unchanged. Not valid for `AWS_BEDROCK`, `VERTEX_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, or `CLOUDFLARE`.
 	IsFunctionCallingEnabled *bool `json:"is_function_calling_enabled,omitempty"`
 
 	// Location (`VERTEX_AI` only) New GCP region. Required on the resource, so it may be changed but never cleared; omitted fields keep their stored values (per-scalar deep-merge).
 	Location *string `json:"location,omitempty"`
 
-	// ModelNames (`AWS_BEDROCK`, `CUSTOM`, `FIREWORKS`, `NVIDIA_NIM`, `LITELLM`, and `TOGETHER_AI` only) Replaces the custom model list. For `AWS_BEDROCK`, `CUSTOM`, and `NVIDIA_NIM` the effective config must keep at least one model source or the request is rejected with 422; `FIREWORKS`, `LITELLM`, and `TOGETHER_AI` resolve models from the provider, so the list may be emptied. Omit to keep unchanged.
+	// ModelNames (`AWS_BEDROCK`, `AZURE_OPEN_AI`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `LITELLM`, `NVIDIA_NIM`, and `TOGETHER_AI` only) Replaces the custom model list. Supplied names must be non-empty. Azure OpenAI uses the same deployment name rules as the create config. For `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CUSTOM`, and `NVIDIA_NIM` the effective config must keep at least one model source or the request is rejected with 422; `FIREWORKS`, `LITELLM`, `TOGETHER_AI`, and `DEEP_SEEK` resolve models from the provider, so the list may be emptied. Omit to keep unchanged.
 	ModelNames *[]string `json:"model_names,omitempty"`
 
 	// ProjectAccessLabel (`VERTEX_AI` only) New project-access label. Required on the resource, so it may be changed but never cleared; omitted fields keep their stored values (per-scalar deep-merge).
@@ -10153,23 +15128,31 @@ type UpdateLlmConfig struct {
 	// ProjectId (`VERTEX_AI` only) New GCP project ID. Required on the resource, so it may be changed but never cleared; omitted fields keep their stored values (per-scalar deep-merge).
 	ProjectId *string `json:"project_id,omitempty"`
 
-	// Provider The LLM vendor for an `LLM` integration. Selects the per-provider `config` member. `OPEN_AI`, `ANTHROPIC`, `GEMINI`, `AWS_BEDROCK`, `CUSTOM`, `VERTEX_AI`, `NVIDIA_NIM`, `LITELLM`, `FIREWORKS`, and `TOGETHER_AI` are implemented; additional providers are added non-breakingly.
+	// Provider The LLM vendor for an `LLM` integration. Selects the per-provider `config` member. Supported providers are `ANTHROPIC`, `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CLOUDFLARE`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `GEMINI`, `LITELLM`, `NVIDIA_NIM`, `OPEN_AI`, `PERPLEXITY`, `TOGETHER_AI`, `TYPE_SAFE_AI`, and `VERTEX_AI`. `CLOUDFLARE`, `PERPLEXITY`, and `TYPE_SAFE_AI` integrations are used only by Decision Judge evaluators and require the corresponding provider to be enabled.
 	Provider *LlmIntegrationProvider `json:"provider,omitempty"`
 }
 
-// UpdateLlmIntegrationRequest PATCH body for an `LLM` integration. `type` is required (it selects the union member) and immutable. Provide at least one updatable field (`name`, `scopings`, or `config`) in addition to `type`. `scopings` replaces on provide.
+// UpdateLlmIntegrationRequest PATCH body for an `LLM` integration. `type` is required (it selects the union member) and immutable. Provide `name`, `scopings`, or a mutable field in `config`. An empty `config` or one containing only `provider` does not count as an update. `scopings` replaces on provide.
 type UpdateLlmIntegrationRequest struct {
 	// Config Partial LLM config for PATCH. `provider` is immutable; if present it must
 	// match the stored value. Invalid provider/field combinations return 422.
+	// An empty config or a config containing only `provider` must accompany a
+	// `name` or `scopings` update.
 	//
 	// Provider-specific fields:
-	// - `api_key`, `is_function_calling_enabled`: all except `AWS_BEDROCK`, `VERTEX_AI`
+	// - `api_key`: all except `AWS_BEDROCK`, `VERTEX_AI`
+	// - `is_function_calling_enabled`: all except `AWS_BEDROCK`, `VERTEX_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, `CLOUDFLARE`
 	// - `auth`: `AWS_BEDROCK`, `CUSTOM`
-	// - `base_url`: `ANTHROPIC`, `CUSTOM`, `LITELLM`, `NVIDIA_NIM`
-	// - `headers`: `CUSTOM`, `LITELLM`, `NVIDIA_NIM`
-	// - `is_default_models_enabled`: `AWS_BEDROCK`, `CUSTOM`, `FIREWORKS`, `NVIDIA_NIM`, `TOGETHER_AI`
-	// - `model_names`: `AWS_BEDROCK`, `CUSTOM`, `FIREWORKS`, `LITELLM`, `NVIDIA_NIM`, `TOGETHER_AI`
+	// - `base_url`: `ANTHROPIC`, `AZURE_OPEN_AI`, `CUSTOM`, `LITELLM`, `NVIDIA_NIM`
+	// - `headers`: `AZURE_OPEN_AI`, `CUSTOM`, `LITELLM`, `NVIDIA_NIM`
+	// - `is_default_models_enabled`: `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `NVIDIA_NIM`, `TOGETHER_AI`
+	// - `model_names`: `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `LITELLM`, `NVIDIA_NIM`, `TOGETHER_AI`
 	// - `project_id`, `location`, `project_access_label`: `VERTEX_AI` only
+	// - `account_id`: `CLOUDFLARE` only
+	// - `client_certificate`: `CUSTOM` only (null is accepted and ignored for other providers)
+	//
+	// `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by
+	// Decision Judge evaluators.
 	Config *UpdateLlmConfig `json:"config,omitempty"`
 
 	// Name New integration name.
@@ -10185,6 +15168,137 @@ type UpdateLlmIntegrationRequest struct {
 // UpdateLlmIntegrationRequestType Discriminator. Immutable; must match the integration's type.
 type UpdateLlmIntegrationRequestType string
 
+// UpdateModelBaselineConfigInput defines model for UpdateModelBaselineConfigInput.
+type UpdateModelBaselineConfigInput struct {
+	// Filters Filters narrowing the comparison dataset, on fields in the monitored data. Omitting the list removes every stored filter, so send the list a `GET` returns to keep them. A list equal to the one a `GET` returns keeps every stored filter. A changed list removes each stored filter it does not send, including one a `GET` does not show. A list that adds a filter holds at most 25, and a filter it adds must not repeat an earlier entry.
+	Filters *[]UpdateMonitorFilterInput `json:"filters,omitempty"`
+
+	// Type Keep comparing against the monitor's current model baseline.
+	Type UpdateModelBaselineConfigInputType `json:"type"`
+}
+
+// UpdateModelBaselineConfigInputType Keep comparing against the monitor's current model baseline.
+type UpdateModelBaselineConfigInputType string
+
+// UpdateMonitorFilterDimensionInput The field an `UpdateMonitorFilterInput` filter applies to.
+type UpdateMonitorFilterDimensionInput struct {
+	// Category The category of dimension the metric is evaluated over.
+	Category DimensionCategory `json:"category"`
+
+	// Name Exact, case-sensitive name of the field. Required on a changed filter.
+	Name *string `json:"name,omitempty"`
+}
+
+// UpdateMonitorFilterInput A filter of `PATCH /v2/monitors/{monitor_id}`. It accepts every filter a
+// `GET` returns.
+type UpdateMonitorFilterInput struct {
+	// Dimension The field an `UpdateMonitorFilterInput` filter applies to.
+	Dimension UpdateMonitorFilterDimensionInput `json:"dimension"`
+
+	// Operator Comparison applied to the field. A changed filter takes the operators
+	// of `MonitorFilterInputOperator` that the field's data type supports.
+	Operator FilterOperator `json:"operator"`
+
+	// Values Values compared against. A changed filter takes 1 to 100 values, each
+	// 1 to 1000 characters.
+	Values []string `json:"values"`
+}
+
+// UpdateMonitorRequest The fields of a monitor to change. An omitted field keeps its stored
+// value, and a field sent with the value the monitor already has is not a
+// change.
+type UpdateMonitorRequest struct {
+	// BaselineConfig The comparison dataset sent to `PATCH /v2/monitors/{monitor_id}`. `type`
+	// must match the monitor's stored comparison dataset.
+	BaselineConfig *UpdateBaselineConfigInput `json:"baseline_config,omitempty"`
+
+	// DelaySeconds Delay before a window is evaluated, in seconds, so late-arriving data
+	// is counted. 0 to 15552000.
+	DelaySeconds *int `json:"delay_seconds,omitempty"`
+
+	// Downtime A recurring pause during which the monitor does not trigger. Replaces
+	// the stored downtime, and `null` removes it.
+	Downtime *DowntimeConfigInput `json:"downtime,omitempty"`
+
+	// EvaluationWindowLengthSeconds Length of the evaluated window, in seconds: 300, 600, 900, 1800, or a
+	// whole number of hours up to 8760 hours. `DRIFT` monitors take a whole
+	// number of hours only.
+	EvaluationWindowLengthSeconds *int `json:"evaluation_window_length_seconds,omitempty"`
+
+	// Filters Filters narrowing the data the metric is computed over. A list equal
+	// to the one a `GET` returns is not a change and keeps every stored
+	// filter. A changed list replaces the stored filters. It keeps each
+	// filter sent as a `GET` shows it as stored and removes each stored
+	// filter it does not send, including one a `GET` does not show. A
+	// list that removes a filter storing the monitor's versions, which a
+	// `GET` shows in both `filters` and `model_versions`, returns `422`.
+	// Every other filter the list sends follows the filter rules of
+	// `POST /v2/monitors` for the monitor's type: `TRACING` monitors filter on `SPAN_ATTRIBUTE` and `LLM_EVAL` attributes in the
+	// project's recent tracing data, and other monitors filter on the
+	// `MlDimensionCategory` fields of the environment the monitor evaluates.
+	// A list that adds a filter holds at most 25, and a filter it adds must
+	// not repeat an earlier entry.
+	Filters *[]UpdateMonitorFilterInput `json:"filters,omitempty"`
+
+	// ManualEvaluationEnabled Evaluate the monitor only on demand. Cannot be combined with an enabled
+	// `scheduled_runtime` or with `downtime`, whether stored or sent in the
+	// same request.
+	ManualEvaluationEnabled *bool `json:"manual_evaluation_enabled,omitempty"`
+
+	// ModelVersions External model version IDs the data is limited to. Replaces the stored
+	// versions, and `[]` evaluates every version. A version a `GET` shows is
+	// kept as stored. Every other version must be an existing version of
+	// the project that the list does not repeat, and a list that adds one
+	// holds at most 100. A changed list returns `422` for a monitor that
+	// stores its versions on its filters, which a `GET` shows in both
+	// `filters` and `model_versions`. Not accepted on `TRACING` monitors.
+	ModelVersions *[]string `json:"model_versions,omitempty"`
+
+	// Name Human-readable name of the monitor. 1 to 255 characters after
+	// surrounding whitespace is trimmed.
+	Name *string `json:"name,omitempty"`
+
+	// Notes Notes included in notifications, at most 1000 characters. Supports the
+	// monitor notes variables; `{{threshold2.*}}` variables require a range
+	// threshold. `null` or `""` removes the notes.
+	Notes *string `json:"notes,omitempty"`
+
+	// NotificationConfigs Destinations notified on a triggered transition. Replaces every stored
+	// destination, and `[]` removes them all. At most 50, with no duplicate
+	// destination. A `WEBHOOK` entry takes only `type` and `id`, so remove
+	// `url` from entries copied from a monitor.
+	NotificationConfigs *[]NotificationConfigInput `json:"notification_configs,omitempty"`
+
+	// NotificationsEnabled Whether notifications fire on a triggered transition.
+	NotificationsEnabled *bool `json:"notifications_enabled,omitempty"`
+
+	// ScheduledRuntime When the monitor evaluates. Replaces the stored schedule, and `null`
+	// resets it to a disabled schedule, so the monitor evaluates
+	// continuously.
+	ScheduledRuntime *ScheduledRuntimeConfigInput `json:"scheduled_runtime,omitempty"`
+
+	// Threshold The monitor's threshold, in the same shape a monitor returns. The `type`
+	// field selects a manual or dynamic threshold, single or a bounded range.
+	Threshold *ThresholdConfigInput `json:"threshold,omitempty"`
+}
+
+// UpdateMovingCustomBaselineWindowInput defines model for UpdateMovingCustomBaselineWindowInput.
+type UpdateMovingCustomBaselineWindowInput struct {
+	// MovingWindowDelaySeconds How far before the evaluation time the moving window ends, in seconds.
+	// A changed window takes a whole number of hours from 0 to 19710.
+	MovingWindowDelaySeconds int `json:"moving_window_delay_seconds"`
+
+	// MovingWindowSeconds Length of the moving window, in seconds. A changed window takes a
+	// whole number of hours from 1 to 19710.
+	MovingWindowSeconds int `json:"moving_window_seconds"`
+
+	// Type Compare against a window that moves with the evaluation time.
+	Type UpdateMovingCustomBaselineWindowInputType `json:"type"`
+}
+
+// UpdateMovingCustomBaselineWindowInputType Compare against a window that moves with the evaluation time.
+type UpdateMovingCustomBaselineWindowInputType string
+
 // UpdateOrganizationRequest defines model for UpdateOrganizationRequest.
 type UpdateOrganizationRequest struct {
 	// Description Updated description for the organization. Set to `null` to clear it.
@@ -10192,6 +15306,63 @@ type UpdateOrganizationRequest struct {
 
 	// Name Updated name for the organization (must be unique within the account)
 	Name *string `json:"name,omitempty"`
+}
+
+// UpdatePivotTableWidgetRequest Settings changed on an existing pivot table widget.
+type UpdatePivotTableWidgetRequest struct {
+	// Columns Columns displayed by the pivot table.
+	Columns *[]PivotTableColumnCreateRequest `json:"columns,omitempty"`
+
+	// CreationStatus Whether the widget is a draft or published.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// EndTime End of a custom time range. Used with `start_time` when the widget overrides the dashboard time range.
+	EndTime *time.Time `json:"end_time,omitempty"`
+
+	// Filters Conditions that limit the data used by the pivot table.
+	Filters *[]CreateWidgetFilter `json:"filters,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The existing position is kept when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// GroupedDimension Name of the dimension rows are grouped by.
+	GroupedDimension *string `json:"grouped_dimension,omitempty"`
+
+	// GroupedDimensionCategory Category of the grouping dimension.
+	GroupedDimensionCategory *string `json:"grouped_dimension_category,omitempty"`
+
+	// GroupedDimensionTitle Display title of the grouping column.
+	GroupedDimensionTitle *string `json:"grouped_dimension_title,omitempty"`
+
+	// ModelEnvironmentName Environment of the model data, for example `production`, `validation` or `tracing`.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId ID of the model whose data the widget displays.
+	ModelId *string `json:"model_id,omitempty"`
+
+	// ModelVersionEnvironmentMetadataIds IDs of the model version environment metadata to include.
+	ModelVersionEnvironmentMetadataIds *[]Id `json:"model_version_environment_metadata_ids,omitempty"`
+
+	// ModelVersionIds IDs of the model versions to include. All versions are included when empty.
+	ModelVersionIds *[]Id `json:"model_version_ids,omitempty"`
+
+	// OverwriteGlobalTime Whether the widget uses its own time range instead of the dashboard time range.
+	OverwriteGlobalTime *bool `json:"overwrite_global_time,omitempty"`
+
+	// QueryFilter Filter expression applied to the pivot table data.
+	QueryFilter *string `json:"query_filter,omitempty"`
+
+	// StartTime Start of a custom time range. Used with `end_time` when the widget overrides the dashboard time range.
+	StartTime *time.Time `json:"start_time,omitempty"`
+
+	// TimeRangeKey Relative time range key, for example `7d`, or `custom` to use `start_time` and `end_time`.
+	TimeRangeKey *string `json:"time_range_key,omitempty"`
+
+	// Timezone IANA timezone used to interpret the time range, for example `America/Los_Angeles`.
+	Timezone *string `json:"timezone,omitempty"`
+
+	// Title Display title of the widget.
+	Title *string `json:"title,omitempty"`
 }
 
 // UpdateProjectRequest defines model for UpdateProjectRequest.
@@ -10239,18 +15410,142 @@ type UpdateRunExperimentTaskRequest struct {
 	RunConfiguration *RunConfigurationRequest `json:"run_configuration,omitempty"`
 }
 
-// UpdateSpaceRequest defines model for UpdateSpaceRequest.
+// UpdateSamlIdentityProviderRequest Omitted fields remain unchanged. Explicit false is applied. Metadata source changes clear the other source. Disabling default login clears all four default fields; enabling it requires a complete valid set.
+type UpdateSamlIdentityProviderRequest struct {
+	// AllowLoginWithDefaults Whether users without a matching role mapping receive default roles.
+	AllowLoginWithDefaults *bool `json:"allow_login_with_defaults,omitempty"`
+
+	// DefaultOrganizationId Default organization ID, or null when default login is disabled.
+	DefaultOrganizationId *string `json:"default_organization_id,omitempty"`
+
+	// DefaultOrganizationRoleId Default organization role ID, or null when default login is disabled.
+	DefaultOrganizationRoleId *string `json:"default_organization_role_id,omitempty"`
+
+	// DefaultSpaceId Default space ID, or null when default login is disabled.
+	DefaultSpaceId *string `json:"default_space_id,omitempty"`
+
+	// DefaultSpaceRoleId Default space role ID, or null when default login is disabled.
+	DefaultSpaceRoleId *string `json:"default_space_role_id,omitempty"`
+
+	// EmailDomains Unique email domains served by this identity provider.
+	EmailDomains *[]string `json:"email_domains,omitempty"`
+
+	// EnforceSaml Whether users must authenticate through SAML.
+	EnforceSaml *bool `json:"enforce_saml,omitempty"`
+
+	// MetadataUrl HTTPS metadata URL. Supply this or metadata_xml.
+	MetadataUrl *string `json:"metadata_url,omitempty"`
+
+	// MetadataXml Metadata XML, at most 1 MiB. Supply this or metadata_url.
+	MetadataXml *string `json:"metadata_xml,omitempty"`
+
+	// SignAuthn Whether Arize signs SAML authentication requests sent to the identity provider.
+	SignAuthn *bool `json:"sign_authn,omitempty"`
+
+	// SyncUserRoles Whether login applies role mappings to existing users.
+	SyncUserRoles *bool `json:"sync_user_roles,omitempty"`
+}
+
+// UpdateSamlRoleMappingRequest Omitted fields remain unchanged. Attributes and assignment lists replace their complete values. Empty lists clear assignments. organization:null clears the organization only if the resulting mapping remains valid. project_roles:null leaves this mapping unmanaged; manual project roles are preserved only when every mapping is unmanaged.
+type UpdateSamlRoleMappingRequest struct {
+	// Attributes SAML attribute names and exact values that select this mapping.
+	Attributes *map[string]string `json:"attributes,omitempty"`
+
+	// IsAccountAdmin Whether matching users receive account administrator access.
+	IsAccountAdmin *bool `json:"is_account_admin,omitempty"`
+
+	// Organization Organization role assignment, or null when no organization role is assigned.
+	Organization *SamlOrganizationAssignment `json:"organization,omitempty"`
+
+	// ProjectRoles Omit to leave this mapping unchanged. An array manages project roles; an empty array clears this mapping's project assignments. Null leaves this mapping unmanaged. With role sync enabled, any managed mapping enables project-role synchronization for the identity provider. Login replaces project roles using matched mappings, including removal of manual grants. Manual project roles are preserved only when every mapping is unmanaged.
+	ProjectRoles *[]SamlProjectAssignment `json:"project_roles,omitempty"`
+
+	// SpaceRoles Space role assignments for matching users. An empty array grants no space roles.
+	SpaceRoles *[]SamlSpaceAssignment `json:"space_roles,omitempty"`
+}
+
+// UpdateSpaceRequest Fields to update on a space. Omitted fields keep their current value, `null`
+// clears a clearable field, and an object value replaces the existing setting.
 type UpdateSpaceRequest struct {
+	DefaultAgentRuntime   *DefaultAgentRuntime   `json:"default_agent_runtime,omitempty"`
+	DefaultLlmIntegration *DefaultLLMIntegration `json:"default_llm_integration,omitempty"`
+
 	// Description Updated description of the space. Set to `null` to clear it. An empty string is rejected.
 	Description *string `json:"description,omitempty"`
+
+	// GradientEndColor The ending color of the space's visual gradient.
+	GradientEndColor *string `json:"gradient_end_color,omitempty"`
+
+	// GradientStartColor The starting color of the space's visual gradient.
+	GradientStartColor *string `json:"gradient_start_color,omitempty"`
 
 	// IsPrivate Updated visibility for the space. Set to `true` to make the space
 	// private (visible only to members and admins), or `false` to make it
 	// public. When omitted, the existing visibility is preserved.
 	IsPrivate *bool `json:"is_private,omitempty"`
 
+	// MlModelsEnabled Whether machine learning models are enabled for the space.
+	MlModelsEnabled *bool `json:"ml_models_enabled,omitempty"`
+
 	// Name Updated name of the space
 	Name *string `json:"name,omitempty"`
+}
+
+// UpdateStatisticWidgetRequest Settings changed on an existing statistic widget.
+type UpdateStatisticWidgetRequest struct {
+	// Aggregation Aggregation applied to the metric, for example `count` or `avg`.
+	Aggregation *string `json:"aggregation,omitempty"`
+
+	// CreationStatus Whether the widget is a draft or published.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// CustomMetricId ID of the custom metric displayed.
+	CustomMetricId *string `json:"custom_metric_id,omitempty"`
+
+	// CustomStatisticText Custom text displayed alongside the statistic.
+	CustomStatisticText *string `json:"custom_statistic_text,omitempty"`
+
+	// DimensionCategory Category of the dimension, for example `prediction`, `actual` or `featureLabel`.
+	DimensionCategory *string `json:"dimension_category,omitempty"`
+
+	// DimensionDataType Data type of the dimension, for example `STRING` or `NUMERIC`.
+	DimensionDataType *string `json:"dimension_data_type,omitempty"`
+
+	// DimensionName Name of the dimension displayed.
+	DimensionName *string `json:"dimension_name,omitempty"`
+
+	// Filters Conditions that limit the data used by the statistic.
+	Filters *[]CreateWidgetFilter `json:"filters,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The existing position is kept when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// ModelEnvironmentName Environment of the model data, for example `production`, `validation` or `tracing`.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId ID of the model whose data the widget displays.
+	ModelId *string `json:"model_id,omitempty"`
+
+	// ModelVersionEnvironmentMetadataIds IDs of the model version environment metadata to include.
+	ModelVersionEnvironmentMetadataIds *[]Id `json:"model_version_environment_metadata_ids,omitempty"`
+
+	// ModelVersionIds IDs of the model versions to include. All versions are included when empty.
+	ModelVersionIds *[]Id `json:"model_version_ids,omitempty"`
+
+	// PerformanceMetric Performance metric displayed by the widget.
+	PerformanceMetric *string `json:"performance_metric,omitempty"`
+
+	// PredictionValueClass Prediction class used for class-specific metrics.
+	PredictionValueClass *string `json:"prediction_value_class,omitempty"`
+
+	// RankingAtK Value of k for ranking metrics.
+	RankingAtK *int `json:"ranking_at_k,omitempty"`
+
+	// TimeSeriesMetricType Category of the metric displayed, for example `modelDataMetric`.
+	TimeSeriesMetricType *string `json:"time_series_metric_type,omitempty"`
+
+	// Title Display title of the widget.
+	Title *string `json:"title,omitempty"`
 }
 
 // UpdateTagRequest Fields to update on a tag. Omitted fields are left unchanged, so at least
@@ -10275,6 +15570,7 @@ type UpdateTagRequest struct {
 // |---|---|
 // | `TEMPLATE_EVALUATION` | `UpdateEvaluationTaskRequest` |
 // | `CODE_EVALUATION` | `UpdateEvaluationTaskRequest` |
+// | `DECISION_JUDGE_EVALUATION` | `UpdateEvaluationTaskRequest` |
 // | `RUN_EXPERIMENT` | `UpdateRunExperimentTaskRequest` |
 //
 // Sending a field that is not valid for the resolved task type returns 400
@@ -10282,6 +15578,21 @@ type UpdateTagRequest struct {
 // evaluation task).
 type UpdateTaskRequest struct {
 	union json.RawMessage
+}
+
+// UpdateTextWidgetRequest Settings changed on an existing text widget.
+type UpdateTextWidgetRequest struct {
+	// Content Markdown content displayed by the widget.
+	Content *string `json:"content,omitempty"`
+
+	// CreationStatus Whether the widget is a draft or published.
+	CreationStatus *WidgetCreationStatus `json:"creation_status,omitempty"`
+
+	// GridPosition Widget position as [rowStart, colStart, rowEnd, colEnd]. The existing position is kept when omitted.
+	GridPosition *WidgetGridPosition `json:"grid_position,omitempty"`
+
+	// Title Display title of the widget.
+	Title *string `json:"title,omitempty"`
 }
 
 // UpdateUserRequest defines model for UpdateUserRequest.
@@ -10320,10 +15631,15 @@ type UpdateWebhookRequest struct {
 	Url *string `json:"url,omitempty"`
 }
 
+// UpgradePlan The lowest plan that includes the capability. `PRO` can be purchased in the product; `ENTERPRISE` requires contacting Arize sales.
+type UpgradePlan string
+
 // User An account user represents a member of the account. Users can be listed,
-// updated, or removed from the account.
+// updated, or removed from the account. Invitations in the acceptance flow appear as users
+// with INVITED or EXPIRED status. Their IDs identify the invitation until acceptance;
+// refresh the user list after acceptance to obtain the member ID.
 type User struct {
-	// CreatedAt Timestamp for when the user was created
+	// CreatedAt Timestamp for when the user or invitation was created
 	CreatedAt time.Time `json:"created_at"`
 
 	// Email An email address
@@ -10335,7 +15651,7 @@ type User struct {
 	// IsDeveloper Whether the user has developer permissions (can use the Arize API)
 	IsDeveloper bool `json:"is_developer"`
 
-	// Name Display name of the user
+	// Name Display name of the user. Pending invitations in the acceptance flow use the email address until acceptance.
 	Name string `json:"name"`
 
 	// Role An account-level role assignment. Discriminated by `type`:
@@ -10347,8 +15663,8 @@ type User struct {
 
 	// Status Current status of the user in the account.
 	// - `ACTIVE`: User has verified their email and can access the platform.
-	// - `INVITED`: User has been invited and their verification token is still valid.
-	// - `EXPIRED`: User was invited but their verification token has expired or is missing. A new invite is required.
+	// - `INVITED`: User has a pending invitation whose link is still valid.
+	// - `EXPIRED`: The invitation link has expired or is missing. A new invite is required.
 	Status UserStatus `json:"status"`
 }
 
@@ -10421,8 +15737,8 @@ type UserSpaceRole string
 
 // UserStatus Current status of the user in the account.
 // - `ACTIVE`: User has verified their email and can access the platform.
-// - `INVITED`: User has been invited and their verification token is still valid.
-// - `EXPIRED`: User was invited but their verification token has expired or is missing. A new invite is required.
+// - `INVITED`: User has a pending invitation whose link is still valid.
+// - `EXPIRED`: The invitation link has expired or is missing. A new invite is required.
 type UserStatus string
 
 // VertexAiConfig Config for a Google Vertex AI integration. Vertex stores no credentials: Arize accesses Vertex through the configured GCP project. All fields are returned on read.
@@ -10526,13 +15842,17 @@ type WebhookDeliveryAttempt struct {
 }
 
 // WebhookEventType An event that a webhook can subscribe to.
-// - `PROMPT_VERSION_CREATED` — a new version of the prompt was created.
-// - `PROMPT_VERSION_LABELED` — a label was added to a version of the prompt.
-// - `PROMPT_VERSION_UNLABELED` — a label was removed from a version of the prompt.
-// - `EVALUATOR_VERSION_CREATED` — a new version of the evaluator was created.
+//   - `PROMPT_VERSION_CREATED` — a new version of the prompt was created.
+//   - `PROMPT_VERSION_LABELED` — a label was added to a version of the prompt.
+//   - `PROMPT_VERSION_UNLABELED` — a label was removed from a version of the prompt.
+//   - `EVALUATOR_VERSION_CREATED` — a new version of the evaluator was created.
+//   - `ONLINE_TASK_RUN_FAILED` — a run of an evaluation task failed, or
+//     wrote some evaluations and then stopped on an error. Sent once when
+//     a task starts failing and again each time the cause changes.
 //
-// Prompt events are valid only for `PROMPT` sources, and evaluator events
-// only for `EVALUATOR` sources.
+// Prompt events are valid only for `PROMPT` sources, evaluator events
+// only for `EVALUATOR` sources, and task run events only for
+// `ONLINE_TASK` and `SPACE` sources.
 type WebhookEventType string
 
 // WebhookNotificationConfig defines model for WebhookNotificationConfig.
@@ -10550,13 +15870,29 @@ type WebhookNotificationConfig struct {
 // WebhookNotificationConfigType Identifies this notification channel as a webhook.
 type WebhookNotificationConfigType string
 
+// WebhookNotificationConfigInput defines model for WebhookNotificationConfigInput.
+type WebhookNotificationConfigInput struct {
+	// Id The webhook to notify (base64 global ID). It must belong to the
+	// project's organization and is subscribed to every monitor event.
+	Id string `json:"id"`
+
+	// Type Identifies this notification channel as a webhook.
+	Type WebhookNotificationConfigInputType `json:"type"`
+}
+
+// WebhookNotificationConfigInputType Identifies this notification channel as a webhook.
+type WebhookNotificationConfigInputType string
+
 // WebhookSourceType The kind of resource a webhook subscription is attached to.
-// - `PROMPT` — `source_id` is a prompt id. Prompt events apply.
-// - `EVALUATOR` — `source_id` is an evaluator id. Evaluator events apply.
+//   - `PROMPT` — `source_id` is a prompt id. Prompt events apply.
+//   - `EVALUATOR` — `source_id` is an evaluator id. Evaluator events apply.
+//   - `ONLINE_TASK` — `source_id` is an evaluation task id. Task run events apply.
+//   - `SPACE` — `source_id` is a space id. Task run events apply to every
+//     evaluation task in the space, including tasks created later.
 type WebhookSourceType string
 
-// WebhookSubscription A subscription delivers one event from one prompt or evaluator to one
-// webhook. A webhook that should receive several events from the same
+// WebhookSubscription A subscription delivers one event from one prompt, evaluator, task or
+// space to one webhook. A webhook that should receive several events from the same
 // resource has one subscription per event.
 type WebhookSubscription struct {
 	// CreatedAt Timestamp for when the subscription was created
@@ -10568,7 +15904,8 @@ type WebhookSubscription struct {
 	// Id Unique identifier for the subscription
 	Id Id `json:"id"`
 
-	// SourceId The unique identifier of the prompt or evaluator the subscription is attached to
+	// SourceId The unique identifier of the prompt, evaluator, evaluation task, or
+	// space the subscription is attached to
 	SourceId Id `json:"source_id"`
 
 	// SourceType The kind of resource the subscription is attached to
@@ -10578,8 +15915,253 @@ type WebhookSubscription struct {
 	WebhookId Id `json:"webhook_id"`
 }
 
+// Widget A dashboard widget and its type-specific saved configuration.
+type Widget struct {
+	union json.RawMessage
+}
+
+// WidgetCreationStatus Whether the widget is still being edited or is available in the dashboard.
+type WidgetCreationStatus string
+
+// WidgetFilter A saved condition that limits the data used by a widget.
+type WidgetFilter struct {
+	// BinaryValues Binary values used by the filter.
+	BinaryValues *[]string `json:"binary_values,omitempty"`
+
+	// CategoricalValues Categorical values used by the filter.
+	CategoricalValues *[]string `json:"categorical_values,omitempty"`
+
+	// DimensionDataType Data type of the filtered dimension.
+	DimensionDataType *string `json:"dimension_data_type,omitempty"`
+
+	// DimensionName Dimension to which the filter applies.
+	DimensionName *string `json:"dimension_name,omitempty"`
+
+	// DimensionValues General dimension values used by the filter.
+	DimensionValues *[]string `json:"dimension_values,omitempty"`
+
+	// FilterType Kind of filter and value representation.
+	FilterType string `json:"filter_type"`
+
+	// NumericValues Numeric values used by the filter.
+	NumericValues *[]float32 `json:"numeric_values,omitempty"`
+
+	// Operator Comparison applied by the filter.
+	Operator *string `json:"operator,omitempty"`
+}
+
+// WidgetGridPosition Widget position as CSS grid lines [rowStart, colStart, rowEnd, colEnd]. Lines are
+// 1-based, and each end line must be greater than its corresponding start line.
+// The dashboard has 12 columns, so colEnd must not exceed 13.
+type WidgetGridPosition = []int
+
+// WidgetPlot A metric series displayed by a line or bar chart widget.
+type WidgetPlot struct {
+	// Cohorts Cohort identifiers represented by the plot.
+	Cohorts *[]string `json:"cohorts,omitempty"`
+
+	// ColorByDimensionCategory Category of the dimension used to assign series colors.
+	ColorByDimensionCategory *string `json:"color_by_dimension_category,omitempty"`
+
+	// ColorByDimensionName Dimension used to assign series colors.
+	ColorByDimensionName *string `json:"color_by_dimension_name,omitempty"`
+
+	// Colors Saved colors assigned to plot series.
+	Colors *[]string `json:"colors,omitempty"`
+
+	// ComparisonModelBaselineId Model baseline used for comparison metrics.
+	ComparisonModelBaselineId *string `json:"comparison_model_baseline_id,omitempty"`
+
+	// ComparisonReferenceSource Whether the comparison uses the model's primary baseline or a custom baseline.
+	ComparisonReferenceSource *WidgetPlotComparisonReferenceSource `json:"comparison_reference_source,omitempty"`
+	ComparisonReferenceValue  *WidgetPlotComparisonReferenceValue  `json:"comparison_reference_value,omitempty"`
+
+	// CustomMetricId Custom metric represented by the plot.
+	CustomMetricId *string `json:"custom_metric_id,omitempty"`
+
+	// DatasetSource Dataset-backed source configuration for the plot.
+	DatasetSource *DatasetSource `json:"dataset_source,omitempty"`
+
+	// DimensionCategory Category of the selected dimension.
+	DimensionCategory *string `json:"dimension_category,omitempty"`
+
+	// DimensionDataType Data type of the selected dimension.
+	DimensionDataType *string `json:"dimension_data_type,omitempty"`
+
+	// DimensionName Name of the selected dimension.
+	DimensionName *string `json:"dimension_name,omitempty"`
+
+	// Filters Filters applied before computing the plot.
+	Filters []WidgetFilter `json:"filters"`
+
+	// Id Unique identifier for the plot.
+	Id Id `json:"id"`
+
+	// Metric Selected built-in metric identifier, such as accuracy or count.
+	Metric *string `json:"metric,omitempty"`
+
+	// MetricAggregationType Aggregation applied to the selected metric.
+	MetricAggregationType *string `json:"metric_aggregation_type,omitempty"`
+
+	// ModelEnvironmentName Model environment name used by the plot.
+	ModelEnvironmentName *string `json:"model_environment_name,omitempty"`
+
+	// ModelId Model used by the plot, or null when the source is a dataset.
+	ModelId *string `json:"model_id,omitempty"`
+
+	// ModelVersionEnvironmentMetadataIds Model lineage records included in the plot.
+	ModelVersionEnvironmentMetadataIds []Id `json:"model_version_environment_metadata_ids"`
+
+	// ModelVersionIds Model versions included in the plot.
+	ModelVersionIds []Id `json:"model_version_ids"`
+
+	// Position Display order of the plot within the widget.
+	Position int `json:"position"`
+
+	// PredictionValueClass Prediction class selected for class-specific metrics.
+	PredictionValueClass *string `json:"prediction_value_class,omitempty"`
+
+	// RankingAtK Ranking cutoff used by ranking metrics.
+	RankingAtK *int `json:"ranking_at_k,omitempty"`
+
+	// SplitByAllValuesLiveUpdateEnabled Whether split series automatically include newly observed values.
+	SplitByAllValuesLiveUpdateEnabled *bool `json:"split_by_all_values_live_update_enabled,omitempty"`
+
+	// SplitByDimension Dimension used to split the plot into series.
+	SplitByDimension *string `json:"split_by_dimension,omitempty"`
+
+	// SplitByDimensionCategory Category of the dimension used to split the plot.
+	SplitByDimensionCategory *string `json:"split_by_dimension_category,omitempty"`
+
+	// SplitByEnabled Whether the plot is split into separate series.
+	SplitByEnabled *bool `json:"split_by_enabled,omitempty"`
+
+	// SplitByOverallMetricEnabled Whether an overall metric series is included with split series.
+	SplitByOverallMetricEnabled *bool `json:"split_by_overall_metric_enabled,omitempty"`
+
+	// StackDimensionCategory Category of the dimension used to stack values.
+	StackDimensionCategory *string `json:"stack_dimension_category,omitempty"`
+
+	// StackDimensionName Dimension used to stack values.
+	StackDimensionName *string `json:"stack_dimension_name,omitempty"`
+
+	// Title Display title of the plot.
+	Title string `json:"title"`
+
+	// XAxisDimensionCategory Category of the dimension displayed on the x-axis.
+	XAxisDimensionCategory *string `json:"x_axis_dimension_category,omitempty"`
+
+	// XAxisDimensionName Dimension displayed on the x-axis.
+	XAxisDimensionName *string `json:"x_axis_dimension_name,omitempty"`
+
+	// YAxisDimensionCategory Category of the dimension displayed on the y-axis.
+	YAxisDimensionCategory *string `json:"y_axis_dimension_category,omitempty"`
+
+	// YAxisDimensionName Dimension displayed on the y-axis.
+	YAxisDimensionName *string `json:"y_axis_dimension_name,omitempty"`
+}
+
+// WidgetPlotComparisonFixedReferenceValue Fixed time range used as the comparison reference.
+type WidgetPlotComparisonFixedReferenceValue struct {
+	// EndTime Exclusive end of the fixed reference range.
+	EndTime time.Time `json:"end_time"`
+
+	// EnvironmentName Model environment containing the reference data.
+	EnvironmentName string `json:"environment_name"`
+
+	// ExternalBatchIds Batches included in the reference.
+	ExternalBatchIds []string `json:"external_batch_ids"`
+
+	// ExternalModelVersionIds Model versions included in the reference.
+	ExternalModelVersionIds []string `json:"external_model_version_ids"`
+
+	// ModelVersionEnvironmentMetadataId Model lineage record defining the reference, when applicable.
+	ModelVersionEnvironmentMetadataId *string `json:"model_version_environment_metadata_id,omitempty"`
+
+	// StartTime Inclusive start of the fixed reference range.
+	StartTime time.Time `json:"start_time"`
+
+	// Type Identifies a fixed comparison reference.
+	Type WidgetPlotComparisonFixedReferenceValueType `json:"type"`
+}
+
+// WidgetPlotComparisonFixedReferenceValueType Identifies a fixed comparison reference.
+type WidgetPlotComparisonFixedReferenceValueType string
+
+// WidgetPlotComparisonMovingReferenceValue Moving time range used as the comparison reference.
+type WidgetPlotComparisonMovingReferenceValue struct {
+	// EnvironmentName Model environment containing the reference data.
+	EnvironmentName string `json:"environment_name"`
+
+	// ExternalBatchIds Batches included in the reference.
+	ExternalBatchIds []string `json:"external_batch_ids"`
+
+	// ExternalModelVersionIds Model versions included in the reference.
+	ExternalModelVersionIds []string `json:"external_model_version_ids"`
+
+	// ModelVersionEnvironmentMetadataId Model lineage record defining the reference, when applicable.
+	ModelVersionEnvironmentMetadataId *string `json:"model_version_environment_metadata_id,omitempty"`
+
+	// MovingWindowDelayMs Delay between the current time and the moving reference range in milliseconds.
+	MovingWindowDelayMs float32 `json:"moving_window_delay_ms"`
+
+	// MovingWindowMs Duration of the moving reference range in milliseconds.
+	MovingWindowMs float32 `json:"moving_window_ms"`
+
+	// Type Identifies a moving comparison reference.
+	Type WidgetPlotComparisonMovingReferenceValueType `json:"type"`
+}
+
+// WidgetPlotComparisonMovingReferenceValueType Identifies a moving comparison reference.
+type WidgetPlotComparisonMovingReferenceValueType string
+
+// WidgetPlotComparisonReferenceSource Whether the comparison uses the model's primary baseline or a custom baseline.
+type WidgetPlotComparisonReferenceSource string
+
+// WidgetPlotComparisonReferenceValue Saved fixed or moving reference data configuration.
+type WidgetPlotComparisonReferenceValue struct {
+	union json.RawMessage
+}
+
+// WidgetSourceDataType Data type of a dataset field used by a widget.
+type WidgetSourceDataType string
+
+// WidgetSourceField A dataset column or nested JSON field used by a widget.
+type WidgetSourceField struct {
+	union json.RawMessage
+}
+
+// WidgetSourceFieldKind The kind of dataset field reference.
+type WidgetSourceFieldKind string
+
+// WidgetSummary A brief description of a dashboard widget, without its saved configuration.
+type WidgetSummary struct {
+	// GridPosition Widget position as CSS grid lines [rowStart, colStart, rowEnd, colEnd]. Lines are
+	// 1-based, and each end line must be greater than its corresponding start line.
+	// The dashboard has 12 columns, so colEnd must not exceed 13.
+	GridPosition WidgetGridPosition `json:"grid_position"`
+
+	// Id A universally unique identifier (base64-encoded opaque string).
+	Id Id `json:"id"`
+
+	// Title Display title of the widget.
+	Title string `json:"title"`
+
+	// Type The kind of dashboard widget and the configuration shape it uses.
+	Type WidgetType `json:"type"`
+}
+
+// WidgetType The kind of dashboard widget and the configuration shape it uses.
+type WidgetType string
+
 // AiIntegrationIdPathParam A universally unique identifier (base64-encoded opaque string).
 type AiIntegrationIdPathParam = Id
+
+// AiIntegrationProviderQueryParam The AI provider for this integration. `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` integrations are used only by Decision Judge evaluators, and each is available only when that provider is enabled.
+type AiIntegrationProviderQueryParam = AiIntegrationProvider
+
+// AlignmentTaskIdPathParam A universally unique identifier (base64-encoded opaque string).
+type AlignmentTaskIdPathParam = Id
 
 // AnnotationConfigIdPathParam A universally unique identifier (base64-encoded opaque string).
 type AnnotationConfigIdPathParam = Id
@@ -10606,6 +16188,18 @@ type ApiKeyTypeQueryParam = ApiKeyType
 // CursorQueryParam defines model for CursorQueryParam.
 type CursorQueryParam = string
 
+// DashboardIdPathParam A universally unique identifier (base64-encoded opaque string).
+type DashboardIdPathParam = Id
+
+// DashboardSortColumnQueryParam defines model for DashboardSortColumnQueryParam.
+type DashboardSortColumnQueryParam string
+
+// DashboardSortDirQueryParam defines model for DashboardSortDirQueryParam.
+type DashboardSortDirQueryParam string
+
+// DashboardStatusQueryParam defines model for DashboardStatusQueryParam.
+type DashboardStatusQueryParam string
+
 // DatasetIdPathParam A universally unique identifier (base64-encoded opaque string).
 type DatasetIdPathParam = Id
 
@@ -10624,6 +16218,26 @@ type EndTimeQueryParam = time.Time
 // EvaluatorIdPathParam A universally unique identifier (base64-encoded opaque string).
 type EvaluatorIdPathParam = Id
 
+// EvaluatorIdQueryParam A universally unique identifier (base64-encoded opaque string).
+type EvaluatorIdQueryParam = Id
+
+// EvaluatorTypeQueryParam The evaluator type:
+//
+//   - `TEMPLATE` — LLM-based evaluator.
+//   - `CODE` — managed built-in evaluators or custom Python code (both are
+//     subtypes of `CODE`, discriminated by the nested `CodeConfig.type` =
+//     `MANAGED` | `CUSTOM`).
+//   - `HARNESS` — test harness evaluator.
+//   - `REMOTE` — remote evaluator.
+//   - `DECISION_JUDGE` — Decision Judge evaluator. It asks a set of typed
+//     questions about each span and writes one result per question. Requires
+//     Decision Judge to be enabled for the account. `GET /v2/evaluators`
+//     returns these evaluators only when `type=DECISION_JUDGE` is passed.
+//
+// Applies to both the parent `Evaluator.type` field and every version's `type`
+// discriminator — a version's `type` must always match its parent evaluator's `type`.
+type EvaluatorTypeQueryParam = EvaluatorType
+
 // EvaluatorVersionIdPathParam A universally unique identifier (base64-encoded opaque string).
 type EvaluatorVersionIdPathParam = Id
 
@@ -10635,6 +16249,9 @@ type ExperimentIdPathParam = Id
 
 // IntegrationIdPathParam A universally unique identifier (base64-encoded opaque string).
 type IntegrationIdPathParam = Id
+
+// IntegrationProviderQueryParam The LLM vendor for an `LLM` integration. Selects the per-provider `config` member. Supported providers are `ANTHROPIC`, `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CLOUDFLARE`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `GEMINI`, `LITELLM`, `NVIDIA_NIM`, `OPEN_AI`, `PERPLEXITY`, `TOGETHER_AI`, `TYPE_SAFE_AI`, and `VERTEX_AI`. `CLOUDFLARE`, `PERPLEXITY`, and `TYPE_SAFE_AI` integrations are used only by Decision Judge evaluators and require the corresponding provider to be enabled.
+type IntegrationProviderQueryParam = LlmIntegrationProvider
 
 // IntegrationTypeQueryParam The integration category. Selects the shape of `config`. Additive — new
 // types (alerting, webhook, ...) are added non-breakingly.
@@ -10707,6 +16324,9 @@ type MonitorTypeQueryParam = MonitorType
 // NameSearchQueryParam defines model for NameSearchQueryParam.
 type NameSearchQueryParam = string
 
+// OperationNameQueryParam defines model for OperationNameQueryParam.
+type OperationNameQueryParam = []string
+
 // OperationTypeQueryParam The type of operation that was audited.
 type OperationTypeQueryParam = AuditLogOperationType
 
@@ -10733,6 +16353,9 @@ type PromptIdPathParam = Id
 
 // PromptVersionIdPathParam A universally unique identifier (base64-encoded opaque string).
 type PromptVersionIdPathParam = Id
+
+// RequiredDatasetIdQueryParam A universally unique identifier (base64-encoded opaque string).
+type RequiredDatasetIdQueryParam = Id
 
 // ResourceIdPathParam A universally unique identifier (base64-encoded opaque string).
 type ResourceIdPathParam = Id
@@ -10786,12 +16409,20 @@ type TaskRunIdPathParam = Id
 // - COMPLETED - The run finished successfully.
 // - FAILED - The run encountered an error and stopped.
 // - CANCELLED - The run was cancelled before completion.
+// - PARTIAL_COMPLETED - The run stopped partway on an error after writing some evaluations.
+//
+// Responses currently report PARTIAL_COMPLETED runs as CANCELLED. Clients should
+// still handle PARTIAL_COMPLETED, because responses will return it in a future release.
 type TaskRunStatusQueryParam = TaskRunStatus
 
 // TaskTypeQueryParam The task type.
-// - TEMPLATE_EVALUATION - An LLM template-based evaluation task.
-// - CODE_EVALUATION - A code-based evaluation task.
-// - RUN_EXPERIMENT - A task that runs experiments.
+//   - TEMPLATE_EVALUATION - An LLM template-based evaluation task.
+//   - CODE_EVALUATION - A code-based evaluation task.
+//   - RUN_EXPERIMENT - A task that runs experiments.
+//   - DECISION_JUDGE_EVALUATION - A task that runs Decision Judge evaluators on
+//     the spans of a project or on the experiments of a dataset.
+//     `GET /v2/tasks` returns these tasks only when
+//     `type=DECISION_JUDGE_EVALUATION` is passed.
 type TaskTypeQueryParam = TaskType
 
 // UserIdPathParam A universally unique identifier (base64-encoded opaque string).
@@ -10813,12 +16444,24 @@ type WebhookIdPathParam = Id
 type WebhookSourceIdQueryParam = Id
 
 // WebhookSourceTypeQueryParam The kind of resource a webhook subscription is attached to.
-// - `PROMPT` — `source_id` is a prompt id. Prompt events apply.
-// - `EVALUATOR` — `source_id` is an evaluator id. Evaluator events apply.
+//   - `PROMPT` — `source_id` is a prompt id. Prompt events apply.
+//   - `EVALUATOR` — `source_id` is an evaluator id. Evaluator events apply.
+//   - `ONLINE_TASK` — `source_id` is an evaluation task id. Task run events apply.
+//   - `SPACE` — `source_id` is a space id. Task run events apply to every
+//     evaluation task in the space, including tasks created later.
 type WebhookSourceTypeQueryParam = WebhookSourceType
 
 // WebhookSubscriptionIdPathParam A universally unique identifier (base64-encoded opaque string).
 type WebhookSubscriptionIdPathParam = Id
+
+// WidgetCreationStatusQueryParam Whether the widget is still being edited or is available in the dashboard.
+type WidgetCreationStatusQueryParam = WidgetCreationStatus
+
+// WidgetIdPathParam A universally unique identifier (base64-encoded opaque string).
+type WidgetIdPathParam = Id
+
+// WidgetTypeQueryParam The kind of dashboard widget and the configuration shape it uses.
+type WidgetTypeQueryParam = WidgetType
 
 // AddOrganizationUserResponse defines model for AddOrganizationUserResponse.
 type AddOrganizationUserResponse = OrganizationMembership
@@ -10832,8 +16475,8 @@ type BadRequest = Problem
 // Conflict RFC 9457 Problem Details
 type Conflict = Problem
 
-// CreateWebhookSubscriptionResponse A subscription delivers one event from one prompt or evaluator to one
-// webhook. A webhook that should receive several events from the same
+// CreateWebhookSubscriptionResponse A subscription delivers one event from one prompt, evaluator, task or
+// space to one webhook. A webhook that should receive several events from the same
 // resource has one subscription per event.
 type CreateWebhookSubscriptionResponse = WebhookSubscription
 
@@ -10843,19 +16486,40 @@ type CreateWebhookSubscriptionResponse = WebhookSubscription
 // The delete operation is idempotent — retrying the original full request is safe.
 type DeleteDatasetExamplesError = DeleteDatasetExamplesProblem
 
+// DeleteExperimentRunsError Processing failed. When experiment updates succeed, per-ID deletion progress
+// is preserved. When those updates fail, every requested ID is returned in
+// not_deleted_run_ids, including runs already removed. Retry the full request
+// to finish processing.
+type DeleteExperimentRunsError = DeleteExperimentRunsProblem
+
 // DeleteSpansError RFC 9457 Problem Details extended with span delete context. Returned when the
-// request fails after partially completing, so the caller knows which IDs were
-// already deleted and which still need to be retried. The delete operation is
-// idempotent — retrying the original full request is safe.
+// server cannot finish the request. The response lists confirmed deletions and
+// IDs without confirmation. Retrying the original request is safe because
+// the delete is idempotent.
 type DeleteSpansError = DeleteSpansProblem
+
+// ExistingAlignmentTask A reusable comparison of evaluator labels and human annotations on a
+// dataset. The dataset, label column, annotation column, and comparison
+// function identify the task. The name does not affect task identity.
+type ExistingAlignmentTask = AlignmentTask
 
 // Forbidden RFC 9457 Problem Details
 type Forbidden = Problem
+
+// ForbiddenOrPlanUpgradeRequired RFC 9457 Problem Details for a 403. When the account's plan doesn't include the capability,
+// `entitlement` names it and `required_plan` says which plan unlocks it. When the account has
+// reached its plan's limit on how many of something it may have, `entitlement` names the limit,
+// `limit` and `current_count` describe it and `required_plan` says which plan raises it. When the
+// caller lacks a permission, all of these are absent.
+type ForbiddenOrPlanUpgradeRequired = ForbiddenProblem
 
 // InsertDatasetExamplesResponse A dataset with the IDs of examples that were inserted or updated.
 // Includes the version the examples were written to and the list of
 // affected example IDs.
 type InsertDatasetExamplesResponse = DatasetVersionWithExampleIds
+
+// IntegrationBadRequest RFC 9457 Problem Details for a `400` from an integration create or update. `code` is set when uploaded client certificate material was rejected, and absent otherwise.
+type IntegrationBadRequest = IntegrationBadRequestProblem
 
 // NotFound RFC 9457 Problem Details
 type NotFound = Problem
@@ -10907,6 +16571,12 @@ type AssignAnnotationQueueRecordRequestBody = AssignAnnotationQueueRecordRequest
 // CreateAiIntegrationRequestBody defines model for CreateAiIntegrationRequestBody.
 type CreateAiIntegrationRequestBody = CreateAiIntegrationRequest
 
+// CreateAlignmentRunRequestBody Body containing alignment run parameters.
+type CreateAlignmentRunRequestBody = CreateAlignmentRunRequest
+
+// CreateAlignmentTaskRequestBody Parameters for creating an alignment task.
+type CreateAlignmentTaskRequestBody = CreateAlignmentTaskRequest
+
 // CreateAnnotationConfigRequestBody defines model for CreateAnnotationConfigRequestBody.
 type CreateAnnotationConfigRequestBody = CreateAnnotationConfigRequest
 
@@ -10921,6 +16591,12 @@ type CreateAnnotationQueueRequestBody = CreateAnnotationQueueRequest
 //     specific user.
 type CreateApiKeyRequestBody = CreateApiKeyRequest
 
+// CreateDashboardRequestBody defines model for CreateDashboardRequestBody.
+type CreateDashboardRequestBody = CreateDashboardRequest
+
+// CreateDashboardWidgetRequestBody Request to create a dashboard widget with its type-specific configuration.
+type CreateDashboardWidgetRequestBody = CreateDashboardWidgetRequest
+
 // CreateDatasetRequestBody Dataset creation parameters.
 type CreateDatasetRequestBody = CreateDatasetRequest
 
@@ -10928,7 +16604,7 @@ type CreateDatasetRequestBody = CreateDatasetRequest
 type CreateEvaluatorRequestBody = CreateEvaluatorRequest
 
 // CreateEvaluatorVersionRequestBody Payload for an evaluator version: exactly one of `template_config`, `code_config`,
-// or `remote_config`. Used both when creating an evaluator (initial `version`) and when
+// `remote_config`, or `decision_judge_config`. Used both when creating an evaluator (initial `version`) and when
 // appending a version.
 type CreateEvaluatorVersionRequestBody = CreateEvaluatorVersionRequest
 
@@ -10947,6 +16623,11 @@ type CreateExperimentRequestBody = CreateExperimentRequest
 
 // CreateIntegrationRequestBody defines model for CreateIntegrationRequestBody.
 type CreateIntegrationRequestBody = CreateIntegrationRequest
+
+// CreateMonitorRequestBody The monitor to create. `type` selects the variant: `TRACING` on an LLM
+// tracing project, or `DATA_QUALITY`, `PERFORMANCE`, `CUSTOM_METRIC` or
+// `DRIFT` on an ML project.
+type CreateMonitorRequestBody = CreateMonitorRequest
 
 // CreateOrganizationRequestBody defines model for CreateOrganizationRequestBody.
 type CreateOrganizationRequestBody = CreateOrganizationRequest
@@ -10982,6 +16663,7 @@ type CreateTagRequestBody = CreateTagRequest
 // | `TEMPLATE_EVALUATION` | `CreateTemplateEvaluationTaskRequest` |
 // | `CODE_EVALUATION` | `CreateCodeEvaluationTaskRequest` |
 // | `RUN_EXPERIMENT` | `CreateRunExperimentTaskRequest` |
+// | `DECISION_JUDGE_EVALUATION` | `CreateDecisionJudgeEvaluationTaskRequest` |
 //
 // `RUN_EXPERIMENT` tasks do not run continuously — they must be triggered
 // explicitly via `POST /v2/tasks/{task_id}/trigger` each time.
@@ -11005,6 +16687,9 @@ type DeleteDatasetExamplesRequestBody = DeleteDatasetExamplesRequest
 // DeleteEvaluatorVersionsRequestBody Body identifying the versions to delete from the evaluator named by the
 // `evaluator_id` path parameter.
 type DeleteEvaluatorVersionsRequestBody = DeleteEvaluatorVersionsRequest
+
+// DeleteExperimentRunsRequestBody defines model for DeleteExperimentRunsRequestBody.
+type DeleteExperimentRunsRequestBody = DeleteExperimentRunsRequest
 
 // DeleteSpansRequestBody defines model for DeleteSpansRequestBody.
 type DeleteSpansRequestBody = DeleteSpansRequest
@@ -11053,6 +16738,9 @@ type SearchExperimentRunsRequestBody = SearchExperimentRunsRequest
 // SetPromptVersionLabelsRequestBody Labels to set on a prompt version.
 type SetPromptVersionLabelsRequestBody = SetPromptVersionLabelsRequest
 
+// TriggerIntegrationTestRequestBody Parameters for testing a saved integration. The integration's stored credentials and configuration are used; they cannot be overridden.
+type TriggerIntegrationTestRequestBody = TriggerIntegrationTestRequest
+
 // TriggerTaskRunRequestBody Trigger body for `POST /v2/tasks/{task_id}/trigger`. The server derives the
 // task type from the URL's task record and selects the appropriate schema; the
 // body itself does not carry a `task_type` field.
@@ -11061,6 +16749,7 @@ type SetPromptVersionLabelsRequestBody = SetPromptVersionLabelsRequest
 // |---|---|
 // | `TEMPLATE_EVALUATION` | `TriggerEvaluationTaskRunRequest` |
 // | `CODE_EVALUATION` | `TriggerEvaluationTaskRunRequest` |
+// | `DECISION_JUDGE_EVALUATION` | `TriggerEvaluationTaskRunRequest` |
 // | `RUN_EXPERIMENT` | `TriggerRunExperimentTaskRunRequest` |
 //
 // Sending a field that is not valid for the resolved task type returns 400.
@@ -11077,6 +16766,13 @@ type UpdateAnnotationConfigRequestBody = UpdateAnnotationConfigRequest
 // UpdateAnnotationQueueRequestBody defines model for UpdateAnnotationQueueRequestBody.
 type UpdateAnnotationQueueRequestBody = UpdateAnnotationQueueRequest
 
+// UpdateDashboardRequestBody defines model for UpdateDashboardRequestBody.
+type UpdateDashboardRequestBody = UpdateDashboardRequest
+
+// UpdateDashboardWidgetRequestBody Partial settings for the widget's existing type. The widget type determines
+// which fields are accepted. Omitted fields retain their saved values.
+type UpdateDashboardWidgetRequestBody = UpdateDashboardWidgetRequest
+
 // UpdateDatasetExamplesRequestBody Examples to update by ID matching, optionally into a new version.
 type UpdateDatasetExamplesRequestBody = UpdateDatasetExamplesRequest
 
@@ -11088,6 +16784,11 @@ type UpdateEvaluatorRequestBody = UpdateEvaluatorRequest
 
 // UpdateIntegrationRequestBody Partial update of an integration, discriminated by `type` (immutable). The `type` field selects the per-type PATCH shape. Provide at least one updatable field in addition to `type`.
 type UpdateIntegrationRequestBody = UpdateIntegrationRequest
+
+// UpdateMonitorRequestBody The fields of a monitor to change. An omitted field keeps its stored
+// value, and a field sent with the value the monitor already has is not a
+// change.
+type UpdateMonitorRequestBody = UpdateMonitorRequest
 
 // UpdateOrganizationRequestBody defines model for UpdateOrganizationRequestBody.
 type UpdateOrganizationRequestBody = UpdateOrganizationRequest
@@ -11104,7 +16805,8 @@ type UpdateRoleBindingRequestBody = UpdateRoleBindingRequest
 // UpdateRoleRequestBody defines model for UpdateRoleRequestBody.
 type UpdateRoleRequestBody = UpdateRoleRequest
 
-// UpdateSpaceRequestBody defines model for UpdateSpaceRequestBody.
+// UpdateSpaceRequestBody Fields to update on a space. Omitted fields keep their current value, `null`
+// clears a clearable field, and an object value replaces the existing setting.
 type UpdateSpaceRequestBody = UpdateSpaceRequest
 
 // UpdateTagRequestBody Fields to update on a tag. Omitted fields are left unchanged, so at least
@@ -11119,6 +16821,7 @@ type UpdateTagRequestBody = UpdateTagRequest
 // |---|---|
 // | `TEMPLATE_EVALUATION` | `UpdateEvaluationTaskRequest` |
 // | `CODE_EVALUATION` | `UpdateEvaluationTaskRequest` |
+// | `DECISION_JUDGE_EVALUATION` | `UpdateEvaluationTaskRequest` |
 // | `RUN_EXPERIMENT` | `UpdateRunExperimentTaskRequest` |
 //
 // Sending a field that is not valid for the resolved task type returns 400
@@ -11150,6 +16853,38 @@ type ListAiIntegrationsParams struct {
 	// `name=prod` matches "production", "my-prod-dataset", etc. If omitted,
 	// no name filtering is applied and all resources are returned.
 	Name *NameSearchQueryParam `form:"name,omitempty" json:"name,omitempty"`
+
+	// Provider Return only AI integrations of this provider. When omitted, integrations of every provider except `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers are used only by Decision Judge evaluators and are listed only when requested here.
+	Provider *AiIntegrationProviderQueryParam `form:"provider,omitempty" json:"provider,omitempty"`
+
+	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor returned from a previous response
+	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
+	// attempt to parse or construct it.
+	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListAlignmentTasksParams defines parameters for ListAlignmentTasks.
+type ListAlignmentTasksParams struct {
+	// DatasetId The dataset to list for (base64 identifier (base64))
+	DatasetId RequiredDatasetIdQueryParam `form:"dataset_id" json:"dataset_id"`
+
+	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor returned from a previous response
+	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
+	// attempt to parse or construct it.
+	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListAlignmentRunsParams defines parameters for ListAlignmentRuns.
+type ListAlignmentRunsParams struct {
+	// EvaluatorId Limit the results to runs that scored a version of this evaluator. Omit to
+	// return runs for every evaluator measured against the task.
+	EvaluatorId *EvaluatorIdQueryParam `form:"evaluator_id,omitempty" json:"evaluator_id,omitempty"`
 
 	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
 	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
@@ -11267,8 +17002,72 @@ type ListAuditLogsParams struct {
 	// some endpoints restrict this filter to account admins.
 	UserId *UserIdQueryParam `form:"user_id,omitempty" json:"user_id,omitempty"`
 
+	// OperationName Filter results to exact, case-sensitive operation names. Repeat this parameter to select more than one name. Keep the same names when requesting the next page.
+	OperationName *OperationNameQueryParam `form:"operation_name,omitempty" json:"operation_name,omitempty"`
+
 	// OperationType Filter results to a specific operation type.
 	OperationType *OperationTypeQueryParam `form:"operation_type,omitempty" json:"operation_type,omitempty"`
+
+	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor returned from a previous response
+	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
+	// attempt to parse or construct it.
+	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListDashboardsParams defines parameters for ListDashboards.
+type ListDashboardsParams struct {
+	// SpaceId Filter search results to a particular space ID
+	SpaceId *SpaceIdQueryParam `form:"space_id,omitempty" json:"space_id,omitempty"`
+
+	// SpaceName Case-insensitive substring filter on the space name. Narrows results
+	// to resources in spaces whose name contains the given string. If omitted,
+	// no space name filtering is applied and all resources are returned.
+	SpaceName *SpaceNameQueryParam `form:"space_name,omitempty" json:"space_name,omitempty"`
+
+	// Name Case-insensitive substring filter on the resource name. Returns only
+	// resources whose name contains the given string. For example,
+	// `name=prod` matches "production", "my-prod-dataset", etc. If omitted,
+	// no name filtering is applied and all resources are returned.
+	Name *NameSearchQueryParam `form:"name,omitempty" json:"name,omitempty"`
+
+	// Status Filter dashboards by status, either `ACTIVE` or `INACTIVE`. Defaults to
+	// `ACTIVE` if omitted. Deleted dashboards are never returned.
+	Status *ListDashboardsParamsStatus `form:"status,omitempty" json:"status,omitempty"`
+
+	// SortColumn The column to sort dashboards by, either `NAME` or `CREATED_AT`. Defaults to `NAME` if omitted.
+	SortColumn *ListDashboardsParamsSortColumn `form:"sort_column,omitempty" json:"sort_column,omitempty"`
+
+	// SortDir The sort direction, either `ASC` or `DESC`. Defaults to `ASC` if omitted.
+	SortDir *ListDashboardsParamsSortDir `form:"sort_dir,omitempty" json:"sort_dir,omitempty"`
+
+	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor returned from a previous response
+	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
+	// attempt to parse or construct it.
+	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListDashboardsParamsStatus defines parameters for ListDashboards.
+type ListDashboardsParamsStatus string
+
+// ListDashboardsParamsSortColumn defines parameters for ListDashboards.
+type ListDashboardsParamsSortColumn string
+
+// ListDashboardsParamsSortDir defines parameters for ListDashboards.
+type ListDashboardsParamsSortDir string
+
+// ListDashboardWidgetsParams defines parameters for ListDashboardWidgets.
+type ListDashboardWidgetsParams struct {
+	// Type Filter widgets by type, for example `LINE_CHART`. If omitted, widgets of every type are returned.
+	Type *WidgetTypeQueryParam `form:"type,omitempty" json:"type,omitempty"`
+
+	// CreationStatus Filter widgets by creation status, either `DRAFT` or `PUBLISHED`. Defaults to `PUBLISHED` if omitted.
+	CreationStatus *WidgetCreationStatusQueryParam `form:"creation_status,omitempty" json:"creation_status,omitempty"`
 
 	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
 	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
@@ -11346,6 +17145,11 @@ type ListEvaluatorsParams struct {
 	// no name filtering is applied and all resources are returned.
 	Name *NameSearchQueryParam `form:"name,omitempty" json:"name,omitempty"`
 
+	// Type Return only evaluators of this type. When omitted, evaluators of every
+	// type except `DECISION_JUDGE` are returned. Pass `DECISION_JUDGE` to list
+	// Decision Judge evaluators.
+	Type *EvaluatorTypeQueryParam `form:"type,omitempty" json:"type,omitempty"`
+
 	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
 	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
 
@@ -11410,6 +17214,9 @@ type ListExperimentRunsParams struct {
 type ListIntegrationsParams struct {
 	// Type Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.
 	Type *IntegrationTypeQueryParam `form:"type,omitempty" json:"type,omitempty"`
+
+	// Provider Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter.
+	Provider *IntegrationProviderQueryParam `form:"provider,omitempty" json:"provider,omitempty"`
 
 	// SpaceId Filter search results to a particular space ID
 	SpaceId *SpaceIdQueryParam `form:"space_id,omitempty" json:"space_id,omitempty"`
@@ -11668,6 +17475,28 @@ type ListRolesParams struct {
 	IsPredefined *RolesIsPredefinedQueryParam `form:"is_predefined,omitempty" json:"is_predefined,omitempty"`
 }
 
+// ListSamlIdentityProvidersParams defines parameters for ListSamlIdentityProviders.
+type ListSamlIdentityProvidersParams struct {
+	// Limit Maximum number of configurations to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor returned from a previous response
+	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
+	// attempt to parse or construct it.
+	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListSamlRoleMappingsParams defines parameters for ListSamlRoleMappings.
+type ListSamlRoleMappingsParams struct {
+	// Limit Maximum number of configurations to return.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor returned from a previous response
+	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
+	// attempt to parse or construct it.
+	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
 // ListSpacesParams defines parameters for ListSpaces.
 type ListSpacesParams struct {
 	// OrgId The unique organization identifier (base64). When provided, only resources belonging to this organization are returned.
@@ -11721,7 +17550,10 @@ type ListTasksParams struct {
 	// DatasetId Filter to a specific dataset (base64 identifier (base64))
 	DatasetId *DatasetIdQueryParam `form:"dataset_id,omitempty" json:"dataset_id,omitempty"`
 
-	// Type Filter by task type: TEMPLATE_EVALUATION, CODE_EVALUATION, or RUN_EXPERIMENT
+	// Type Filter by task type: TEMPLATE_EVALUATION, CODE_EVALUATION, RUN_EXPERIMENT,
+	// or DECISION_JUDGE_EVALUATION. When omitted, RUN_EXPERIMENT and
+	// DECISION_JUDGE_EVALUATION tasks are not returned. Pass
+	// `DECISION_JUDGE_EVALUATION` to list Decision Judge evaluation tasks.
 	Type *TaskTypeQueryParam `form:"type,omitempty" json:"type,omitempty"`
 
 	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
@@ -11735,7 +17567,7 @@ type ListTasksParams struct {
 
 // ListTaskRunsParams defines parameters for ListTaskRuns.
 type ListTaskRunsParams struct {
-	// Status Filter by run status: PENDING, RUNNING, COMPLETED, FAILED, CANCELLED
+	// Status Filter by run status: PENDING, RUNNING, COMPLETED, FAILED, CANCELLED, PARTIAL_COMPLETED. PARTIAL_COMPLETED matches runs that stopped partway on an error after writing some evaluations. CANCELLED currently also matches those runs, since responses report them as CANCELLED.
 	Status *TaskRunStatusQueryParam `form:"status,omitempty" json:"status,omitempty"`
 
 	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
@@ -11784,9 +17616,9 @@ type ListWebhookSubscriptionsParams struct {
 	// supported source type are returned.
 	SourceType *WebhookSourceTypeQueryParam `form:"source_type,omitempty" json:"source_type,omitempty"`
 
-	// SourceId Filter subscriptions to one prompt or evaluator. Must be paired with
-	// `source_type`. When both filters are omitted, subscriptions from every
-	// readable supported source are returned.
+	// SourceId Filter subscriptions to one prompt, evaluator, evaluation task, or space.
+	// Must be paired with `source_type`. When both filters are omitted,
+	// subscriptions from every readable supported source are returned.
 	SourceId *WebhookSourceIdQueryParam `form:"source_id,omitempty" json:"source_id,omitempty"`
 
 	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
@@ -11835,6 +17667,12 @@ type CreateAiIntegrationJSONRequestBody = CreateAiIntegrationRequest
 // UpdateAiIntegrationJSONRequestBody defines body for UpdateAiIntegration for application/json ContentType.
 type UpdateAiIntegrationJSONRequestBody = UpdateAiIntegrationRequest
 
+// CreateAlignmentTaskJSONRequestBody defines body for CreateAlignmentTask for application/json ContentType.
+type CreateAlignmentTaskJSONRequestBody = CreateAlignmentTaskRequest
+
+// CreateAlignmentRunJSONRequestBody defines body for CreateAlignmentRun for application/json ContentType.
+type CreateAlignmentRunJSONRequestBody = CreateAlignmentRunRequest
+
 // CreateAnnotationConfigJSONRequestBody defines body for CreateAnnotationConfig for application/json ContentType.
 type CreateAnnotationConfigJSONRequestBody = CreateAnnotationConfigRequest
 
@@ -11870,6 +17708,18 @@ type CreateApiKeyJSONRequestBody = CreateApiKeyRequest
 
 // RefreshApiKeyJSONRequestBody defines body for RefreshApiKey for application/json ContentType.
 type RefreshApiKeyJSONRequestBody = RefreshApiKeyRequest
+
+// CreateDashboardJSONRequestBody defines body for CreateDashboard for application/json ContentType.
+type CreateDashboardJSONRequestBody = CreateDashboardRequest
+
+// UpdateDashboardJSONRequestBody defines body for UpdateDashboard for application/json ContentType.
+type UpdateDashboardJSONRequestBody = UpdateDashboardRequest
+
+// CreateDashboardWidgetJSONRequestBody defines body for CreateDashboardWidget for application/json ContentType.
+type CreateDashboardWidgetJSONRequestBody = CreateDashboardWidgetRequest
+
+// UpdateDashboardWidgetJSONRequestBody defines body for UpdateDashboardWidget for application/json ContentType.
+type UpdateDashboardWidgetJSONRequestBody = UpdateDashboardWidgetRequest
 
 // CreateDatasetJSONRequestBody defines body for CreateDataset for application/json ContentType.
 type CreateDatasetJSONRequestBody = CreateDatasetRequest
@@ -11919,6 +17769,9 @@ type CreateEvaluatorVersionJSONRequestBody = CreateEvaluatorVersionRequest
 // CreateExperimentJSONRequestBody defines body for CreateExperiment for application/json ContentType.
 type CreateExperimentJSONRequestBody = CreateExperimentRequest
 
+// DeleteExperimentRunsJSONRequestBody defines body for DeleteExperimentRuns for application/json ContentType.
+type DeleteExperimentRunsJSONRequestBody = DeleteExperimentRunsRequest
+
 // InsertExperimentRunsJSONRequestBody defines body for InsertExperimentRuns for application/json ContentType.
 type InsertExperimentRunsJSONRequestBody = InsertExperimentRunsRequest
 
@@ -11936,6 +17789,15 @@ type CreateIntegrationJSONRequestBody = CreateIntegrationRequest
 
 // UpdateIntegrationJSONRequestBody defines body for UpdateIntegration for application/json ContentType.
 type UpdateIntegrationJSONRequestBody = UpdateIntegrationRequest
+
+// TestIntegrationJSONRequestBody defines body for TestIntegration for application/json ContentType.
+type TestIntegrationJSONRequestBody = TriggerIntegrationTestRequest
+
+// CreateMonitorJSONRequestBody defines body for CreateMonitor for application/json ContentType.
+type CreateMonitorJSONRequestBody = CreateMonitorRequest
+
+// UpdateMonitorJSONRequestBody defines body for UpdateMonitor for application/json ContentType.
+type UpdateMonitorJSONRequestBody = UpdateMonitorRequest
 
 // RemoveMonitorTagsJSONRequestBody defines body for RemoveMonitorTags for application/json ContentType.
 type RemoveMonitorTagsJSONRequestBody = RemoveTagsRequest
@@ -11996,6 +17858,18 @@ type CreateRoleJSONRequestBody = CreateRoleRequest
 
 // UpdateRoleJSONRequestBody defines body for UpdateRole for application/json ContentType.
 type UpdateRoleJSONRequestBody = UpdateRoleRequest
+
+// CreateSamlIdentityProviderJSONRequestBody defines body for CreateSamlIdentityProvider for application/json ContentType.
+type CreateSamlIdentityProviderJSONRequestBody = CreateSamlIdentityProviderRequest
+
+// UpdateSamlIdentityProviderJSONRequestBody defines body for UpdateSamlIdentityProvider for application/json ContentType.
+type UpdateSamlIdentityProviderJSONRequestBody = UpdateSamlIdentityProviderRequest
+
+// AddSamlRoleMappingJSONRequestBody defines body for AddSamlRoleMapping for application/json ContentType.
+type AddSamlRoleMappingJSONRequestBody = CreateSamlRoleMappingRequest
+
+// UpdateSamlRoleMappingJSONRequestBody defines body for UpdateSamlRoleMapping for application/json ContentType.
+type UpdateSamlRoleMappingJSONRequestBody = UpdateSamlRoleMappingRequest
 
 // CreateSpaceJSONRequestBody defines body for CreateSpace for application/json ContentType.
 type CreateSpaceJSONRequestBody = CreateSpaceRequest
@@ -12621,6 +18495,246 @@ func (a AwsBedrockConfig) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for AzureOpenAiConfig. Returns the specified
+// element and whether it was found
+func (a AzureOpenAiConfig) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for AzureOpenAiConfig
+func (a *AzureOpenAiConfig) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for AzureOpenAiConfig to handle AdditionalProperties
+func (a *AzureOpenAiConfig) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["base_url"]; found {
+		err = json.Unmarshal(raw, &a.BaseUrl)
+		if err != nil {
+			return fmt.Errorf("error reading 'base_url': %w", err)
+		}
+		delete(object, "base_url")
+	}
+
+	if raw, found := object["has_api_key"]; found {
+		err = json.Unmarshal(raw, &a.HasApiKey)
+		if err != nil {
+			return fmt.Errorf("error reading 'has_api_key': %w", err)
+		}
+		delete(object, "has_api_key")
+	}
+
+	if raw, found := object["header_names"]; found {
+		err = json.Unmarshal(raw, &a.HeaderNames)
+		if err != nil {
+			return fmt.Errorf("error reading 'header_names': %w", err)
+		}
+		delete(object, "header_names")
+	}
+
+	if raw, found := object["is_default_models_enabled"]; found {
+		err = json.Unmarshal(raw, &a.IsDefaultModelsEnabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_default_models_enabled': %w", err)
+		}
+		delete(object, "is_default_models_enabled")
+	}
+
+	if raw, found := object["is_function_calling_enabled"]; found {
+		err = json.Unmarshal(raw, &a.IsFunctionCallingEnabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_function_calling_enabled': %w", err)
+		}
+		delete(object, "is_function_calling_enabled")
+	}
+
+	if raw, found := object["model_names"]; found {
+		err = json.Unmarshal(raw, &a.ModelNames)
+		if err != nil {
+			return fmt.Errorf("error reading 'model_names': %w", err)
+		}
+		delete(object, "model_names")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for AzureOpenAiConfig to handle AdditionalProperties
+func (a AzureOpenAiConfig) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["base_url"], err = json.Marshal(a.BaseUrl)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'base_url': %w", err)
+	}
+
+	object["has_api_key"], err = json.Marshal(a.HasApiKey)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'has_api_key': %w", err)
+	}
+
+	if a.HeaderNames != nil {
+		object["header_names"], err = json.Marshal(a.HeaderNames)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'header_names': %w", err)
+		}
+	}
+
+	object["is_default_models_enabled"], err = json.Marshal(a.IsDefaultModelsEnabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_default_models_enabled': %w", err)
+	}
+
+	object["is_function_calling_enabled"], err = json.Marshal(a.IsFunctionCallingEnabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_function_calling_enabled': %w", err)
+	}
+
+	if a.ModelNames != nil {
+		object["model_names"], err = json.Marshal(a.ModelNames)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'model_names': %w", err)
+		}
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for CloudflareConfig. Returns the specified
+// element and whether it was found
+func (a CloudflareConfig) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for CloudflareConfig
+func (a *CloudflareConfig) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for CloudflareConfig to handle AdditionalProperties
+func (a *CloudflareConfig) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["account_id"]; found {
+		err = json.Unmarshal(raw, &a.AccountId)
+		if err != nil {
+			return fmt.Errorf("error reading 'account_id': %w", err)
+		}
+		delete(object, "account_id")
+	}
+
+	if raw, found := object["has_api_key"]; found {
+		err = json.Unmarshal(raw, &a.HasApiKey)
+		if err != nil {
+			return fmt.Errorf("error reading 'has_api_key': %w", err)
+		}
+		delete(object, "has_api_key")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for CloudflareConfig to handle AdditionalProperties
+func (a CloudflareConfig) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["account_id"], err = json.Marshal(a.AccountId)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'account_id': %w", err)
+	}
+
+	object["has_api_key"], err = json.Marshal(a.HasApiKey)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'has_api_key': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for CreateLlmConfig. Returns the specified
 // element and whether it was found
 func (a CreateLlmConfig) Get(fieldName string) (value interface{}, found bool) {
@@ -12677,6 +18791,14 @@ func (a *CustomConfig) UnmarshalJSON(b []byte) error {
 			return fmt.Errorf("error reading 'base_url': %w", err)
 		}
 		delete(object, "base_url")
+	}
+
+	if raw, found := object["client_certificate"]; found {
+		err = json.Unmarshal(raw, &a.ClientCertificate)
+		if err != nil {
+			return fmt.Errorf("error reading 'client_certificate': %w", err)
+		}
+		delete(object, "client_certificate")
 	}
 
 	if raw, found := object["has_api_key"]; found {
@@ -12754,6 +18876,11 @@ func (a CustomConfig) MarshalJSON() ([]byte, error) {
 	object["base_url"], err = json.Marshal(a.BaseUrl)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'base_url': %w", err)
+	}
+
+	object["client_certificate"], err = json.Marshal(a.ClientCertificate)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'client_certificate': %w", err)
 	}
 
 	object["has_api_key"], err = json.Marshal(a.HasApiKey)
@@ -12895,6 +19022,126 @@ func (a DatasetExample) MarshalJSON() ([]byte, error) {
 	object["updated_at"], err = json.Marshal(a.UpdatedAt)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'updated_at': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for DeepSeekConfig. Returns the specified
+// element and whether it was found
+func (a DeepSeekConfig) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for DeepSeekConfig
+func (a *DeepSeekConfig) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for DeepSeekConfig to handle AdditionalProperties
+func (a *DeepSeekConfig) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["has_api_key"]; found {
+		err = json.Unmarshal(raw, &a.HasApiKey)
+		if err != nil {
+			return fmt.Errorf("error reading 'has_api_key': %w", err)
+		}
+		delete(object, "has_api_key")
+	}
+
+	if raw, found := object["is_default_models_enabled"]; found {
+		err = json.Unmarshal(raw, &a.IsDefaultModelsEnabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_default_models_enabled': %w", err)
+		}
+		delete(object, "is_default_models_enabled")
+	}
+
+	if raw, found := object["is_function_calling_enabled"]; found {
+		err = json.Unmarshal(raw, &a.IsFunctionCallingEnabled)
+		if err != nil {
+			return fmt.Errorf("error reading 'is_function_calling_enabled': %w", err)
+		}
+		delete(object, "is_function_calling_enabled")
+	}
+
+	if raw, found := object["model_names"]; found {
+		err = json.Unmarshal(raw, &a.ModelNames)
+		if err != nil {
+			return fmt.Errorf("error reading 'model_names': %w", err)
+		}
+		delete(object, "model_names")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for DeepSeekConfig to handle AdditionalProperties
+func (a DeepSeekConfig) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["has_api_key"], err = json.Marshal(a.HasApiKey)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'has_api_key': %w", err)
+	}
+
+	object["is_default_models_enabled"], err = json.Marshal(a.IsDefaultModelsEnabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_default_models_enabled': %w", err)
+	}
+
+	object["is_function_calling_enabled"], err = json.Marshal(a.IsFunctionCallingEnabled)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'is_function_calling_enabled': %w", err)
+	}
+
+	if a.ModelNames != nil {
+		object["model_names"], err = json.Marshal(a.ModelNames)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'model_names': %w", err)
+		}
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -14305,6 +20552,85 @@ func (a OpenAiConfig) MarshalJSON() ([]byte, error) {
 	return json.Marshal(object)
 }
 
+// Getter for additional properties for PerplexityConfig. Returns the specified
+// element and whether it was found
+func (a PerplexityConfig) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for PerplexityConfig
+func (a *PerplexityConfig) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for PerplexityConfig to handle AdditionalProperties
+func (a *PerplexityConfig) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["has_api_key"]; found {
+		err = json.Unmarshal(raw, &a.HasApiKey)
+		if err != nil {
+			return fmt.Errorf("error reading 'has_api_key': %w", err)
+		}
+		delete(object, "has_api_key")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for PerplexityConfig to handle AdditionalProperties
+func (a PerplexityConfig) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["has_api_key"], err = json.Marshal(a.HasApiKey)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'has_api_key': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
 // Getter for additional properties for ProviderParams. Returns the specified
 // element and whether it was found
 func (a ProviderParams) Get(fieldName string) (value interface{}, found bool) {
@@ -14737,6 +21063,14 @@ func (a *TemplateEvaluationRunConfig) UnmarshalJSON(b []byte) error {
 		delete(object, "experiment_type")
 	}
 
+	if raw, found := object["input_modes"]; found {
+		err = json.Unmarshal(raw, &a.InputModes)
+		if err != nil {
+			return fmt.Errorf("error reading 'input_modes': %w", err)
+		}
+		delete(object, "input_modes")
+	}
+
 	if raw, found := object["invocation_parameters"]; found {
 		err = json.Unmarshal(raw, &a.InvocationParameters)
 		if err != nil {
@@ -14825,6 +21159,13 @@ func (a TemplateEvaluationRunConfig) MarshalJSON() ([]byte, error) {
 	object["experiment_type"], err = json.Marshal(a.ExperimentType)
 	if err != nil {
 		return nil, fmt.Errorf("error marshaling 'experiment_type': %w", err)
+	}
+
+	if a.InputModes != nil {
+		object["input_modes"], err = json.Marshal(a.InputModes)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'input_modes': %w", err)
+		}
 	}
 
 	if a.InvocationParameters != nil {
@@ -15057,6 +21398,85 @@ func (a ToolConfig) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'tools': %w", err)
 		}
+	}
+
+	for fieldName, field := range a.AdditionalProperties {
+		object[fieldName], err = json.Marshal(field)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling '%s': %w", fieldName, err)
+		}
+	}
+	return json.Marshal(object)
+}
+
+// Getter for additional properties for TypeSafeAiConfig. Returns the specified
+// element and whether it was found
+func (a TypeSafeAiConfig) Get(fieldName string) (value interface{}, found bool) {
+	if a.AdditionalProperties != nil {
+		value, found = a.AdditionalProperties[fieldName]
+	}
+	return
+}
+
+// Setter for additional properties for TypeSafeAiConfig
+func (a *TypeSafeAiConfig) Set(fieldName string, value interface{}) {
+	if a.AdditionalProperties == nil {
+		a.AdditionalProperties = make(map[string]interface{})
+	}
+	a.AdditionalProperties[fieldName] = value
+}
+
+// Override default JSON handling for TypeSafeAiConfig to handle AdditionalProperties
+func (a *TypeSafeAiConfig) UnmarshalJSON(b []byte) error {
+	object := make(map[string]json.RawMessage)
+	err := json.Unmarshal(b, &object)
+	if err != nil {
+		return err
+	}
+
+	if raw, found := object["has_api_key"]; found {
+		err = json.Unmarshal(raw, &a.HasApiKey)
+		if err != nil {
+			return fmt.Errorf("error reading 'has_api_key': %w", err)
+		}
+		delete(object, "has_api_key")
+	}
+
+	if raw, found := object["provider"]; found {
+		err = json.Unmarshal(raw, &a.Provider)
+		if err != nil {
+			return fmt.Errorf("error reading 'provider': %w", err)
+		}
+		delete(object, "provider")
+	}
+
+	if len(object) != 0 {
+		a.AdditionalProperties = make(map[string]interface{})
+		for fieldName, fieldBuf := range object {
+			var fieldVal interface{}
+			err := json.Unmarshal(fieldBuf, &fieldVal)
+			if err != nil {
+				return fmt.Errorf("error unmarshaling field %s: %w", fieldName, err)
+			}
+			a.AdditionalProperties[fieldName] = fieldVal
+		}
+	}
+	return nil
+}
+
+// Override default JSON handling for TypeSafeAiConfig to handle AdditionalProperties
+func (a TypeSafeAiConfig) MarshalJSON() ([]byte, error) {
+	var err error
+	object := make(map[string]json.RawMessage)
+
+	object["has_api_key"], err = json.Marshal(a.HasApiKey)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'has_api_key': %w", err)
+	}
+
+	object["provider"], err = json.Marshal(a.Provider)
+	if err != nil {
+		return nil, fmt.Errorf("error marshaling 'provider': %w", err)
 	}
 
 	for fieldName, field := range a.AdditionalProperties {
@@ -15790,6 +22210,95 @@ func (t BaselineConfig) MarshalJSON() ([]byte, error) {
 }
 
 func (t *BaselineConfig) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsModelBaselineConfigInput returns the union data inside the BaselineConfigInput as a ModelBaselineConfigInput
+func (t BaselineConfigInput) AsModelBaselineConfigInput() (ModelBaselineConfigInput, error) {
+	var body ModelBaselineConfigInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromModelBaselineConfigInput overwrites any union data inside the BaselineConfigInput as the provided ModelBaselineConfigInput
+func (t *BaselineConfigInput) FromModelBaselineConfigInput(v ModelBaselineConfigInput) error {
+	v.Type = "MODEL_BASELINE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeModelBaselineConfigInput performs a merge with any union data inside the BaselineConfigInput, using the provided ModelBaselineConfigInput
+func (t *BaselineConfigInput) MergeModelBaselineConfigInput(v ModelBaselineConfigInput) error {
+	v.Type = "MODEL_BASELINE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomBaselineConfigInput returns the union data inside the BaselineConfigInput as a CustomBaselineConfigInput
+func (t BaselineConfigInput) AsCustomBaselineConfigInput() (CustomBaselineConfigInput, error) {
+	var body CustomBaselineConfigInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomBaselineConfigInput overwrites any union data inside the BaselineConfigInput as the provided CustomBaselineConfigInput
+func (t *BaselineConfigInput) FromCustomBaselineConfigInput(v CustomBaselineConfigInput) error {
+	v.Type = "CUSTOM_BASELINE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCustomBaselineConfigInput performs a merge with any union data inside the BaselineConfigInput, using the provided CustomBaselineConfigInput
+func (t *BaselineConfigInput) MergeCustomBaselineConfigInput(v CustomBaselineConfigInput) error {
+	v.Type = "CUSTOM_BASELINE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t BaselineConfigInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t BaselineConfigInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "CUSTOM_BASELINE":
+		return t.AsCustomBaselineConfigInput()
+	case "MODEL_BASELINE":
+		return t.AsModelBaselineConfigInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t BaselineConfigInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *BaselineConfigInput) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -16553,6 +23062,215 @@ func (t *CreateCustomAuth) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsCreateLineChartWidgetRequest returns the union data inside the CreateDashboardWidgetRequest as a CreateLineChartWidgetRequest
+func (t CreateDashboardWidgetRequest) AsCreateLineChartWidgetRequest() (CreateLineChartWidgetRequest, error) {
+	var body CreateLineChartWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateLineChartWidgetRequest overwrites any union data inside the CreateDashboardWidgetRequest as the provided CreateLineChartWidgetRequest
+func (t *CreateDashboardWidgetRequest) FromCreateLineChartWidgetRequest(v CreateLineChartWidgetRequest) error {
+	v.Type = "LINE_CHART"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateLineChartWidgetRequest performs a merge with any union data inside the CreateDashboardWidgetRequest, using the provided CreateLineChartWidgetRequest
+func (t *CreateDashboardWidgetRequest) MergeCreateLineChartWidgetRequest(v CreateLineChartWidgetRequest) error {
+	v.Type = "LINE_CHART"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateBarChartWidgetRequest returns the union data inside the CreateDashboardWidgetRequest as a CreateBarChartWidgetRequest
+func (t CreateDashboardWidgetRequest) AsCreateBarChartWidgetRequest() (CreateBarChartWidgetRequest, error) {
+	var body CreateBarChartWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateBarChartWidgetRequest overwrites any union data inside the CreateDashboardWidgetRequest as the provided CreateBarChartWidgetRequest
+func (t *CreateDashboardWidgetRequest) FromCreateBarChartWidgetRequest(v CreateBarChartWidgetRequest) error {
+	v.Type = "BAR_CHART"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateBarChartWidgetRequest performs a merge with any union data inside the CreateDashboardWidgetRequest, using the provided CreateBarChartWidgetRequest
+func (t *CreateDashboardWidgetRequest) MergeCreateBarChartWidgetRequest(v CreateBarChartWidgetRequest) error {
+	v.Type = "BAR_CHART"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateStatisticWidgetRequest returns the union data inside the CreateDashboardWidgetRequest as a CreateStatisticWidgetRequest
+func (t CreateDashboardWidgetRequest) AsCreateStatisticWidgetRequest() (CreateStatisticWidgetRequest, error) {
+	var body CreateStatisticWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateStatisticWidgetRequest overwrites any union data inside the CreateDashboardWidgetRequest as the provided CreateStatisticWidgetRequest
+func (t *CreateDashboardWidgetRequest) FromCreateStatisticWidgetRequest(v CreateStatisticWidgetRequest) error {
+	v.Type = "STATISTIC"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateStatisticWidgetRequest performs a merge with any union data inside the CreateDashboardWidgetRequest, using the provided CreateStatisticWidgetRequest
+func (t *CreateDashboardWidgetRequest) MergeCreateStatisticWidgetRequest(v CreateStatisticWidgetRequest) error {
+	v.Type = "STATISTIC"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateTextWidgetRequest returns the union data inside the CreateDashboardWidgetRequest as a CreateTextWidgetRequest
+func (t CreateDashboardWidgetRequest) AsCreateTextWidgetRequest() (CreateTextWidgetRequest, error) {
+	var body CreateTextWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateTextWidgetRequest overwrites any union data inside the CreateDashboardWidgetRequest as the provided CreateTextWidgetRequest
+func (t *CreateDashboardWidgetRequest) FromCreateTextWidgetRequest(v CreateTextWidgetRequest) error {
+	v.Type = "TEXT"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateTextWidgetRequest performs a merge with any union data inside the CreateDashboardWidgetRequest, using the provided CreateTextWidgetRequest
+func (t *CreateDashboardWidgetRequest) MergeCreateTextWidgetRequest(v CreateTextWidgetRequest) error {
+	v.Type = "TEXT"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreatePivotTableWidgetRequest returns the union data inside the CreateDashboardWidgetRequest as a CreatePivotTableWidgetRequest
+func (t CreateDashboardWidgetRequest) AsCreatePivotTableWidgetRequest() (CreatePivotTableWidgetRequest, error) {
+	var body CreatePivotTableWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreatePivotTableWidgetRequest overwrites any union data inside the CreateDashboardWidgetRequest as the provided CreatePivotTableWidgetRequest
+func (t *CreateDashboardWidgetRequest) FromCreatePivotTableWidgetRequest(v CreatePivotTableWidgetRequest) error {
+	v.Type = "PIVOT_TABLE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreatePivotTableWidgetRequest performs a merge with any union data inside the CreateDashboardWidgetRequest, using the provided CreatePivotTableWidgetRequest
+func (t *CreateDashboardWidgetRequest) MergeCreatePivotTableWidgetRequest(v CreatePivotTableWidgetRequest) error {
+	v.Type = "PIVOT_TABLE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateExperimentChartWidgetRequest returns the union data inside the CreateDashboardWidgetRequest as a CreateExperimentChartWidgetRequest
+func (t CreateDashboardWidgetRequest) AsCreateExperimentChartWidgetRequest() (CreateExperimentChartWidgetRequest, error) {
+	var body CreateExperimentChartWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateExperimentChartWidgetRequest overwrites any union data inside the CreateDashboardWidgetRequest as the provided CreateExperimentChartWidgetRequest
+func (t *CreateDashboardWidgetRequest) FromCreateExperimentChartWidgetRequest(v CreateExperimentChartWidgetRequest) error {
+	v.Type = "EXPERIMENT_CHART"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateExperimentChartWidgetRequest performs a merge with any union data inside the CreateDashboardWidgetRequest, using the provided CreateExperimentChartWidgetRequest
+func (t *CreateDashboardWidgetRequest) MergeCreateExperimentChartWidgetRequest(v CreateExperimentChartWidgetRequest) error {
+	v.Type = "EXPERIMENT_CHART"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateDashboardWidgetRequest) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CreateDashboardWidgetRequest) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "BAR_CHART":
+		return t.AsCreateBarChartWidgetRequest()
+	case "EXPERIMENT_CHART":
+		return t.AsCreateExperimentChartWidgetRequest()
+	case "LINE_CHART":
+		return t.AsCreateLineChartWidgetRequest()
+	case "PIVOT_TABLE":
+		return t.AsCreatePivotTableWidgetRequest()
+	case "STATISTIC":
+		return t.AsCreateStatisticWidgetRequest()
+	case "TEXT":
+		return t.AsCreateTextWidgetRequest()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CreateDashboardWidgetRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateDashboardWidgetRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsCreateTemplateEvaluatorVersionRequest returns the union data inside the CreateEvaluatorVersionRequest as a CreateTemplateEvaluatorVersionRequest
 func (t CreateEvaluatorVersionRequest) AsCreateTemplateEvaluatorVersionRequest() (CreateTemplateEvaluatorVersionRequest, error) {
 	var body CreateTemplateEvaluatorVersionRequest
@@ -16621,6 +23339,32 @@ func (t *CreateEvaluatorVersionRequest) FromCreateRemoteEvaluatorVersionRequest(
 
 // MergeCreateRemoteEvaluatorVersionRequest performs a merge with any union data inside the CreateEvaluatorVersionRequest, using the provided CreateRemoteEvaluatorVersionRequest
 func (t *CreateEvaluatorVersionRequest) MergeCreateRemoteEvaluatorVersionRequest(v CreateRemoteEvaluatorVersionRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateDecisionJudgeEvaluatorVersionRequest returns the union data inside the CreateEvaluatorVersionRequest as a CreateDecisionJudgeEvaluatorVersionRequest
+func (t CreateEvaluatorVersionRequest) AsCreateDecisionJudgeEvaluatorVersionRequest() (CreateDecisionJudgeEvaluatorVersionRequest, error) {
+	var body CreateDecisionJudgeEvaluatorVersionRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateDecisionJudgeEvaluatorVersionRequest overwrites any union data inside the CreateEvaluatorVersionRequest as the provided CreateDecisionJudgeEvaluatorVersionRequest
+func (t *CreateEvaluatorVersionRequest) FromCreateDecisionJudgeEvaluatorVersionRequest(v CreateDecisionJudgeEvaluatorVersionRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateDecisionJudgeEvaluatorVersionRequest performs a merge with any union data inside the CreateEvaluatorVersionRequest, using the provided CreateDecisionJudgeEvaluatorVersionRequest
+func (t *CreateEvaluatorVersionRequest) MergeCreateDecisionJudgeEvaluatorVersionRequest(v CreateDecisionJudgeEvaluatorVersionRequest) error {
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17040,6 +23784,146 @@ func (t *CreateLlmConfig) MergeCreateTogetherAiConfig(v CreateTogetherAiConfig) 
 	return err
 }
 
+// AsCreateDeepSeekConfig returns the union data inside the CreateLlmConfig as a CreateDeepSeekConfig
+func (t CreateLlmConfig) AsCreateDeepSeekConfig() (CreateDeepSeekConfig, error) {
+	var body CreateDeepSeekConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateDeepSeekConfig overwrites any union data inside the CreateLlmConfig as the provided CreateDeepSeekConfig
+func (t *CreateLlmConfig) FromCreateDeepSeekConfig(v CreateDeepSeekConfig) error {
+	v.Provider = "DEEP_SEEK"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateDeepSeekConfig performs a merge with any union data inside the CreateLlmConfig, using the provided CreateDeepSeekConfig
+func (t *CreateLlmConfig) MergeCreateDeepSeekConfig(v CreateDeepSeekConfig) error {
+	v.Provider = "DEEP_SEEK"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateTypeSafeAiConfig returns the union data inside the CreateLlmConfig as a CreateTypeSafeAiConfig
+func (t CreateLlmConfig) AsCreateTypeSafeAiConfig() (CreateTypeSafeAiConfig, error) {
+	var body CreateTypeSafeAiConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateTypeSafeAiConfig overwrites any union data inside the CreateLlmConfig as the provided CreateTypeSafeAiConfig
+func (t *CreateLlmConfig) FromCreateTypeSafeAiConfig(v CreateTypeSafeAiConfig) error {
+	v.Provider = "TYPE_SAFE_AI"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateTypeSafeAiConfig performs a merge with any union data inside the CreateLlmConfig, using the provided CreateTypeSafeAiConfig
+func (t *CreateLlmConfig) MergeCreateTypeSafeAiConfig(v CreateTypeSafeAiConfig) error {
+	v.Provider = "TYPE_SAFE_AI"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreatePerplexityConfig returns the union data inside the CreateLlmConfig as a CreatePerplexityConfig
+func (t CreateLlmConfig) AsCreatePerplexityConfig() (CreatePerplexityConfig, error) {
+	var body CreatePerplexityConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreatePerplexityConfig overwrites any union data inside the CreateLlmConfig as the provided CreatePerplexityConfig
+func (t *CreateLlmConfig) FromCreatePerplexityConfig(v CreatePerplexityConfig) error {
+	v.Provider = "PERPLEXITY"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreatePerplexityConfig performs a merge with any union data inside the CreateLlmConfig, using the provided CreatePerplexityConfig
+func (t *CreateLlmConfig) MergeCreatePerplexityConfig(v CreatePerplexityConfig) error {
+	v.Provider = "PERPLEXITY"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateCloudflareConfig returns the union data inside the CreateLlmConfig as a CreateCloudflareConfig
+func (t CreateLlmConfig) AsCreateCloudflareConfig() (CreateCloudflareConfig, error) {
+	var body CreateCloudflareConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateCloudflareConfig overwrites any union data inside the CreateLlmConfig as the provided CreateCloudflareConfig
+func (t *CreateLlmConfig) FromCreateCloudflareConfig(v CreateCloudflareConfig) error {
+	v.Provider = "CLOUDFLARE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateCloudflareConfig performs a merge with any union data inside the CreateLlmConfig, using the provided CreateCloudflareConfig
+func (t *CreateLlmConfig) MergeCreateCloudflareConfig(v CreateCloudflareConfig) error {
+	v.Provider = "CLOUDFLARE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateAzureOpenAiConfig returns the union data inside the CreateLlmConfig as a CreateAzureOpenAiConfig
+func (t CreateLlmConfig) AsCreateAzureOpenAiConfig() (CreateAzureOpenAiConfig, error) {
+	var body CreateAzureOpenAiConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateAzureOpenAiConfig overwrites any union data inside the CreateLlmConfig as the provided CreateAzureOpenAiConfig
+func (t *CreateLlmConfig) FromCreateAzureOpenAiConfig(v CreateAzureOpenAiConfig) error {
+	v.Provider = "AZURE_OPEN_AI"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateAzureOpenAiConfig performs a merge with any union data inside the CreateLlmConfig, using the provided CreateAzureOpenAiConfig
+func (t *CreateLlmConfig) MergeCreateAzureOpenAiConfig(v CreateAzureOpenAiConfig) error {
+	v.Provider = "AZURE_OPEN_AI"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t CreateLlmConfig) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"provider"`
@@ -17058,8 +23942,14 @@ func (t CreateLlmConfig) ValueByDiscriminator() (interface{}, error) {
 		return t.AsCreateAnthropicConfig()
 	case "AWS_BEDROCK":
 		return t.AsCreateAwsBedrockConfig()
+	case "AZURE_OPEN_AI":
+		return t.AsCreateAzureOpenAiConfig()
+	case "CLOUDFLARE":
+		return t.AsCreateCloudflareConfig()
 	case "CUSTOM":
 		return t.AsCreateCustomConfig()
+	case "DEEP_SEEK":
+		return t.AsCreateDeepSeekConfig()
 	case "FIREWORKS":
 		return t.AsCreateFireworksConfig()
 	case "GEMINI":
@@ -17070,13 +23960,196 @@ func (t CreateLlmConfig) ValueByDiscriminator() (interface{}, error) {
 		return t.AsCreateNvidiaNimConfig()
 	case "OPEN_AI":
 		return t.AsCreateOpenAiConfig()
+	case "PERPLEXITY":
+		return t.AsCreatePerplexityConfig()
 	case "TOGETHER_AI":
 		return t.AsCreateTogetherAiConfig()
+	case "TYPE_SAFE_AI":
+		return t.AsCreateTypeSafeAiConfig()
 	case "VERTEX_AI":
 		return t.AsCreateVertexAiConfig()
 	default:
 		return nil, errors.New("unknown discriminator value: " + discriminator)
 	}
+}
+
+// AsCreateTracingMonitorRequest returns the union data inside the CreateMonitorRequest as a CreateTracingMonitorRequest
+func (t CreateMonitorRequest) AsCreateTracingMonitorRequest() (CreateTracingMonitorRequest, error) {
+	var body CreateTracingMonitorRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateTracingMonitorRequest overwrites any union data inside the CreateMonitorRequest as the provided CreateTracingMonitorRequest
+func (t *CreateMonitorRequest) FromCreateTracingMonitorRequest(v CreateTracingMonitorRequest) error {
+	v.Type = "TRACING"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateTracingMonitorRequest performs a merge with any union data inside the CreateMonitorRequest, using the provided CreateTracingMonitorRequest
+func (t *CreateMonitorRequest) MergeCreateTracingMonitorRequest(v CreateTracingMonitorRequest) error {
+	v.Type = "TRACING"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateDataQualityMonitorRequest returns the union data inside the CreateMonitorRequest as a CreateDataQualityMonitorRequest
+func (t CreateMonitorRequest) AsCreateDataQualityMonitorRequest() (CreateDataQualityMonitorRequest, error) {
+	var body CreateDataQualityMonitorRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateDataQualityMonitorRequest overwrites any union data inside the CreateMonitorRequest as the provided CreateDataQualityMonitorRequest
+func (t *CreateMonitorRequest) FromCreateDataQualityMonitorRequest(v CreateDataQualityMonitorRequest) error {
+	v.Type = "DATA_QUALITY"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateDataQualityMonitorRequest performs a merge with any union data inside the CreateMonitorRequest, using the provided CreateDataQualityMonitorRequest
+func (t *CreateMonitorRequest) MergeCreateDataQualityMonitorRequest(v CreateDataQualityMonitorRequest) error {
+	v.Type = "DATA_QUALITY"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreatePerformanceMonitorRequest returns the union data inside the CreateMonitorRequest as a CreatePerformanceMonitorRequest
+func (t CreateMonitorRequest) AsCreatePerformanceMonitorRequest() (CreatePerformanceMonitorRequest, error) {
+	var body CreatePerformanceMonitorRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreatePerformanceMonitorRequest overwrites any union data inside the CreateMonitorRequest as the provided CreatePerformanceMonitorRequest
+func (t *CreateMonitorRequest) FromCreatePerformanceMonitorRequest(v CreatePerformanceMonitorRequest) error {
+	v.Type = "PERFORMANCE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreatePerformanceMonitorRequest performs a merge with any union data inside the CreateMonitorRequest, using the provided CreatePerformanceMonitorRequest
+func (t *CreateMonitorRequest) MergeCreatePerformanceMonitorRequest(v CreatePerformanceMonitorRequest) error {
+	v.Type = "PERFORMANCE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateCustomMetricMonitorRequest returns the union data inside the CreateMonitorRequest as a CreateCustomMetricMonitorRequest
+func (t CreateMonitorRequest) AsCreateCustomMetricMonitorRequest() (CreateCustomMetricMonitorRequest, error) {
+	var body CreateCustomMetricMonitorRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateCustomMetricMonitorRequest overwrites any union data inside the CreateMonitorRequest as the provided CreateCustomMetricMonitorRequest
+func (t *CreateMonitorRequest) FromCreateCustomMetricMonitorRequest(v CreateCustomMetricMonitorRequest) error {
+	v.Type = "CUSTOM_METRIC"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateCustomMetricMonitorRequest performs a merge with any union data inside the CreateMonitorRequest, using the provided CreateCustomMetricMonitorRequest
+func (t *CreateMonitorRequest) MergeCreateCustomMetricMonitorRequest(v CreateCustomMetricMonitorRequest) error {
+	v.Type = "CUSTOM_METRIC"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateDriftMonitorRequest returns the union data inside the CreateMonitorRequest as a CreateDriftMonitorRequest
+func (t CreateMonitorRequest) AsCreateDriftMonitorRequest() (CreateDriftMonitorRequest, error) {
+	var body CreateDriftMonitorRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateDriftMonitorRequest overwrites any union data inside the CreateMonitorRequest as the provided CreateDriftMonitorRequest
+func (t *CreateMonitorRequest) FromCreateDriftMonitorRequest(v CreateDriftMonitorRequest) error {
+	v.Type = "DRIFT"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateDriftMonitorRequest performs a merge with any union data inside the CreateMonitorRequest, using the provided CreateDriftMonitorRequest
+func (t *CreateMonitorRequest) MergeCreateDriftMonitorRequest(v CreateDriftMonitorRequest) error {
+	v.Type = "DRIFT"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateMonitorRequest) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CreateMonitorRequest) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "CUSTOM_METRIC":
+		return t.AsCreateCustomMetricMonitorRequest()
+	case "DATA_QUALITY":
+		return t.AsCreateDataQualityMonitorRequest()
+	case "DRIFT":
+		return t.AsCreateDriftMonitorRequest()
+	case "PERFORMANCE":
+		return t.AsCreatePerformanceMonitorRequest()
+	case "TRACING":
+		return t.AsCreateTracingMonitorRequest()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CreateMonitorRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateMonitorRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
 }
 
 // AsCreateTemplateEvaluationTaskRequest returns the union data inside the CreateTaskRequest as a CreateTemplateEvaluationTaskRequest
@@ -17163,6 +24236,34 @@ func (t *CreateTaskRequest) MergeCreateRunExperimentTaskRequest(v CreateRunExper
 	return err
 }
 
+// AsCreateDecisionJudgeEvaluationTaskRequest returns the union data inside the CreateTaskRequest as a CreateDecisionJudgeEvaluationTaskRequest
+func (t CreateTaskRequest) AsCreateDecisionJudgeEvaluationTaskRequest() (CreateDecisionJudgeEvaluationTaskRequest, error) {
+	var body CreateDecisionJudgeEvaluationTaskRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateDecisionJudgeEvaluationTaskRequest overwrites any union data inside the CreateTaskRequest as the provided CreateDecisionJudgeEvaluationTaskRequest
+func (t *CreateTaskRequest) FromCreateDecisionJudgeEvaluationTaskRequest(v CreateDecisionJudgeEvaluationTaskRequest) error {
+	v.Type = "DECISION_JUDGE_EVALUATION"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateDecisionJudgeEvaluationTaskRequest performs a merge with any union data inside the CreateTaskRequest, using the provided CreateDecisionJudgeEvaluationTaskRequest
+func (t *CreateTaskRequest) MergeCreateDecisionJudgeEvaluationTaskRequest(v CreateDecisionJudgeEvaluationTaskRequest) error {
+	v.Type = "DECISION_JUDGE_EVALUATION"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t CreateTaskRequest) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -17179,6 +24280,8 @@ func (t CreateTaskRequest) ValueByDiscriminator() (interface{}, error) {
 	switch discriminator {
 	case "CODE_EVALUATION":
 		return t.AsCreateCodeEvaluationTaskRequest()
+	case "DECISION_JUDGE_EVALUATION":
+		return t.AsCreateDecisionJudgeEvaluationTaskRequest()
 	case "RUN_EXPERIMENT":
 		return t.AsCreateRunExperimentTaskRequest()
 	case "TEMPLATE_EVALUATION":
@@ -17194,6 +24297,95 @@ func (t CreateTaskRequest) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CreateTaskRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateDatasetColumnSourceField returns the union data inside the CreateWidgetSourceField as a CreateDatasetColumnSourceField
+func (t CreateWidgetSourceField) AsCreateDatasetColumnSourceField() (CreateDatasetColumnSourceField, error) {
+	var body CreateDatasetColumnSourceField
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateDatasetColumnSourceField overwrites any union data inside the CreateWidgetSourceField as the provided CreateDatasetColumnSourceField
+func (t *CreateWidgetSourceField) FromCreateDatasetColumnSourceField(v CreateDatasetColumnSourceField) error {
+	v.Kind = "DATASET_COLUMN"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateDatasetColumnSourceField performs a merge with any union data inside the CreateWidgetSourceField, using the provided CreateDatasetColumnSourceField
+func (t *CreateWidgetSourceField) MergeCreateDatasetColumnSourceField(v CreateDatasetColumnSourceField) error {
+	v.Kind = "DATASET_COLUMN"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateNestedJsonFieldSourceField returns the union data inside the CreateWidgetSourceField as a CreateNestedJsonFieldSourceField
+func (t CreateWidgetSourceField) AsCreateNestedJsonFieldSourceField() (CreateNestedJsonFieldSourceField, error) {
+	var body CreateNestedJsonFieldSourceField
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateNestedJsonFieldSourceField overwrites any union data inside the CreateWidgetSourceField as the provided CreateNestedJsonFieldSourceField
+func (t *CreateWidgetSourceField) FromCreateNestedJsonFieldSourceField(v CreateNestedJsonFieldSourceField) error {
+	v.Kind = "NESTED_JSON_FIELD"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateNestedJsonFieldSourceField performs a merge with any union data inside the CreateWidgetSourceField, using the provided CreateNestedJsonFieldSourceField
+func (t *CreateWidgetSourceField) MergeCreateNestedJsonFieldSourceField(v CreateNestedJsonFieldSourceField) error {
+	v.Kind = "NESTED_JSON_FIELD"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateWidgetSourceField) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CreateWidgetSourceField) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "DATASET_COLUMN":
+		return t.AsCreateDatasetColumnSourceField()
+	case "NESTED_JSON_FIELD":
+		return t.AsCreateNestedJsonFieldSourceField()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CreateWidgetSourceField) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateWidgetSourceField) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -17376,6 +24568,333 @@ func (t *CustomBaselineWindow) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsFixedCustomBaselineWindowInput returns the union data inside the CustomBaselineWindowInput as a FixedCustomBaselineWindowInput
+func (t CustomBaselineWindowInput) AsFixedCustomBaselineWindowInput() (FixedCustomBaselineWindowInput, error) {
+	var body FixedCustomBaselineWindowInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFixedCustomBaselineWindowInput overwrites any union data inside the CustomBaselineWindowInput as the provided FixedCustomBaselineWindowInput
+func (t *CustomBaselineWindowInput) FromFixedCustomBaselineWindowInput(v FixedCustomBaselineWindowInput) error {
+	v.Type = "FIXED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFixedCustomBaselineWindowInput performs a merge with any union data inside the CustomBaselineWindowInput, using the provided FixedCustomBaselineWindowInput
+func (t *CustomBaselineWindowInput) MergeFixedCustomBaselineWindowInput(v FixedCustomBaselineWindowInput) error {
+	v.Type = "FIXED"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsMovingCustomBaselineWindowInput returns the union data inside the CustomBaselineWindowInput as a MovingCustomBaselineWindowInput
+func (t CustomBaselineWindowInput) AsMovingCustomBaselineWindowInput() (MovingCustomBaselineWindowInput, error) {
+	var body MovingCustomBaselineWindowInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromMovingCustomBaselineWindowInput overwrites any union data inside the CustomBaselineWindowInput as the provided MovingCustomBaselineWindowInput
+func (t *CustomBaselineWindowInput) FromMovingCustomBaselineWindowInput(v MovingCustomBaselineWindowInput) error {
+	v.Type = "MOVING"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeMovingCustomBaselineWindowInput performs a merge with any union data inside the CustomBaselineWindowInput, using the provided MovingCustomBaselineWindowInput
+func (t *CustomBaselineWindowInput) MergeMovingCustomBaselineWindowInput(v MovingCustomBaselineWindowInput) error {
+	v.Type = "MOVING"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CustomBaselineWindowInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t CustomBaselineWindowInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "FIXED":
+		return t.AsFixedCustomBaselineWindowInput()
+	case "MOVING":
+		return t.AsMovingCustomBaselineWindowInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t CustomBaselineWindowInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CustomBaselineWindowInput) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDecisionJudgeBooleanQuestion returns the union data inside the DecisionJudgeQuestion as a DecisionJudgeBooleanQuestion
+func (t DecisionJudgeQuestion) AsDecisionJudgeBooleanQuestion() (DecisionJudgeBooleanQuestion, error) {
+	var body DecisionJudgeBooleanQuestion
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDecisionJudgeBooleanQuestion overwrites any union data inside the DecisionJudgeQuestion as the provided DecisionJudgeBooleanQuestion
+func (t *DecisionJudgeQuestion) FromDecisionJudgeBooleanQuestion(v DecisionJudgeBooleanQuestion) error {
+	v.Type = "BOOLEAN"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDecisionJudgeBooleanQuestion performs a merge with any union data inside the DecisionJudgeQuestion, using the provided DecisionJudgeBooleanQuestion
+func (t *DecisionJudgeQuestion) MergeDecisionJudgeBooleanQuestion(v DecisionJudgeBooleanQuestion) error {
+	v.Type = "BOOLEAN"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDecisionJudgeChoiceQuestion returns the union data inside the DecisionJudgeQuestion as a DecisionJudgeChoiceQuestion
+func (t DecisionJudgeQuestion) AsDecisionJudgeChoiceQuestion() (DecisionJudgeChoiceQuestion, error) {
+	var body DecisionJudgeChoiceQuestion
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDecisionJudgeChoiceQuestion overwrites any union data inside the DecisionJudgeQuestion as the provided DecisionJudgeChoiceQuestion
+func (t *DecisionJudgeQuestion) FromDecisionJudgeChoiceQuestion(v DecisionJudgeChoiceQuestion) error {
+	v.Type = "CHOICE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDecisionJudgeChoiceQuestion performs a merge with any union data inside the DecisionJudgeQuestion, using the provided DecisionJudgeChoiceQuestion
+func (t *DecisionJudgeQuestion) MergeDecisionJudgeChoiceQuestion(v DecisionJudgeChoiceQuestion) error {
+	v.Type = "CHOICE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDecisionJudgeScoreQuestion returns the union data inside the DecisionJudgeQuestion as a DecisionJudgeScoreQuestion
+func (t DecisionJudgeQuestion) AsDecisionJudgeScoreQuestion() (DecisionJudgeScoreQuestion, error) {
+	var body DecisionJudgeScoreQuestion
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDecisionJudgeScoreQuestion overwrites any union data inside the DecisionJudgeQuestion as the provided DecisionJudgeScoreQuestion
+func (t *DecisionJudgeQuestion) FromDecisionJudgeScoreQuestion(v DecisionJudgeScoreQuestion) error {
+	v.Type = "SCORE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDecisionJudgeScoreQuestion performs a merge with any union data inside the DecisionJudgeQuestion, using the provided DecisionJudgeScoreQuestion
+func (t *DecisionJudgeQuestion) MergeDecisionJudgeScoreQuestion(v DecisionJudgeScoreQuestion) error {
+	v.Type = "SCORE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DecisionJudgeQuestion) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t DecisionJudgeQuestion) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "BOOLEAN":
+		return t.AsDecisionJudgeBooleanQuestion()
+	case "CHOICE":
+		return t.AsDecisionJudgeChoiceQuestion()
+	case "SCORE":
+		return t.AsDecisionJudgeScoreQuestion()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t DecisionJudgeQuestion) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DecisionJudgeQuestion) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDecisionJudgeBooleanQuestionInput returns the union data inside the DecisionJudgeQuestionInput as a DecisionJudgeBooleanQuestionInput
+func (t DecisionJudgeQuestionInput) AsDecisionJudgeBooleanQuestionInput() (DecisionJudgeBooleanQuestionInput, error) {
+	var body DecisionJudgeBooleanQuestionInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDecisionJudgeBooleanQuestionInput overwrites any union data inside the DecisionJudgeQuestionInput as the provided DecisionJudgeBooleanQuestionInput
+func (t *DecisionJudgeQuestionInput) FromDecisionJudgeBooleanQuestionInput(v DecisionJudgeBooleanQuestionInput) error {
+	v.Type = "BOOLEAN"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDecisionJudgeBooleanQuestionInput performs a merge with any union data inside the DecisionJudgeQuestionInput, using the provided DecisionJudgeBooleanQuestionInput
+func (t *DecisionJudgeQuestionInput) MergeDecisionJudgeBooleanQuestionInput(v DecisionJudgeBooleanQuestionInput) error {
+	v.Type = "BOOLEAN"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDecisionJudgeChoiceQuestionInput returns the union data inside the DecisionJudgeQuestionInput as a DecisionJudgeChoiceQuestionInput
+func (t DecisionJudgeQuestionInput) AsDecisionJudgeChoiceQuestionInput() (DecisionJudgeChoiceQuestionInput, error) {
+	var body DecisionJudgeChoiceQuestionInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDecisionJudgeChoiceQuestionInput overwrites any union data inside the DecisionJudgeQuestionInput as the provided DecisionJudgeChoiceQuestionInput
+func (t *DecisionJudgeQuestionInput) FromDecisionJudgeChoiceQuestionInput(v DecisionJudgeChoiceQuestionInput) error {
+	v.Type = "CHOICE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDecisionJudgeChoiceQuestionInput performs a merge with any union data inside the DecisionJudgeQuestionInput, using the provided DecisionJudgeChoiceQuestionInput
+func (t *DecisionJudgeQuestionInput) MergeDecisionJudgeChoiceQuestionInput(v DecisionJudgeChoiceQuestionInput) error {
+	v.Type = "CHOICE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDecisionJudgeScoreQuestionInput returns the union data inside the DecisionJudgeQuestionInput as a DecisionJudgeScoreQuestionInput
+func (t DecisionJudgeQuestionInput) AsDecisionJudgeScoreQuestionInput() (DecisionJudgeScoreQuestionInput, error) {
+	var body DecisionJudgeScoreQuestionInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDecisionJudgeScoreQuestionInput overwrites any union data inside the DecisionJudgeQuestionInput as the provided DecisionJudgeScoreQuestionInput
+func (t *DecisionJudgeQuestionInput) FromDecisionJudgeScoreQuestionInput(v DecisionJudgeScoreQuestionInput) error {
+	v.Type = "SCORE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDecisionJudgeScoreQuestionInput performs a merge with any union data inside the DecisionJudgeQuestionInput, using the provided DecisionJudgeScoreQuestionInput
+func (t *DecisionJudgeQuestionInput) MergeDecisionJudgeScoreQuestionInput(v DecisionJudgeScoreQuestionInput) error {
+	v.Type = "SCORE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DecisionJudgeQuestionInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t DecisionJudgeQuestionInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "BOOLEAN":
+		return t.AsDecisionJudgeBooleanQuestionInput()
+	case "CHOICE":
+		return t.AsDecisionJudgeChoiceQuestionInput()
+	case "SCORE":
+		return t.AsDecisionJudgeScoreQuestionInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t DecisionJudgeQuestionInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DecisionJudgeQuestionInput) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsEvaluatorVersionTemplate returns the union data inside the EvaluatorVersion as a EvaluatorVersionTemplate
 func (t EvaluatorVersion) AsEvaluatorVersionTemplate() (EvaluatorVersionTemplate, error) {
 	var body EvaluatorVersionTemplate
@@ -17488,6 +25007,34 @@ func (t *EvaluatorVersion) MergeEvaluatorVersionRemote(v EvaluatorVersionRemote)
 	return err
 }
 
+// AsEvaluatorVersionDecisionJudge returns the union data inside the EvaluatorVersion as a EvaluatorVersionDecisionJudge
+func (t EvaluatorVersion) AsEvaluatorVersionDecisionJudge() (EvaluatorVersionDecisionJudge, error) {
+	var body EvaluatorVersionDecisionJudge
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEvaluatorVersionDecisionJudge overwrites any union data inside the EvaluatorVersion as the provided EvaluatorVersionDecisionJudge
+func (t *EvaluatorVersion) FromEvaluatorVersionDecisionJudge(v EvaluatorVersionDecisionJudge) error {
+	v.Type = "DECISION_JUDGE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEvaluatorVersionDecisionJudge performs a merge with any union data inside the EvaluatorVersion, using the provided EvaluatorVersionDecisionJudge
+func (t *EvaluatorVersion) MergeEvaluatorVersionDecisionJudge(v EvaluatorVersionDecisionJudge) error {
+	v.Type = "DECISION_JUDGE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t EvaluatorVersion) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"type"`
@@ -17504,6 +25051,8 @@ func (t EvaluatorVersion) ValueByDiscriminator() (interface{}, error) {
 	switch discriminator {
 	case "CODE":
 		return t.AsEvaluatorVersionCode()
+	case "DECISION_JUDGE":
+		return t.AsEvaluatorVersionDecisionJudge()
 	case "HARNESS":
 		return t.AsEvaluatorVersionHarness()
 	case "REMOTE":
@@ -17521,6 +25070,68 @@ func (t EvaluatorVersion) MarshalJSON() ([]byte, error) {
 }
 
 func (t *EvaluatorVersion) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsExperimentChartPlotCreateRequest0 returns the union data inside the ExperimentChartPlotCreateRequest as a ExperimentChartPlotCreateRequest0
+func (t ExperimentChartPlotCreateRequest) AsExperimentChartPlotCreateRequest0() (ExperimentChartPlotCreateRequest0, error) {
+	var body ExperimentChartPlotCreateRequest0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExperimentChartPlotCreateRequest0 overwrites any union data inside the ExperimentChartPlotCreateRequest as the provided ExperimentChartPlotCreateRequest0
+func (t *ExperimentChartPlotCreateRequest) FromExperimentChartPlotCreateRequest0(v ExperimentChartPlotCreateRequest0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExperimentChartPlotCreateRequest0 performs a merge with any union data inside the ExperimentChartPlotCreateRequest, using the provided ExperimentChartPlotCreateRequest0
+func (t *ExperimentChartPlotCreateRequest) MergeExperimentChartPlotCreateRequest0(v ExperimentChartPlotCreateRequest0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsExperimentChartPlotCreateRequest1 returns the union data inside the ExperimentChartPlotCreateRequest as a ExperimentChartPlotCreateRequest1
+func (t ExperimentChartPlotCreateRequest) AsExperimentChartPlotCreateRequest1() (ExperimentChartPlotCreateRequest1, error) {
+	var body ExperimentChartPlotCreateRequest1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExperimentChartPlotCreateRequest1 overwrites any union data inside the ExperimentChartPlotCreateRequest as the provided ExperimentChartPlotCreateRequest1
+func (t *ExperimentChartPlotCreateRequest) FromExperimentChartPlotCreateRequest1(v ExperimentChartPlotCreateRequest1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExperimentChartPlotCreateRequest1 performs a merge with any union data inside the ExperimentChartPlotCreateRequest, using the provided ExperimentChartPlotCreateRequest1
+func (t *ExperimentChartPlotCreateRequest) MergeExperimentChartPlotCreateRequest1(v ExperimentChartPlotCreateRequest1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ExperimentChartPlotCreateRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ExperimentChartPlotCreateRequest) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -17914,6 +25525,146 @@ func (t *LlmConfig) MergeTogetherAiConfig(v TogetherAiConfig) error {
 	return err
 }
 
+// AsDeepSeekConfig returns the union data inside the LlmConfig as a DeepSeekConfig
+func (t LlmConfig) AsDeepSeekConfig() (DeepSeekConfig, error) {
+	var body DeepSeekConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDeepSeekConfig overwrites any union data inside the LlmConfig as the provided DeepSeekConfig
+func (t *LlmConfig) FromDeepSeekConfig(v DeepSeekConfig) error {
+	v.Provider = "DEEP_SEEK"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDeepSeekConfig performs a merge with any union data inside the LlmConfig, using the provided DeepSeekConfig
+func (t *LlmConfig) MergeDeepSeekConfig(v DeepSeekConfig) error {
+	v.Provider = "DEEP_SEEK"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTypeSafeAiConfig returns the union data inside the LlmConfig as a TypeSafeAiConfig
+func (t LlmConfig) AsTypeSafeAiConfig() (TypeSafeAiConfig, error) {
+	var body TypeSafeAiConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTypeSafeAiConfig overwrites any union data inside the LlmConfig as the provided TypeSafeAiConfig
+func (t *LlmConfig) FromTypeSafeAiConfig(v TypeSafeAiConfig) error {
+	v.Provider = "TYPE_SAFE_AI"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTypeSafeAiConfig performs a merge with any union data inside the LlmConfig, using the provided TypeSafeAiConfig
+func (t *LlmConfig) MergeTypeSafeAiConfig(v TypeSafeAiConfig) error {
+	v.Provider = "TYPE_SAFE_AI"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPerplexityConfig returns the union data inside the LlmConfig as a PerplexityConfig
+func (t LlmConfig) AsPerplexityConfig() (PerplexityConfig, error) {
+	var body PerplexityConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPerplexityConfig overwrites any union data inside the LlmConfig as the provided PerplexityConfig
+func (t *LlmConfig) FromPerplexityConfig(v PerplexityConfig) error {
+	v.Provider = "PERPLEXITY"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePerplexityConfig performs a merge with any union data inside the LlmConfig, using the provided PerplexityConfig
+func (t *LlmConfig) MergePerplexityConfig(v PerplexityConfig) error {
+	v.Provider = "PERPLEXITY"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCloudflareConfig returns the union data inside the LlmConfig as a CloudflareConfig
+func (t LlmConfig) AsCloudflareConfig() (CloudflareConfig, error) {
+	var body CloudflareConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCloudflareConfig overwrites any union data inside the LlmConfig as the provided CloudflareConfig
+func (t *LlmConfig) FromCloudflareConfig(v CloudflareConfig) error {
+	v.Provider = "CLOUDFLARE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCloudflareConfig performs a merge with any union data inside the LlmConfig, using the provided CloudflareConfig
+func (t *LlmConfig) MergeCloudflareConfig(v CloudflareConfig) error {
+	v.Provider = "CLOUDFLARE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsAzureOpenAiConfig returns the union data inside the LlmConfig as a AzureOpenAiConfig
+func (t LlmConfig) AsAzureOpenAiConfig() (AzureOpenAiConfig, error) {
+	var body AzureOpenAiConfig
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromAzureOpenAiConfig overwrites any union data inside the LlmConfig as the provided AzureOpenAiConfig
+func (t *LlmConfig) FromAzureOpenAiConfig(v AzureOpenAiConfig) error {
+	v.Provider = "AZURE_OPEN_AI"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeAzureOpenAiConfig performs a merge with any union data inside the LlmConfig, using the provided AzureOpenAiConfig
+func (t *LlmConfig) MergeAzureOpenAiConfig(v AzureOpenAiConfig) error {
+	v.Provider = "AZURE_OPEN_AI"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t LlmConfig) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"provider"`
@@ -17932,8 +25683,14 @@ func (t LlmConfig) ValueByDiscriminator() (interface{}, error) {
 		return t.AsAnthropicConfig()
 	case "AWS_BEDROCK":
 		return t.AsAwsBedrockConfig()
+	case "AZURE_OPEN_AI":
+		return t.AsAzureOpenAiConfig()
+	case "CLOUDFLARE":
+		return t.AsCloudflareConfig()
 	case "CUSTOM":
 		return t.AsCustomConfig()
+	case "DEEP_SEEK":
+		return t.AsDeepSeekConfig()
 	case "FIREWORKS":
 		return t.AsFireworksConfig()
 	case "GEMINI":
@@ -17944,8 +25701,12 @@ func (t LlmConfig) ValueByDiscriminator() (interface{}, error) {
 		return t.AsNvidiaNimConfig()
 	case "OPEN_AI":
 		return t.AsOpenAiConfig()
+	case "PERPLEXITY":
+		return t.AsPerplexityConfig()
 	case "TOGETHER_AI":
 		return t.AsTogetherAiConfig()
+	case "TYPE_SAFE_AI":
+		return t.AsTypeSafeAiConfig()
 	case "VERTEX_AI":
 		return t.AsVertexAiConfig()
 	default:
@@ -18251,6 +26012,125 @@ func (t *NotificationConfig) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsEmailNotificationConfigInput returns the union data inside the NotificationConfigInput as a EmailNotificationConfigInput
+func (t NotificationConfigInput) AsEmailNotificationConfigInput() (EmailNotificationConfigInput, error) {
+	var body EmailNotificationConfigInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEmailNotificationConfigInput overwrites any union data inside the NotificationConfigInput as the provided EmailNotificationConfigInput
+func (t *NotificationConfigInput) FromEmailNotificationConfigInput(v EmailNotificationConfigInput) error {
+	v.Type = "EMAIL"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEmailNotificationConfigInput performs a merge with any union data inside the NotificationConfigInput, using the provided EmailNotificationConfigInput
+func (t *NotificationConfigInput) MergeEmailNotificationConfigInput(v EmailNotificationConfigInput) error {
+	v.Type = "EMAIL"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsIntegrationNotificationConfigInput returns the union data inside the NotificationConfigInput as a IntegrationNotificationConfigInput
+func (t NotificationConfigInput) AsIntegrationNotificationConfigInput() (IntegrationNotificationConfigInput, error) {
+	var body IntegrationNotificationConfigInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromIntegrationNotificationConfigInput overwrites any union data inside the NotificationConfigInput as the provided IntegrationNotificationConfigInput
+func (t *NotificationConfigInput) FromIntegrationNotificationConfigInput(v IntegrationNotificationConfigInput) error {
+	v.Type = "INTEGRATION"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeIntegrationNotificationConfigInput performs a merge with any union data inside the NotificationConfigInput, using the provided IntegrationNotificationConfigInput
+func (t *NotificationConfigInput) MergeIntegrationNotificationConfigInput(v IntegrationNotificationConfigInput) error {
+	v.Type = "INTEGRATION"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWebhookNotificationConfigInput returns the union data inside the NotificationConfigInput as a WebhookNotificationConfigInput
+func (t NotificationConfigInput) AsWebhookNotificationConfigInput() (WebhookNotificationConfigInput, error) {
+	var body WebhookNotificationConfigInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWebhookNotificationConfigInput overwrites any union data inside the NotificationConfigInput as the provided WebhookNotificationConfigInput
+func (t *NotificationConfigInput) FromWebhookNotificationConfigInput(v WebhookNotificationConfigInput) error {
+	v.Type = "WEBHOOK"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWebhookNotificationConfigInput performs a merge with any union data inside the NotificationConfigInput, using the provided WebhookNotificationConfigInput
+func (t *NotificationConfigInput) MergeWebhookNotificationConfigInput(v WebhookNotificationConfigInput) error {
+	v.Type = "WEBHOOK"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t NotificationConfigInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t NotificationConfigInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "EMAIL":
+		return t.AsEmailNotificationConfigInput()
+	case "INTEGRATION":
+		return t.AsIntegrationNotificationConfigInput()
+	case "WEBHOOK":
+		return t.AsWebhookNotificationConfigInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t NotificationConfigInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *NotificationConfigInput) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsOrganizationPredefinedRoleAssignment returns the union data inside the OrganizationRoleAssignment as a OrganizationPredefinedRoleAssignment
 func (t OrganizationRoleAssignment) AsOrganizationPredefinedRoleAssignment() (OrganizationPredefinedRoleAssignment, error) {
 	var body OrganizationPredefinedRoleAssignment
@@ -18485,6 +26365,34 @@ func (t *ProviderMetadata) MergeGcpProviderMetadata(v GcpProviderMetadata) error
 	return err
 }
 
+// AsCloudflareProviderMetadata returns the union data inside the ProviderMetadata as a CloudflareProviderMetadata
+func (t ProviderMetadata) AsCloudflareProviderMetadata() (CloudflareProviderMetadata, error) {
+	var body CloudflareProviderMetadata
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCloudflareProviderMetadata overwrites any union data inside the ProviderMetadata as the provided CloudflareProviderMetadata
+func (t *ProviderMetadata) FromCloudflareProviderMetadata(v CloudflareProviderMetadata) error {
+	v.Kind = "CLOUDFLARE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCloudflareProviderMetadata performs a merge with any union data inside the ProviderMetadata, using the provided CloudflareProviderMetadata
+func (t *ProviderMetadata) MergeCloudflareProviderMetadata(v CloudflareProviderMetadata) error {
+	v.Kind = "CLOUDFLARE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t ProviderMetadata) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"kind"`
@@ -18501,6 +26409,8 @@ func (t ProviderMetadata) ValueByDiscriminator() (interface{}, error) {
 	switch discriminator {
 	case "AWS":
 		return t.AsAwsProviderMetadata()
+	case "CLOUDFLARE":
+		return t.AsCloudflareProviderMetadata()
 	case "GCP":
 		return t.AsGcpProviderMetadata()
 	default:
@@ -18574,6 +26484,34 @@ func (t *ProviderMetadataRequest) MergeGcpProviderMetadataRequest(v GcpProviderM
 	return err
 }
 
+// AsCloudflareProviderMetadataRequest returns the union data inside the ProviderMetadataRequest as a CloudflareProviderMetadataRequest
+func (t ProviderMetadataRequest) AsCloudflareProviderMetadataRequest() (CloudflareProviderMetadataRequest, error) {
+	var body CloudflareProviderMetadataRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCloudflareProviderMetadataRequest overwrites any union data inside the ProviderMetadataRequest as the provided CloudflareProviderMetadataRequest
+func (t *ProviderMetadataRequest) FromCloudflareProviderMetadataRequest(v CloudflareProviderMetadataRequest) error {
+	v.Kind = "CLOUDFLARE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCloudflareProviderMetadataRequest performs a merge with any union data inside the ProviderMetadataRequest, using the provided CloudflareProviderMetadataRequest
+func (t *ProviderMetadataRequest) MergeCloudflareProviderMetadataRequest(v CloudflareProviderMetadataRequest) error {
+	v.Kind = "CLOUDFLARE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t ProviderMetadataRequest) Discriminator() (string, error) {
 	var discriminator struct {
 		Discriminator string `json:"kind"`
@@ -18590,6 +26528,8 @@ func (t ProviderMetadataRequest) ValueByDiscriminator() (interface{}, error) {
 	switch discriminator {
 	case "AWS":
 		return t.AsAwsProviderMetadataRequest()
+	case "CLOUDFLARE":
+		return t.AsCloudflareProviderMetadataRequest()
 	case "GCP":
 		return t.AsGcpProviderMetadataRequest()
 	default:
@@ -19358,6 +27298,155 @@ func (t *ThresholdConfig) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsManualSingleThresholdInput returns the union data inside the ThresholdConfigInput as a ManualSingleThresholdInput
+func (t ThresholdConfigInput) AsManualSingleThresholdInput() (ManualSingleThresholdInput, error) {
+	var body ManualSingleThresholdInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromManualSingleThresholdInput overwrites any union data inside the ThresholdConfigInput as the provided ManualSingleThresholdInput
+func (t *ThresholdConfigInput) FromManualSingleThresholdInput(v ManualSingleThresholdInput) error {
+	v.Type = "MANUAL_SINGLE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeManualSingleThresholdInput performs a merge with any union data inside the ThresholdConfigInput, using the provided ManualSingleThresholdInput
+func (t *ThresholdConfigInput) MergeManualSingleThresholdInput(v ManualSingleThresholdInput) error {
+	v.Type = "MANUAL_SINGLE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDynamicSingleThresholdInput returns the union data inside the ThresholdConfigInput as a DynamicSingleThresholdInput
+func (t ThresholdConfigInput) AsDynamicSingleThresholdInput() (DynamicSingleThresholdInput, error) {
+	var body DynamicSingleThresholdInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDynamicSingleThresholdInput overwrites any union data inside the ThresholdConfigInput as the provided DynamicSingleThresholdInput
+func (t *ThresholdConfigInput) FromDynamicSingleThresholdInput(v DynamicSingleThresholdInput) error {
+	v.Type = "DYNAMIC_SINGLE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDynamicSingleThresholdInput performs a merge with any union data inside the ThresholdConfigInput, using the provided DynamicSingleThresholdInput
+func (t *ThresholdConfigInput) MergeDynamicSingleThresholdInput(v DynamicSingleThresholdInput) error {
+	v.Type = "DYNAMIC_SINGLE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsManualRangeThresholdInput returns the union data inside the ThresholdConfigInput as a ManualRangeThresholdInput
+func (t ThresholdConfigInput) AsManualRangeThresholdInput() (ManualRangeThresholdInput, error) {
+	var body ManualRangeThresholdInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromManualRangeThresholdInput overwrites any union data inside the ThresholdConfigInput as the provided ManualRangeThresholdInput
+func (t *ThresholdConfigInput) FromManualRangeThresholdInput(v ManualRangeThresholdInput) error {
+	v.Type = "MANUAL_RANGE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeManualRangeThresholdInput performs a merge with any union data inside the ThresholdConfigInput, using the provided ManualRangeThresholdInput
+func (t *ThresholdConfigInput) MergeManualRangeThresholdInput(v ManualRangeThresholdInput) error {
+	v.Type = "MANUAL_RANGE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDynamicRangeThresholdInput returns the union data inside the ThresholdConfigInput as a DynamicRangeThresholdInput
+func (t ThresholdConfigInput) AsDynamicRangeThresholdInput() (DynamicRangeThresholdInput, error) {
+	var body DynamicRangeThresholdInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDynamicRangeThresholdInput overwrites any union data inside the ThresholdConfigInput as the provided DynamicRangeThresholdInput
+func (t *ThresholdConfigInput) FromDynamicRangeThresholdInput(v DynamicRangeThresholdInput) error {
+	v.Type = "DYNAMIC_RANGE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDynamicRangeThresholdInput performs a merge with any union data inside the ThresholdConfigInput, using the provided DynamicRangeThresholdInput
+func (t *ThresholdConfigInput) MergeDynamicRangeThresholdInput(v DynamicRangeThresholdInput) error {
+	v.Type = "DYNAMIC_RANGE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ThresholdConfigInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ThresholdConfigInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "DYNAMIC_RANGE":
+		return t.AsDynamicRangeThresholdInput()
+	case "DYNAMIC_SINGLE":
+		return t.AsDynamicSingleThresholdInput()
+	case "MANUAL_RANGE":
+		return t.AsManualRangeThresholdInput()
+	case "MANUAL_SINGLE":
+		return t.AsManualSingleThresholdInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ThresholdConfigInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ThresholdConfigInput) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsTriggerEvaluationTaskRunRequest returns the union data inside the TriggerTaskRunRequest as a TriggerEvaluationTaskRunRequest
 func (t TriggerTaskRunRequest) AsTriggerEvaluationTaskRunRequest() (TriggerEvaluationTaskRunRequest, error) {
 	var body TriggerEvaluationTaskRunRequest
@@ -19575,6 +27664,350 @@ func (t *UpdateAnnotationConfigRequest) UnmarshalJSON(b []byte) error {
 		}
 	}
 
+	return err
+}
+
+// AsUpdateModelBaselineConfigInput returns the union data inside the UpdateBaselineConfigInput as a UpdateModelBaselineConfigInput
+func (t UpdateBaselineConfigInput) AsUpdateModelBaselineConfigInput() (UpdateModelBaselineConfigInput, error) {
+	var body UpdateModelBaselineConfigInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateModelBaselineConfigInput overwrites any union data inside the UpdateBaselineConfigInput as the provided UpdateModelBaselineConfigInput
+func (t *UpdateBaselineConfigInput) FromUpdateModelBaselineConfigInput(v UpdateModelBaselineConfigInput) error {
+	v.Type = "MODEL_BASELINE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateModelBaselineConfigInput performs a merge with any union data inside the UpdateBaselineConfigInput, using the provided UpdateModelBaselineConfigInput
+func (t *UpdateBaselineConfigInput) MergeUpdateModelBaselineConfigInput(v UpdateModelBaselineConfigInput) error {
+	v.Type = "MODEL_BASELINE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateCustomBaselineConfigInput returns the union data inside the UpdateBaselineConfigInput as a UpdateCustomBaselineConfigInput
+func (t UpdateBaselineConfigInput) AsUpdateCustomBaselineConfigInput() (UpdateCustomBaselineConfigInput, error) {
+	var body UpdateCustomBaselineConfigInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateCustomBaselineConfigInput overwrites any union data inside the UpdateBaselineConfigInput as the provided UpdateCustomBaselineConfigInput
+func (t *UpdateBaselineConfigInput) FromUpdateCustomBaselineConfigInput(v UpdateCustomBaselineConfigInput) error {
+	v.Type = "CUSTOM_BASELINE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateCustomBaselineConfigInput performs a merge with any union data inside the UpdateBaselineConfigInput, using the provided UpdateCustomBaselineConfigInput
+func (t *UpdateBaselineConfigInput) MergeUpdateCustomBaselineConfigInput(v UpdateCustomBaselineConfigInput) error {
+	v.Type = "CUSTOM_BASELINE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateBaselineConfigInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpdateBaselineConfigInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "CUSTOM_BASELINE":
+		return t.AsUpdateCustomBaselineConfigInput()
+	case "MODEL_BASELINE":
+		return t.AsUpdateModelBaselineConfigInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpdateBaselineConfigInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateBaselineConfigInput) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateFixedCustomBaselineWindowInput returns the union data inside the UpdateCustomBaselineWindowInput as a UpdateFixedCustomBaselineWindowInput
+func (t UpdateCustomBaselineWindowInput) AsUpdateFixedCustomBaselineWindowInput() (UpdateFixedCustomBaselineWindowInput, error) {
+	var body UpdateFixedCustomBaselineWindowInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateFixedCustomBaselineWindowInput overwrites any union data inside the UpdateCustomBaselineWindowInput as the provided UpdateFixedCustomBaselineWindowInput
+func (t *UpdateCustomBaselineWindowInput) FromUpdateFixedCustomBaselineWindowInput(v UpdateFixedCustomBaselineWindowInput) error {
+	v.Type = "FIXED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateFixedCustomBaselineWindowInput performs a merge with any union data inside the UpdateCustomBaselineWindowInput, using the provided UpdateFixedCustomBaselineWindowInput
+func (t *UpdateCustomBaselineWindowInput) MergeUpdateFixedCustomBaselineWindowInput(v UpdateFixedCustomBaselineWindowInput) error {
+	v.Type = "FIXED"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateMovingCustomBaselineWindowInput returns the union data inside the UpdateCustomBaselineWindowInput as a UpdateMovingCustomBaselineWindowInput
+func (t UpdateCustomBaselineWindowInput) AsUpdateMovingCustomBaselineWindowInput() (UpdateMovingCustomBaselineWindowInput, error) {
+	var body UpdateMovingCustomBaselineWindowInput
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateMovingCustomBaselineWindowInput overwrites any union data inside the UpdateCustomBaselineWindowInput as the provided UpdateMovingCustomBaselineWindowInput
+func (t *UpdateCustomBaselineWindowInput) FromUpdateMovingCustomBaselineWindowInput(v UpdateMovingCustomBaselineWindowInput) error {
+	v.Type = "MOVING"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateMovingCustomBaselineWindowInput performs a merge with any union data inside the UpdateCustomBaselineWindowInput, using the provided UpdateMovingCustomBaselineWindowInput
+func (t *UpdateCustomBaselineWindowInput) MergeUpdateMovingCustomBaselineWindowInput(v UpdateMovingCustomBaselineWindowInput) error {
+	v.Type = "MOVING"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateCustomBaselineWindowInput) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t UpdateCustomBaselineWindowInput) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "FIXED":
+		return t.AsUpdateFixedCustomBaselineWindowInput()
+	case "MOVING":
+		return t.AsUpdateMovingCustomBaselineWindowInput()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t UpdateCustomBaselineWindowInput) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateCustomBaselineWindowInput) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsUpdateBarChartWidgetRequest returns the union data inside the UpdateDashboardWidgetRequest as a UpdateBarChartWidgetRequest
+func (t UpdateDashboardWidgetRequest) AsUpdateBarChartWidgetRequest() (UpdateBarChartWidgetRequest, error) {
+	var body UpdateBarChartWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateBarChartWidgetRequest overwrites any union data inside the UpdateDashboardWidgetRequest as the provided UpdateBarChartWidgetRequest
+func (t *UpdateDashboardWidgetRequest) FromUpdateBarChartWidgetRequest(v UpdateBarChartWidgetRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateBarChartWidgetRequest performs a merge with any union data inside the UpdateDashboardWidgetRequest, using the provided UpdateBarChartWidgetRequest
+func (t *UpdateDashboardWidgetRequest) MergeUpdateBarChartWidgetRequest(v UpdateBarChartWidgetRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateExperimentChartWidgetRequest returns the union data inside the UpdateDashboardWidgetRequest as a UpdateExperimentChartWidgetRequest
+func (t UpdateDashboardWidgetRequest) AsUpdateExperimentChartWidgetRequest() (UpdateExperimentChartWidgetRequest, error) {
+	var body UpdateExperimentChartWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateExperimentChartWidgetRequest overwrites any union data inside the UpdateDashboardWidgetRequest as the provided UpdateExperimentChartWidgetRequest
+func (t *UpdateDashboardWidgetRequest) FromUpdateExperimentChartWidgetRequest(v UpdateExperimentChartWidgetRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateExperimentChartWidgetRequest performs a merge with any union data inside the UpdateDashboardWidgetRequest, using the provided UpdateExperimentChartWidgetRequest
+func (t *UpdateDashboardWidgetRequest) MergeUpdateExperimentChartWidgetRequest(v UpdateExperimentChartWidgetRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateLineChartWidgetRequest returns the union data inside the UpdateDashboardWidgetRequest as a UpdateLineChartWidgetRequest
+func (t UpdateDashboardWidgetRequest) AsUpdateLineChartWidgetRequest() (UpdateLineChartWidgetRequest, error) {
+	var body UpdateLineChartWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateLineChartWidgetRequest overwrites any union data inside the UpdateDashboardWidgetRequest as the provided UpdateLineChartWidgetRequest
+func (t *UpdateDashboardWidgetRequest) FromUpdateLineChartWidgetRequest(v UpdateLineChartWidgetRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateLineChartWidgetRequest performs a merge with any union data inside the UpdateDashboardWidgetRequest, using the provided UpdateLineChartWidgetRequest
+func (t *UpdateDashboardWidgetRequest) MergeUpdateLineChartWidgetRequest(v UpdateLineChartWidgetRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdatePivotTableWidgetRequest returns the union data inside the UpdateDashboardWidgetRequest as a UpdatePivotTableWidgetRequest
+func (t UpdateDashboardWidgetRequest) AsUpdatePivotTableWidgetRequest() (UpdatePivotTableWidgetRequest, error) {
+	var body UpdatePivotTableWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdatePivotTableWidgetRequest overwrites any union data inside the UpdateDashboardWidgetRequest as the provided UpdatePivotTableWidgetRequest
+func (t *UpdateDashboardWidgetRequest) FromUpdatePivotTableWidgetRequest(v UpdatePivotTableWidgetRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdatePivotTableWidgetRequest performs a merge with any union data inside the UpdateDashboardWidgetRequest, using the provided UpdatePivotTableWidgetRequest
+func (t *UpdateDashboardWidgetRequest) MergeUpdatePivotTableWidgetRequest(v UpdatePivotTableWidgetRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateStatisticWidgetRequest returns the union data inside the UpdateDashboardWidgetRequest as a UpdateStatisticWidgetRequest
+func (t UpdateDashboardWidgetRequest) AsUpdateStatisticWidgetRequest() (UpdateStatisticWidgetRequest, error) {
+	var body UpdateStatisticWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateStatisticWidgetRequest overwrites any union data inside the UpdateDashboardWidgetRequest as the provided UpdateStatisticWidgetRequest
+func (t *UpdateDashboardWidgetRequest) FromUpdateStatisticWidgetRequest(v UpdateStatisticWidgetRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateStatisticWidgetRequest performs a merge with any union data inside the UpdateDashboardWidgetRequest, using the provided UpdateStatisticWidgetRequest
+func (t *UpdateDashboardWidgetRequest) MergeUpdateStatisticWidgetRequest(v UpdateStatisticWidgetRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsUpdateTextWidgetRequest returns the union data inside the UpdateDashboardWidgetRequest as a UpdateTextWidgetRequest
+func (t UpdateDashboardWidgetRequest) AsUpdateTextWidgetRequest() (UpdateTextWidgetRequest, error) {
+	var body UpdateTextWidgetRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromUpdateTextWidgetRequest overwrites any union data inside the UpdateDashboardWidgetRequest as the provided UpdateTextWidgetRequest
+func (t *UpdateDashboardWidgetRequest) FromUpdateTextWidgetRequest(v UpdateTextWidgetRequest) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeUpdateTextWidgetRequest performs a merge with any union data inside the UpdateDashboardWidgetRequest, using the provided UpdateTextWidgetRequest
+func (t *UpdateDashboardWidgetRequest) MergeUpdateTextWidgetRequest(v UpdateTextWidgetRequest) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t UpdateDashboardWidgetRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *UpdateDashboardWidgetRequest) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
 	return err
 }
 
@@ -19999,6 +28432,393 @@ func (t *UserRoleAssignmentRequest) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsLineChartWidget returns the union data inside the Widget as a LineChartWidget
+func (t Widget) AsLineChartWidget() (LineChartWidget, error) {
+	var body LineChartWidget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromLineChartWidget overwrites any union data inside the Widget as the provided LineChartWidget
+func (t *Widget) FromLineChartWidget(v LineChartWidget) error {
+	v.Type = "LINE_CHART"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeLineChartWidget performs a merge with any union data inside the Widget, using the provided LineChartWidget
+func (t *Widget) MergeLineChartWidget(v LineChartWidget) error {
+	v.Type = "LINE_CHART"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsBarChartWidget returns the union data inside the Widget as a BarChartWidget
+func (t Widget) AsBarChartWidget() (BarChartWidget, error) {
+	var body BarChartWidget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromBarChartWidget overwrites any union data inside the Widget as the provided BarChartWidget
+func (t *Widget) FromBarChartWidget(v BarChartWidget) error {
+	v.Type = "BAR_CHART"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeBarChartWidget performs a merge with any union data inside the Widget, using the provided BarChartWidget
+func (t *Widget) MergeBarChartWidget(v BarChartWidget) error {
+	v.Type = "BAR_CHART"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsStatisticWidget returns the union data inside the Widget as a StatisticWidget
+func (t Widget) AsStatisticWidget() (StatisticWidget, error) {
+	var body StatisticWidget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromStatisticWidget overwrites any union data inside the Widget as the provided StatisticWidget
+func (t *Widget) FromStatisticWidget(v StatisticWidget) error {
+	v.Type = "STATISTIC"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeStatisticWidget performs a merge with any union data inside the Widget, using the provided StatisticWidget
+func (t *Widget) MergeStatisticWidget(v StatisticWidget) error {
+	v.Type = "STATISTIC"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTextWidget returns the union data inside the Widget as a TextWidget
+func (t Widget) AsTextWidget() (TextWidget, error) {
+	var body TextWidget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTextWidget overwrites any union data inside the Widget as the provided TextWidget
+func (t *Widget) FromTextWidget(v TextWidget) error {
+	v.Type = "TEXT"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTextWidget performs a merge with any union data inside the Widget, using the provided TextWidget
+func (t *Widget) MergeTextWidget(v TextWidget) error {
+	v.Type = "TEXT"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPivotTableWidget returns the union data inside the Widget as a PivotTableWidget
+func (t Widget) AsPivotTableWidget() (PivotTableWidget, error) {
+	var body PivotTableWidget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPivotTableWidget overwrites any union data inside the Widget as the provided PivotTableWidget
+func (t *Widget) FromPivotTableWidget(v PivotTableWidget) error {
+	v.Type = "PIVOT_TABLE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePivotTableWidget performs a merge with any union data inside the Widget, using the provided PivotTableWidget
+func (t *Widget) MergePivotTableWidget(v PivotTableWidget) error {
+	v.Type = "PIVOT_TABLE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsExperimentChartWidget returns the union data inside the Widget as a ExperimentChartWidget
+func (t Widget) AsExperimentChartWidget() (ExperimentChartWidget, error) {
+	var body ExperimentChartWidget
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromExperimentChartWidget overwrites any union data inside the Widget as the provided ExperimentChartWidget
+func (t *Widget) FromExperimentChartWidget(v ExperimentChartWidget) error {
+	v.Type = "EXPERIMENT_CHART"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeExperimentChartWidget performs a merge with any union data inside the Widget, using the provided ExperimentChartWidget
+func (t *Widget) MergeExperimentChartWidget(v ExperimentChartWidget) error {
+	v.Type = "EXPERIMENT_CHART"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Widget) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t Widget) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "BAR_CHART":
+		return t.AsBarChartWidget()
+	case "EXPERIMENT_CHART":
+		return t.AsExperimentChartWidget()
+	case "LINE_CHART":
+		return t.AsLineChartWidget()
+	case "PIVOT_TABLE":
+		return t.AsPivotTableWidget()
+	case "STATISTIC":
+		return t.AsStatisticWidget()
+	case "TEXT":
+		return t.AsTextWidget()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t Widget) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *Widget) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWidgetPlotComparisonFixedReferenceValue returns the union data inside the WidgetPlotComparisonReferenceValue as a WidgetPlotComparisonFixedReferenceValue
+func (t WidgetPlotComparisonReferenceValue) AsWidgetPlotComparisonFixedReferenceValue() (WidgetPlotComparisonFixedReferenceValue, error) {
+	var body WidgetPlotComparisonFixedReferenceValue
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWidgetPlotComparisonFixedReferenceValue overwrites any union data inside the WidgetPlotComparisonReferenceValue as the provided WidgetPlotComparisonFixedReferenceValue
+func (t *WidgetPlotComparisonReferenceValue) FromWidgetPlotComparisonFixedReferenceValue(v WidgetPlotComparisonFixedReferenceValue) error {
+	v.Type = "FIXED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWidgetPlotComparisonFixedReferenceValue performs a merge with any union data inside the WidgetPlotComparisonReferenceValue, using the provided WidgetPlotComparisonFixedReferenceValue
+func (t *WidgetPlotComparisonReferenceValue) MergeWidgetPlotComparisonFixedReferenceValue(v WidgetPlotComparisonFixedReferenceValue) error {
+	v.Type = "FIXED"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWidgetPlotComparisonMovingReferenceValue returns the union data inside the WidgetPlotComparisonReferenceValue as a WidgetPlotComparisonMovingReferenceValue
+func (t WidgetPlotComparisonReferenceValue) AsWidgetPlotComparisonMovingReferenceValue() (WidgetPlotComparisonMovingReferenceValue, error) {
+	var body WidgetPlotComparisonMovingReferenceValue
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWidgetPlotComparisonMovingReferenceValue overwrites any union data inside the WidgetPlotComparisonReferenceValue as the provided WidgetPlotComparisonMovingReferenceValue
+func (t *WidgetPlotComparisonReferenceValue) FromWidgetPlotComparisonMovingReferenceValue(v WidgetPlotComparisonMovingReferenceValue) error {
+	v.Type = "MOVING"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWidgetPlotComparisonMovingReferenceValue performs a merge with any union data inside the WidgetPlotComparisonReferenceValue, using the provided WidgetPlotComparisonMovingReferenceValue
+func (t *WidgetPlotComparisonReferenceValue) MergeWidgetPlotComparisonMovingReferenceValue(v WidgetPlotComparisonMovingReferenceValue) error {
+	v.Type = "MOVING"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WidgetPlotComparisonReferenceValue) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t WidgetPlotComparisonReferenceValue) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "FIXED":
+		return t.AsWidgetPlotComparisonFixedReferenceValue()
+	case "MOVING":
+		return t.AsWidgetPlotComparisonMovingReferenceValue()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t WidgetPlotComparisonReferenceValue) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WidgetPlotComparisonReferenceValue) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDatasetColumnSourceField returns the union data inside the WidgetSourceField as a DatasetColumnSourceField
+func (t WidgetSourceField) AsDatasetColumnSourceField() (DatasetColumnSourceField, error) {
+	var body DatasetColumnSourceField
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDatasetColumnSourceField overwrites any union data inside the WidgetSourceField as the provided DatasetColumnSourceField
+func (t *WidgetSourceField) FromDatasetColumnSourceField(v DatasetColumnSourceField) error {
+	v.Kind = "DATASET_COLUMN"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDatasetColumnSourceField performs a merge with any union data inside the WidgetSourceField, using the provided DatasetColumnSourceField
+func (t *WidgetSourceField) MergeDatasetColumnSourceField(v DatasetColumnSourceField) error {
+	v.Kind = "DATASET_COLUMN"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsNestedJsonFieldSourceField returns the union data inside the WidgetSourceField as a NestedJsonFieldSourceField
+func (t WidgetSourceField) AsNestedJsonFieldSourceField() (NestedJsonFieldSourceField, error) {
+	var body NestedJsonFieldSourceField
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromNestedJsonFieldSourceField overwrites any union data inside the WidgetSourceField as the provided NestedJsonFieldSourceField
+func (t *WidgetSourceField) FromNestedJsonFieldSourceField(v NestedJsonFieldSourceField) error {
+	v.Kind = "NESTED_JSON_FIELD"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeNestedJsonFieldSourceField performs a merge with any union data inside the WidgetSourceField, using the provided NestedJsonFieldSourceField
+func (t *WidgetSourceField) MergeNestedJsonFieldSourceField(v NestedJsonFieldSourceField) error {
+	v.Kind = "NESTED_JSON_FIELD"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WidgetSourceField) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"kind"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t WidgetSourceField) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "DATASET_COLUMN":
+		return t.AsDatasetColumnSourceField()
+	case "NESTED_JSON_FIELD":
+		return t.AsNestedJsonFieldSourceField()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t WidgetSourceField) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WidgetSourceField) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // Override default JSON handling for AnnotationConfig to handle AdditionalProperties and union
 func (a *AnnotationConfig) UnmarshalJSON(b []byte) error {
 	err := a.union.UnmarshalJSON(b)
@@ -20291,6 +29111,25 @@ type ClientInterface interface {
 
 	UpdateAiIntegration(ctx context.Context, integrationId AiIntegrationIdPathParam, body UpdateAiIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListAlignmentTasks request
+	ListAlignmentTasks(ctx context.Context, params *ListAlignmentTasksParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAlignmentTaskWithBody request with any body
+	CreateAlignmentTaskWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateAlignmentTask(ctx context.Context, body CreateAlignmentTaskJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAlignmentTask request
+	GetAlignmentTask(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListAlignmentRuns request
+	ListAlignmentRuns(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, params *ListAlignmentRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateAlignmentRunWithBody request with any body
+	CreateAlignmentRunWithBody(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateAlignmentRun(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, body CreateAlignmentRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListAnnotationConfigs request
 	ListAnnotationConfigs(ctx context.Context, params *ListAnnotationConfigsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -20386,6 +29225,47 @@ type ClientInterface interface {
 
 	// ListAuditLogs request
 	ListAuditLogs(ctx context.Context, params *ListAuditLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListDashboards request
+	ListDashboards(ctx context.Context, params *ListDashboardsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateDashboardWithBody request with any body
+	CreateDashboardWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateDashboard(ctx context.Context, body CreateDashboardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteDashboard request
+	DeleteDashboard(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDashboard request
+	GetDashboard(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDashboardWithBody request with any body
+	UpdateDashboardWithBody(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateDashboard(ctx context.Context, dashboardId DashboardIdPathParam, body UpdateDashboardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListDashboardTags request
+	ListDashboardTags(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListDashboardWidgets request
+	ListDashboardWidgets(ctx context.Context, dashboardId DashboardIdPathParam, params *ListDashboardWidgetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateDashboardWidgetWithBody request with any body
+	CreateDashboardWidgetWithBody(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateDashboardWidget(ctx context.Context, dashboardId DashboardIdPathParam, body CreateDashboardWidgetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteDashboardWidget request
+	DeleteDashboardWidget(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetDashboardWidget request
+	GetDashboardWidget(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateDashboardWidgetWithBody request with any body
+	UpdateDashboardWidgetWithBody(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateDashboardWidget(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, body UpdateDashboardWidgetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListDatasets request
 	ListDatasets(ctx context.Context, params *ListDatasetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -20512,6 +29392,11 @@ type ClientInterface interface {
 	// GetExperiment request
 	GetExperiment(ctx context.Context, experimentId ExperimentIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DeleteExperimentRunsWithBody request with any body
+	DeleteExperimentRunsWithBody(ctx context.Context, experimentId ExperimentIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	DeleteExperimentRuns(ctx context.Context, experimentId ExperimentIdPathParam, body DeleteExperimentRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListExperimentRuns request
 	ListExperimentRuns(ctx context.Context, experimentId ExperimentIdPathParam, params *ListExperimentRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -20557,11 +29442,29 @@ type ClientInterface interface {
 
 	UpdateIntegration(ctx context.Context, integrationId IntegrationIdPathParam, body UpdateIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// TestIntegrationWithBody request with any body
+	TestIntegrationWithBody(ctx context.Context, integrationId IntegrationIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	TestIntegration(ctx context.Context, integrationId IntegrationIdPathParam, body TestIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListMonitors request
 	ListMonitors(ctx context.Context, params *ListMonitorsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CreateMonitorWithBody request with any body
+	CreateMonitorWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateMonitor(ctx context.Context, body CreateMonitorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteMonitor request
+	DeleteMonitor(ctx context.Context, monitorId MonitorIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetMonitor request
 	GetMonitor(ctx context.Context, monitorId MonitorIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateMonitorWithBody request with any body
+	UpdateMonitorWithBody(ctx context.Context, monitorId MonitorIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateMonitor(ctx context.Context, monitorId MonitorIdPathParam, body UpdateMonitorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// RemoveMonitorTagsWithBody request with any body
 	RemoveMonitorTagsWithBody(ctx context.Context, monitorId MonitorIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -20737,6 +29640,41 @@ type ClientInterface interface {
 	UpdateRoleWithBody(ctx context.Context, roleId RoleIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	UpdateRole(ctx context.Context, roleId RoleIdPathParam, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSamlIdentityProviders request
+	ListSamlIdentityProviders(ctx context.Context, params *ListSamlIdentityProvidersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CreateSamlIdentityProviderWithBody request with any body
+	CreateSamlIdentityProviderWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateSamlIdentityProvider(ctx context.Context, body CreateSamlIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteSamlIdentityProvider request
+	DeleteSamlIdentityProvider(ctx context.Context, idpId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSamlIdentityProvider request
+	GetSamlIdentityProvider(ctx context.Context, idpId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSamlIdentityProviderWithBody request with any body
+	UpdateSamlIdentityProviderWithBody(ctx context.Context, idpId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateSamlIdentityProvider(ctx context.Context, idpId string, body UpdateSamlIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSamlRoleMappings request
+	ListSamlRoleMappings(ctx context.Context, idpId string, params *ListSamlRoleMappingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AddSamlRoleMappingWithBody request with any body
+	AddSamlRoleMappingWithBody(ctx context.Context, idpId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AddSamlRoleMapping(ctx context.Context, idpId string, body AddSamlRoleMappingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// RemoveSamlRoleMapping request
+	RemoveSamlRoleMapping(ctx context.Context, idpId string, mappingId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateSamlRoleMappingWithBody request with any body
+	UpdateSamlRoleMappingWithBody(ctx context.Context, idpId string, mappingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateSamlRoleMapping(ctx context.Context, idpId string, mappingId string, body UpdateSamlRoleMappingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListSpaces request
 	ListSpaces(ctx context.Context, params *ListSpacesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -20970,6 +29908,90 @@ func (c *Client) UpdateAiIntegrationWithBody(ctx context.Context, integrationId 
 
 func (c *Client) UpdateAiIntegration(ctx context.Context, integrationId AiIntegrationIdPathParam, body UpdateAiIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateAiIntegrationRequest(c.Server, integrationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAlignmentTasks(ctx context.Context, params *ListAlignmentTasksParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAlignmentTasksRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAlignmentTaskWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAlignmentTaskRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAlignmentTask(ctx context.Context, body CreateAlignmentTaskJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAlignmentTaskRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetAlignmentTask(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAlignmentTaskRequest(c.Server, alignmentTaskId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListAlignmentRuns(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, params *ListAlignmentRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListAlignmentRunsRequest(c.Server, alignmentTaskId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAlignmentRunWithBody(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAlignmentRunRequestWithBody(c.Server, alignmentTaskId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateAlignmentRun(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, body CreateAlignmentRunJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateAlignmentRunRequest(c.Server, alignmentTaskId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -21402,6 +30424,186 @@ func (c *Client) RevokeApiKey(ctx context.Context, apiKeyId ApiKeyIdPathParam, r
 
 func (c *Client) ListAuditLogs(ctx context.Context, params *ListAuditLogsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListAuditLogsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListDashboards(ctx context.Context, params *ListDashboardsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDashboardsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateDashboardWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDashboardRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateDashboard(ctx context.Context, body CreateDashboardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDashboardRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteDashboard(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteDashboardRequest(c.Server, dashboardId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetDashboard(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDashboardRequest(c.Server, dashboardId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateDashboardWithBody(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDashboardRequestWithBody(c.Server, dashboardId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateDashboard(ctx context.Context, dashboardId DashboardIdPathParam, body UpdateDashboardJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDashboardRequest(c.Server, dashboardId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListDashboardTags(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDashboardTagsRequest(c.Server, dashboardId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListDashboardWidgets(ctx context.Context, dashboardId DashboardIdPathParam, params *ListDashboardWidgetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListDashboardWidgetsRequest(c.Server, dashboardId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateDashboardWidgetWithBody(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDashboardWidgetRequestWithBody(c.Server, dashboardId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateDashboardWidget(ctx context.Context, dashboardId DashboardIdPathParam, body CreateDashboardWidgetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateDashboardWidgetRequest(c.Server, dashboardId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteDashboardWidget(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteDashboardWidgetRequest(c.Server, dashboardId, widgetId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetDashboardWidget(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetDashboardWidgetRequest(c.Server, dashboardId, widgetId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateDashboardWidgetWithBody(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDashboardWidgetRequestWithBody(c.Server, dashboardId, widgetId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateDashboardWidget(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, body UpdateDashboardWidgetJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateDashboardWidgetRequest(c.Server, dashboardId, widgetId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -21976,6 +31178,30 @@ func (c *Client) GetExperiment(ctx context.Context, experimentId ExperimentIdPat
 	return c.Client.Do(req)
 }
 
+func (c *Client) DeleteExperimentRunsWithBody(ctx context.Context, experimentId ExperimentIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteExperimentRunsRequestWithBody(c.Server, experimentId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteExperimentRuns(ctx context.Context, experimentId ExperimentIdPathParam, body DeleteExperimentRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteExperimentRunsRequest(c.Server, experimentId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) ListExperimentRuns(ctx context.Context, experimentId ExperimentIdPathParam, params *ListExperimentRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListExperimentRunsRequest(c.Server, experimentId, params)
 	if err != nil {
@@ -22180,6 +31406,30 @@ func (c *Client) UpdateIntegration(ctx context.Context, integrationId Integratio
 	return c.Client.Do(req)
 }
 
+func (c *Client) TestIntegrationWithBody(ctx context.Context, integrationId IntegrationIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTestIntegrationRequestWithBody(c.Server, integrationId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) TestIntegration(ctx context.Context, integrationId IntegrationIdPathParam, body TestIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewTestIntegrationRequest(c.Server, integrationId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) ListMonitors(ctx context.Context, params *ListMonitorsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListMonitorsRequest(c.Server, params)
 	if err != nil {
@@ -22192,8 +31442,68 @@ func (c *Client) ListMonitors(ctx context.Context, params *ListMonitorsParams, r
 	return c.Client.Do(req)
 }
 
+func (c *Client) CreateMonitorWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMonitorRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateMonitor(ctx context.Context, body CreateMonitorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateMonitorRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteMonitor(ctx context.Context, monitorId MonitorIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteMonitorRequest(c.Server, monitorId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) GetMonitor(ctx context.Context, monitorId MonitorIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMonitorRequest(c.Server, monitorId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateMonitorWithBody(ctx context.Context, monitorId MonitorIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateMonitorRequestWithBody(c.Server, monitorId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateMonitor(ctx context.Context, monitorId MonitorIdPathParam, body UpdateMonitorJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateMonitorRequest(c.Server, monitorId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -22984,6 +32294,162 @@ func (c *Client) UpdateRole(ctx context.Context, roleId RoleIdPathParam, body Up
 	return c.Client.Do(req)
 }
 
+func (c *Client) ListSamlIdentityProviders(ctx context.Context, params *ListSamlIdentityProvidersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSamlIdentityProvidersRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateSamlIdentityProviderWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSamlIdentityProviderRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CreateSamlIdentityProvider(ctx context.Context, body CreateSamlIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateSamlIdentityProviderRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) DeleteSamlIdentityProvider(ctx context.Context, idpId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteSamlIdentityProviderRequest(c.Server, idpId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) GetSamlIdentityProvider(ctx context.Context, idpId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSamlIdentityProviderRequest(c.Server, idpId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateSamlIdentityProviderWithBody(ctx context.Context, idpId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSamlIdentityProviderRequestWithBody(c.Server, idpId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateSamlIdentityProvider(ctx context.Context, idpId string, body UpdateSamlIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSamlIdentityProviderRequest(c.Server, idpId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListSamlRoleMappings(ctx context.Context, idpId string, params *ListSamlRoleMappingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSamlRoleMappingsRequest(c.Server, idpId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AddSamlRoleMappingWithBody(ctx context.Context, idpId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddSamlRoleMappingRequestWithBody(c.Server, idpId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AddSamlRoleMapping(ctx context.Context, idpId string, body AddSamlRoleMappingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddSamlRoleMappingRequest(c.Server, idpId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) RemoveSamlRoleMapping(ctx context.Context, idpId string, mappingId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewRemoveSamlRoleMappingRequest(c.Server, idpId, mappingId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateSamlRoleMappingWithBody(ctx context.Context, idpId string, mappingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSamlRoleMappingRequestWithBody(c.Server, idpId, mappingId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) UpdateSamlRoleMapping(ctx context.Context, idpId string, mappingId string, body UpdateSamlRoleMappingJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateSamlRoleMappingRequest(c.Server, idpId, mappingId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) ListSpaces(ctx context.Context, params *ListSpacesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListSpacesRequest(c.Server, params)
 	if err != nil {
@@ -23744,6 +33210,18 @@ func NewListAiIntegrationsRequest(server string, params *ListAiIntegrationsParam
 
 		}
 
+		if params.Provider != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "provider", *params.Provider, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
@@ -23928,6 +33406,286 @@ func NewUpdateAiIntegrationRequestWithBody(server string, integrationId AiIntegr
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListAlignmentTasksRequest generates requests for ListAlignmentTasks
+func NewListAlignmentTasksRequest(server string, params *ListAlignmentTasksParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/alignment-tasks")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "dataset_id", params.DatasetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAlignmentTaskRequest calls the generic CreateAlignmentTask builder with application/json body
+func NewCreateAlignmentTaskRequest(server string, body CreateAlignmentTaskJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAlignmentTaskRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateAlignmentTaskRequestWithBody generates requests for CreateAlignmentTask with any type of body
+func NewCreateAlignmentTaskRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/alignment-tasks")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAlignmentTaskRequest generates requests for GetAlignmentTask
+func NewGetAlignmentTaskRequest(server string, alignmentTaskId AlignmentTaskIdPathParam) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "alignment_task_id", alignmentTaskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/alignment-tasks/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListAlignmentRunsRequest generates requests for ListAlignmentRuns
+func NewListAlignmentRunsRequest(server string, alignmentTaskId AlignmentTaskIdPathParam, params *ListAlignmentRunsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "alignment_task_id", alignmentTaskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/alignment-tasks/%s/runs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.EvaluatorId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "evaluator_id", *params.EvaluatorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateAlignmentRunRequest calls the generic CreateAlignmentRun builder with application/json body
+func NewCreateAlignmentRunRequest(server string, alignmentTaskId AlignmentTaskIdPathParam, body CreateAlignmentRunJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateAlignmentRunRequestWithBody(server, alignmentTaskId, "application/json", bodyReader)
+}
+
+// NewCreateAlignmentRunRequestWithBody generates requests for CreateAlignmentRun with any type of body
+func NewCreateAlignmentRunRequestWithBody(server string, alignmentTaskId AlignmentTaskIdPathParam, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "alignment_task_id", alignmentTaskId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/alignment-tasks/%s/runs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -25187,6 +34945,18 @@ func NewListAuditLogsRequest(server string, params *ListAuditLogsParams) (*http.
 
 		}
 
+		if params.OperationName != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "operation_name", *params.OperationName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "array", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.OperationType != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "operation_type", *params.OperationType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -25233,6 +35003,613 @@ func NewListAuditLogsRequest(server string, params *ListAuditLogsParams) (*http.
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewListDashboardsRequest generates requests for ListDashboards
+func NewListDashboardsRequest(server string, params *ListDashboardsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.SpaceId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "space_id", *params.SpaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SpaceName != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "space_name", *params.SpaceName, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Name != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "name", *params.Name, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "status", *params.Status, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SortColumn != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_column", *params.SortColumn, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SortDir != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sort_dir", *params.SortDir, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateDashboardRequest calls the generic CreateDashboard builder with application/json body
+func NewCreateDashboardRequest(server string, body CreateDashboardJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateDashboardRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateDashboardRequestWithBody generates requests for CreateDashboard with any type of body
+func NewCreateDashboardRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteDashboardRequest generates requests for DeleteDashboard
+func NewDeleteDashboardRequest(server string, dashboardId DashboardIdPathParam) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetDashboardRequest generates requests for GetDashboard
+func NewGetDashboardRequest(server string, dashboardId DashboardIdPathParam) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateDashboardRequest calls the generic UpdateDashboard builder with application/json body
+func NewUpdateDashboardRequest(server string, dashboardId DashboardIdPathParam, body UpdateDashboardJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateDashboardRequestWithBody(server, dashboardId, "application/json", bodyReader)
+}
+
+// NewUpdateDashboardRequestWithBody generates requests for UpdateDashboard with any type of body
+func NewUpdateDashboardRequestWithBody(server string, dashboardId DashboardIdPathParam, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListDashboardTagsRequest generates requests for ListDashboardTags
+func NewListDashboardTagsRequest(server string, dashboardId DashboardIdPathParam) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s/tags", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListDashboardWidgetsRequest generates requests for ListDashboardWidgets
+func NewListDashboardWidgetsRequest(server string, dashboardId DashboardIdPathParam, params *ListDashboardWidgetsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s/widgets", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CreationStatus != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "creation_status", *params.CreationStatus, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateDashboardWidgetRequest calls the generic CreateDashboardWidget builder with application/json body
+func NewCreateDashboardWidgetRequest(server string, dashboardId DashboardIdPathParam, body CreateDashboardWidgetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateDashboardWidgetRequestWithBody(server, dashboardId, "application/json", bodyReader)
+}
+
+// NewCreateDashboardWidgetRequestWithBody generates requests for CreateDashboardWidget with any type of body
+func NewCreateDashboardWidgetRequestWithBody(server string, dashboardId DashboardIdPathParam, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s/widgets", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteDashboardWidgetRequest generates requests for DeleteDashboardWidget
+func NewDeleteDashboardWidgetRequest(server string, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "widget_id", widgetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s/widgets/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetDashboardWidgetRequest generates requests for GetDashboardWidget
+func NewGetDashboardWidgetRequest(server string, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "widget_id", widgetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s/widgets/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateDashboardWidgetRequest calls the generic UpdateDashboardWidget builder with application/json body
+func NewUpdateDashboardWidgetRequest(server string, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, body UpdateDashboardWidgetJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateDashboardWidgetRequestWithBody(server, dashboardId, widgetId, "application/json", bodyReader)
+}
+
+// NewUpdateDashboardWidgetRequestWithBody generates requests for UpdateDashboardWidget with any type of body
+func NewUpdateDashboardWidgetRequestWithBody(server string, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "widget_id", widgetId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s/widgets/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -26121,6 +36498,18 @@ func NewListEvaluatorsRequest(server string, params *ListEvaluatorsParams) (*htt
 
 		}
 
+		if params.Type != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "type", *params.Type, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
@@ -26846,6 +37235,53 @@ func NewGetExperimentRequest(server string, experimentId ExperimentIdPathParam) 
 	return req, nil
 }
 
+// NewDeleteExperimentRunsRequest calls the generic DeleteExperimentRuns builder with application/json body
+func NewDeleteExperimentRunsRequest(server string, experimentId ExperimentIdPathParam, body DeleteExperimentRunsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDeleteExperimentRunsRequestWithBody(server, experimentId, "application/json", bodyReader)
+}
+
+// NewDeleteExperimentRunsRequestWithBody generates requests for DeleteExperimentRuns with any type of body
+func NewDeleteExperimentRunsRequestWithBody(server string, experimentId ExperimentIdPathParam, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "experiment_id", experimentId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/experiments/%s/runs", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListExperimentRunsRequest generates requests for ListExperimentRuns
 func NewListExperimentRunsRequest(server string, experimentId ExperimentIdPathParam, params *ListExperimentRunsParams) (*http.Request, error) {
 	var err error
@@ -27181,6 +37617,18 @@ func NewListIntegrationsRequest(server string, params *ListIntegrationsParams) (
 
 		}
 
+		if params.Provider != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "provider", *params.Provider, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.SpaceId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "space_id", *params.SpaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -27401,6 +37849,53 @@ func NewUpdateIntegrationRequestWithBody(server string, integrationId Integratio
 	}
 
 	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewTestIntegrationRequest calls the generic TestIntegration builder with application/json body
+func NewTestIntegrationRequest(server string, integrationId IntegrationIdPathParam, body TestIntegrationJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewTestIntegrationRequestWithBody(server, integrationId, "application/json", bodyReader)
+}
+
+// NewTestIntegrationRequestWithBody generates requests for TestIntegration with any type of body
+func NewTestIntegrationRequestWithBody(server string, integrationId IntegrationIdPathParam, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "integration_id", integrationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/integrations/%s/test", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
@@ -27644,6 +38139,80 @@ func NewListMonitorsRequest(server string, params *ListMonitorsParams) (*http.Re
 	return req, nil
 }
 
+// NewCreateMonitorRequest calls the generic CreateMonitor builder with application/json body
+func NewCreateMonitorRequest(server string, body CreateMonitorJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateMonitorRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateMonitorRequestWithBody generates requests for CreateMonitor with any type of body
+func NewCreateMonitorRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/monitors")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteMonitorRequest generates requests for DeleteMonitor
+func NewDeleteMonitorRequest(server string, monitorId MonitorIdPathParam) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "monitor_id", monitorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/monitors/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetMonitorRequest generates requests for GetMonitor
 func NewGetMonitorRequest(server string, monitorId MonitorIdPathParam) (*http.Request, error) {
 	var err error
@@ -27674,6 +38243,53 @@ func NewGetMonitorRequest(server string, monitorId MonitorIdPathParam) (*http.Re
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewUpdateMonitorRequest calls the generic UpdateMonitor builder with application/json body
+func NewUpdateMonitorRequest(server string, monitorId MonitorIdPathParam, body UpdateMonitorJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateMonitorRequestWithBody(server, monitorId, "application/json", bodyReader)
+}
+
+// NewUpdateMonitorRequestWithBody generates requests for UpdateMonitor with any type of body
+func NewUpdateMonitorRequestWithBody(server string, monitorId MonitorIdPathParam, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "monitor_id", monitorId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/monitors/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -29857,6 +40473,442 @@ func NewUpdateRoleRequestWithBody(server string, roleId RoleIdPathParam, content
 	return req, nil
 }
 
+// NewListSamlIdentityProvidersRequest generates requests for ListSamlIdentityProviders
+func NewListSamlIdentityProvidersRequest(server string, params *ListSamlIdentityProvidersParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCreateSamlIdentityProviderRequest calls the generic CreateSamlIdentityProvider builder with application/json body
+func NewCreateSamlIdentityProviderRequest(server string, body CreateSamlIdentityProviderJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateSamlIdentityProviderRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewCreateSamlIdentityProviderRequestWithBody generates requests for CreateSamlIdentityProvider with any type of body
+func NewCreateSamlIdentityProviderRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewDeleteSamlIdentityProviderRequest generates requests for DeleteSamlIdentityProvider
+func NewDeleteSamlIdentityProviderRequest(server string, idpId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "idp_id", idpId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetSamlIdentityProviderRequest generates requests for GetSamlIdentityProvider
+func NewGetSamlIdentityProviderRequest(server string, idpId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "idp_id", idpId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateSamlIdentityProviderRequest calls the generic UpdateSamlIdentityProvider builder with application/json body
+func NewUpdateSamlIdentityProviderRequest(server string, idpId string, body UpdateSamlIdentityProviderJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateSamlIdentityProviderRequestWithBody(server, idpId, "application/json", bodyReader)
+}
+
+// NewUpdateSamlIdentityProviderRequestWithBody generates requests for UpdateSamlIdentityProvider with any type of body
+func NewUpdateSamlIdentityProviderRequestWithBody(server string, idpId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "idp_id", idpId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewListSamlRoleMappingsRequest generates requests for ListSamlRoleMappings
+func NewListSamlRoleMappingsRequest(server string, idpId string, params *ListSamlRoleMappingsParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "idp_id", idpId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers/%s/role-mappings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAddSamlRoleMappingRequest calls the generic AddSamlRoleMapping builder with application/json body
+func NewAddSamlRoleMappingRequest(server string, idpId string, body AddSamlRoleMappingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddSamlRoleMappingRequestWithBody(server, idpId, "application/json", bodyReader)
+}
+
+// NewAddSamlRoleMappingRequestWithBody generates requests for AddSamlRoleMapping with any type of body
+func NewAddSamlRoleMappingRequestWithBody(server string, idpId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "idp_id", idpId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers/%s/role-mappings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewRemoveSamlRoleMappingRequest generates requests for RemoveSamlRoleMapping
+func NewRemoveSamlRoleMappingRequest(server string, idpId string, mappingId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "idp_id", idpId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "mapping_id", mappingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers/%s/role-mappings/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateSamlRoleMappingRequest calls the generic UpdateSamlRoleMapping builder with application/json body
+func NewUpdateSamlRoleMappingRequest(server string, idpId string, mappingId string, body UpdateSamlRoleMappingJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateSamlRoleMappingRequestWithBody(server, idpId, mappingId, "application/json", bodyReader)
+}
+
+// NewUpdateSamlRoleMappingRequestWithBody generates requests for UpdateSamlRoleMapping with any type of body
+func NewUpdateSamlRoleMappingRequestWithBody(server string, idpId string, mappingId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "idp_id", idpId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "mapping_id", mappingId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/saml-identity-providers/%s/role-mappings/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPatch, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewListSpacesRequest generates requests for ListSpaces
 func NewListSpacesRequest(server string, params *ListSpacesParams) (*http.Request, error) {
 	var err error
@@ -31967,6 +43019,25 @@ type ClientWithResponsesInterface interface {
 
 	UpdateAiIntegrationWithResponse(ctx context.Context, integrationId AiIntegrationIdPathParam, body UpdateAiIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAiIntegrationResp, error)
 
+	// ListAlignmentTasksWithResponse request
+	ListAlignmentTasksWithResponse(ctx context.Context, params *ListAlignmentTasksParams, reqEditors ...RequestEditorFn) (*ListAlignmentTasksResp, error)
+
+	// CreateAlignmentTaskWithBodyWithResponse request with any body
+	CreateAlignmentTaskWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAlignmentTaskResp, error)
+
+	CreateAlignmentTaskWithResponse(ctx context.Context, body CreateAlignmentTaskJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAlignmentTaskResp, error)
+
+	// GetAlignmentTaskWithResponse request
+	GetAlignmentTaskWithResponse(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, reqEditors ...RequestEditorFn) (*GetAlignmentTaskResp, error)
+
+	// ListAlignmentRunsWithResponse request
+	ListAlignmentRunsWithResponse(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, params *ListAlignmentRunsParams, reqEditors ...RequestEditorFn) (*ListAlignmentRunsResp, error)
+
+	// CreateAlignmentRunWithBodyWithResponse request with any body
+	CreateAlignmentRunWithBodyWithResponse(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAlignmentRunResp, error)
+
+	CreateAlignmentRunWithResponse(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, body CreateAlignmentRunJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAlignmentRunResp, error)
+
 	// ListAnnotationConfigsWithResponse request
 	ListAnnotationConfigsWithResponse(ctx context.Context, params *ListAnnotationConfigsParams, reqEditors ...RequestEditorFn) (*ListAnnotationConfigsResp, error)
 
@@ -32062,6 +43133,47 @@ type ClientWithResponsesInterface interface {
 
 	// ListAuditLogsWithResponse request
 	ListAuditLogsWithResponse(ctx context.Context, params *ListAuditLogsParams, reqEditors ...RequestEditorFn) (*ListAuditLogsResp, error)
+
+	// ListDashboardsWithResponse request
+	ListDashboardsWithResponse(ctx context.Context, params *ListDashboardsParams, reqEditors ...RequestEditorFn) (*ListDashboardsResp, error)
+
+	// CreateDashboardWithBodyWithResponse request with any body
+	CreateDashboardWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDashboardResp, error)
+
+	CreateDashboardWithResponse(ctx context.Context, body CreateDashboardJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDashboardResp, error)
+
+	// DeleteDashboardWithResponse request
+	DeleteDashboardWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*DeleteDashboardResp, error)
+
+	// GetDashboardWithResponse request
+	GetDashboardWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*GetDashboardResp, error)
+
+	// UpdateDashboardWithBodyWithResponse request with any body
+	UpdateDashboardWithBodyWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDashboardResp, error)
+
+	UpdateDashboardWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, body UpdateDashboardJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDashboardResp, error)
+
+	// ListDashboardTagsWithResponse request
+	ListDashboardTagsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*ListDashboardTagsResp, error)
+
+	// ListDashboardWidgetsWithResponse request
+	ListDashboardWidgetsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, params *ListDashboardWidgetsParams, reqEditors ...RequestEditorFn) (*ListDashboardWidgetsResp, error)
+
+	// CreateDashboardWidgetWithBodyWithResponse request with any body
+	CreateDashboardWidgetWithBodyWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDashboardWidgetResp, error)
+
+	CreateDashboardWidgetWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, body CreateDashboardWidgetJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDashboardWidgetResp, error)
+
+	// DeleteDashboardWidgetWithResponse request
+	DeleteDashboardWidgetWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, reqEditors ...RequestEditorFn) (*DeleteDashboardWidgetResp, error)
+
+	// GetDashboardWidgetWithResponse request
+	GetDashboardWidgetWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, reqEditors ...RequestEditorFn) (*GetDashboardWidgetResp, error)
+
+	// UpdateDashboardWidgetWithBodyWithResponse request with any body
+	UpdateDashboardWidgetWithBodyWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDashboardWidgetResp, error)
+
+	UpdateDashboardWidgetWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, body UpdateDashboardWidgetJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDashboardWidgetResp, error)
 
 	// ListDatasetsWithResponse request
 	ListDatasetsWithResponse(ctx context.Context, params *ListDatasetsParams, reqEditors ...RequestEditorFn) (*ListDatasetsResp, error)
@@ -32188,6 +43300,11 @@ type ClientWithResponsesInterface interface {
 	// GetExperimentWithResponse request
 	GetExperimentWithResponse(ctx context.Context, experimentId ExperimentIdPathParam, reqEditors ...RequestEditorFn) (*GetExperimentResp, error)
 
+	// DeleteExperimentRunsWithBodyWithResponse request with any body
+	DeleteExperimentRunsWithBodyWithResponse(ctx context.Context, experimentId ExperimentIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteExperimentRunsResp, error)
+
+	DeleteExperimentRunsWithResponse(ctx context.Context, experimentId ExperimentIdPathParam, body DeleteExperimentRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteExperimentRunsResp, error)
+
 	// ListExperimentRunsWithResponse request
 	ListExperimentRunsWithResponse(ctx context.Context, experimentId ExperimentIdPathParam, params *ListExperimentRunsParams, reqEditors ...RequestEditorFn) (*ListExperimentRunsResp, error)
 
@@ -32233,11 +43350,29 @@ type ClientWithResponsesInterface interface {
 
 	UpdateIntegrationWithResponse(ctx context.Context, integrationId IntegrationIdPathParam, body UpdateIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateIntegrationResp, error)
 
+	// TestIntegrationWithBodyWithResponse request with any body
+	TestIntegrationWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TestIntegrationResp, error)
+
+	TestIntegrationWithResponse(ctx context.Context, integrationId IntegrationIdPathParam, body TestIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*TestIntegrationResp, error)
+
 	// ListMonitorsWithResponse request
 	ListMonitorsWithResponse(ctx context.Context, params *ListMonitorsParams, reqEditors ...RequestEditorFn) (*ListMonitorsResp, error)
 
+	// CreateMonitorWithBodyWithResponse request with any body
+	CreateMonitorWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMonitorResp, error)
+
+	CreateMonitorWithResponse(ctx context.Context, body CreateMonitorJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMonitorResp, error)
+
+	// DeleteMonitorWithResponse request
+	DeleteMonitorWithResponse(ctx context.Context, monitorId MonitorIdPathParam, reqEditors ...RequestEditorFn) (*DeleteMonitorResp, error)
+
 	// GetMonitorWithResponse request
 	GetMonitorWithResponse(ctx context.Context, monitorId MonitorIdPathParam, reqEditors ...RequestEditorFn) (*GetMonitorResp, error)
+
+	// UpdateMonitorWithBodyWithResponse request with any body
+	UpdateMonitorWithBodyWithResponse(ctx context.Context, monitorId MonitorIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateMonitorResp, error)
+
+	UpdateMonitorWithResponse(ctx context.Context, monitorId MonitorIdPathParam, body UpdateMonitorJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateMonitorResp, error)
 
 	// RemoveMonitorTagsWithBodyWithResponse request with any body
 	RemoveMonitorTagsWithBodyWithResponse(ctx context.Context, monitorId MonitorIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*RemoveMonitorTagsResp, error)
@@ -32413,6 +43548,41 @@ type ClientWithResponsesInterface interface {
 	UpdateRoleWithBodyWithResponse(ctx context.Context, roleId RoleIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateRoleResp, error)
 
 	UpdateRoleWithResponse(ctx context.Context, roleId RoleIdPathParam, body UpdateRoleJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateRoleResp, error)
+
+	// ListSamlIdentityProvidersWithResponse request
+	ListSamlIdentityProvidersWithResponse(ctx context.Context, params *ListSamlIdentityProvidersParams, reqEditors ...RequestEditorFn) (*ListSamlIdentityProvidersResp, error)
+
+	// CreateSamlIdentityProviderWithBodyWithResponse request with any body
+	CreateSamlIdentityProviderWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSamlIdentityProviderResp, error)
+
+	CreateSamlIdentityProviderWithResponse(ctx context.Context, body CreateSamlIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSamlIdentityProviderResp, error)
+
+	// DeleteSamlIdentityProviderWithResponse request
+	DeleteSamlIdentityProviderWithResponse(ctx context.Context, idpId string, reqEditors ...RequestEditorFn) (*DeleteSamlIdentityProviderResp, error)
+
+	// GetSamlIdentityProviderWithResponse request
+	GetSamlIdentityProviderWithResponse(ctx context.Context, idpId string, reqEditors ...RequestEditorFn) (*GetSamlIdentityProviderResp, error)
+
+	// UpdateSamlIdentityProviderWithBodyWithResponse request with any body
+	UpdateSamlIdentityProviderWithBodyWithResponse(ctx context.Context, idpId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSamlIdentityProviderResp, error)
+
+	UpdateSamlIdentityProviderWithResponse(ctx context.Context, idpId string, body UpdateSamlIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSamlIdentityProviderResp, error)
+
+	// ListSamlRoleMappingsWithResponse request
+	ListSamlRoleMappingsWithResponse(ctx context.Context, idpId string, params *ListSamlRoleMappingsParams, reqEditors ...RequestEditorFn) (*ListSamlRoleMappingsResp, error)
+
+	// AddSamlRoleMappingWithBodyWithResponse request with any body
+	AddSamlRoleMappingWithBodyWithResponse(ctx context.Context, idpId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddSamlRoleMappingResp, error)
+
+	AddSamlRoleMappingWithResponse(ctx context.Context, idpId string, body AddSamlRoleMappingJSONRequestBody, reqEditors ...RequestEditorFn) (*AddSamlRoleMappingResp, error)
+
+	// RemoveSamlRoleMappingWithResponse request
+	RemoveSamlRoleMappingWithResponse(ctx context.Context, idpId string, mappingId string, reqEditors ...RequestEditorFn) (*RemoveSamlRoleMappingResp, error)
+
+	// UpdateSamlRoleMappingWithBodyWithResponse request with any body
+	UpdateSamlRoleMappingWithBodyWithResponse(ctx context.Context, idpId string, mappingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSamlRoleMappingResp, error)
+
+	UpdateSamlRoleMappingWithResponse(ctx context.Context, idpId string, mappingId string, body UpdateSamlRoleMappingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSamlRoleMappingResp, error)
 
 	// ListSpacesWithResponse request
 	ListSpacesWithResponse(ctx context.Context, params *ListSpacesParams, reqEditors ...RequestEditorFn) (*ListSpacesResp, error)
@@ -32749,6 +43919,181 @@ func (r UpdateAiIntegrationResp) ContentType() string {
 	return ""
 }
 
+type ListAlignmentTasksResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListAlignmentTasksResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAlignmentTasksResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAlignmentTasksResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAlignmentTasksResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAlignmentTaskResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ExistingAlignmentTask
+	JSON201                   *AlignmentTask
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAlignmentTaskResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAlignmentTaskResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAlignmentTaskResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAlignmentTaskResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *AlignmentTask
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAlignmentTaskResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAlignmentTaskResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAlignmentTaskResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListAlignmentRunsResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListAlignmentRunsResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListAlignmentRunsResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListAlignmentRunsResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListAlignmentRunsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateAlignmentRunResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON201                   *AlignmentRun
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateAlignmentRunResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateAlignmentRunResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateAlignmentRunResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListAnnotationConfigsResp struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -32933,6 +44278,7 @@ type ListAnnotationConfigTagsResp struct {
 	JSON200                   *ListTagsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -33359,6 +44705,7 @@ type ListAnnotationQueueTagsResp struct {
 	JSON200                   *ListTagsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -33464,7 +44811,7 @@ type CreateApiKeyResp struct {
 	JSON201                   *CreateApiKeyResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
-	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON403 *ForbiddenOrPlanUpgradeRequired
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON422 *UnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
@@ -33592,6 +44939,393 @@ func (r ListAuditLogsResp) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListAuditLogsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListDashboardsResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListDashboardsResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDashboardsResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDashboardsResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDashboardsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateDashboardResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON201                   *Dashboard
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateDashboardResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateDashboardResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateDashboardResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteDashboardResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteDashboardResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteDashboardResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteDashboardResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetDashboardResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *Dashboard
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDashboardResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDashboardResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDashboardResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateDashboardResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *Dashboard
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateDashboardResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateDashboardResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateDashboardResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListDashboardTagsResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListTagsResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDashboardTagsResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDashboardTagsResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDashboardTagsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListDashboardWidgetsResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListDashboardWidgetsResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListDashboardWidgetsResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListDashboardWidgetsResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListDashboardWidgetsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateDashboardWidgetResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON201                   *Widget
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateDashboardWidgetResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateDashboardWidgetResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateDashboardWidgetResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteDashboardWidgetResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteDashboardWidgetResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteDashboardWidgetResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteDashboardWidgetResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetDashboardWidgetResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *Widget
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r GetDashboardWidgetResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetDashboardWidgetResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetDashboardWidgetResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateDashboardWidgetResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *Widget
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateDashboardWidgetResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateDashboardWidgetResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateDashboardWidgetResp) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -34033,6 +45767,7 @@ type ListDatasetTagsResp struct {
 	JSON200                   *ListTagsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -34384,6 +46119,7 @@ type ListEvaluatorTagsResp struct {
 	JSON200                   *ListTagsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -34527,6 +46263,7 @@ type CreateEvaluatorVersionResp struct {
 	ApplicationproblemJSON401 *Unauthorized
 	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
 	ApplicationproblemJSON422 *UnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -34695,6 +46432,43 @@ func (r GetExperimentResp) ContentType() string {
 	return ""
 }
 
+type DeleteExperimentRunsResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *DeleteExperimentRunsResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+	ApplicationproblemJSON503 *DeleteExperimentRunsError
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteExperimentRunsResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteExperimentRunsResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteExperimentRunsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type ListExperimentRunsResp struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -34843,6 +46617,7 @@ type ListExperimentTagsResp struct {
 	JSON200                   *ListTagsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -34946,7 +46721,7 @@ type CreateIntegrationResp struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
 	JSON201                   *Integration
-	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON400 *IntegrationBadRequest
 	ApplicationproblemJSON401 *Unauthorized
 	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
@@ -35052,7 +46827,7 @@ type UpdateIntegrationResp struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
 	JSON200                   *Integration
-	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON400 *IntegrationBadRequest
 	ApplicationproblemJSON401 *Unauthorized
 	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
@@ -35079,6 +46854,42 @@ func (r UpdateIntegrationResp) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateIntegrationResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type TestIntegrationResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *TriggerIntegrationTestResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r TestIntegrationResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r TestIntegrationResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r TestIntegrationResp) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -35120,6 +46931,76 @@ func (r ListMonitorsResp) ContentType() string {
 	return ""
 }
 
+type CreateMonitorResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON201                   *Monitor
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *ForbiddenOrPlanUpgradeRequired
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateMonitorResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateMonitorResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateMonitorResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteMonitorResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteMonitorResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteMonitorResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteMonitorResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetMonitorResp struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -35148,6 +47029,43 @@ func (r GetMonitorResp) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetMonitorResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateMonitorResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *Monitor
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *ForbiddenOrPlanUpgradeRequired
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateMonitorResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateMonitorResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateMonitorResp) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -35196,6 +47114,7 @@ type ListMonitorTagsResp struct {
 	JSON200                   *ListTagsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -35722,6 +47641,7 @@ type ListProjectTagsResp struct {
 	JSON200                   *ListTagsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -36141,6 +48061,7 @@ type ListPromptTagsResp struct {
 	JSON200                   *ListTagsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -36282,6 +48203,7 @@ type ListResourceRestrictionsResp struct {
 	JSON200                   *ListResourceRestrictionsResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
 
@@ -36313,11 +48235,11 @@ type CreateResourceRestrictionResp struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
 	JSON200                   *ResourceRestriction
+	JSON201                   *ResourceRestriction
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
 	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
-	ApplicationproblemJSON422 *UnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
 
@@ -36725,6 +48647,330 @@ func (r UpdateRoleResp) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateRoleResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListSamlIdentityProvidersResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListSamlIdentityProvidersResponse
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListSamlIdentityProvidersResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListSamlIdentityProvidersResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListSamlIdentityProvidersResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type CreateSamlIdentityProviderResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON201                   *SamlIdentityProvider
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateSamlIdentityProviderResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateSamlIdentityProviderResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r CreateSamlIdentityProviderResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteSamlIdentityProviderResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteSamlIdentityProviderResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteSamlIdentityProviderResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteSamlIdentityProviderResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetSamlIdentityProviderResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *SamlIdentityProvider
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSamlIdentityProviderResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSamlIdentityProviderResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSamlIdentityProviderResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateSamlIdentityProviderResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *SamlIdentityProvider
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateSamlIdentityProviderResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateSamlIdentityProviderResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateSamlIdentityProviderResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListSamlRoleMappingsResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListSamlRoleMappingsResponse
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListSamlRoleMappingsResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListSamlRoleMappingsResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListSamlRoleMappingsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddSamlRoleMappingResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON201                   *SamlRoleMapping
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r AddSamlRoleMappingResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddSamlRoleMappingResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddSamlRoleMappingResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type RemoveSamlRoleMappingResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r RemoveSamlRoleMappingResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r RemoveSamlRoleMappingResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r RemoveSamlRoleMappingResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type UpdateSamlRoleMappingResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *SamlRoleMapping
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON409 *Conflict
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateSamlRoleMappingResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateSamlRoleMappingResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r UpdateSamlRoleMappingResp) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -37591,6 +49837,7 @@ type CreateUserResp struct {
 	ApplicationproblemJSON409 *Conflict
 	ApplicationproblemJSON422 *UnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
+	ApplicationproblemJSON503 *ServiceUnavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -37728,7 +49975,9 @@ type ResendUserInvitationResp struct {
 	ApplicationproblemJSON401 *Unauthorized
 	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
+	ApplicationproblemJSON503 *ServiceUnavailable
 }
 
 // Status returns HTTPResponse.Status
@@ -38238,6 +50487,67 @@ func (c *ClientWithResponses) UpdateAiIntegrationWithResponse(ctx context.Contex
 	return ParseUpdateAiIntegrationResp(rsp)
 }
 
+// ListAlignmentTasksWithResponse request returning *ListAlignmentTasksResp
+func (c *ClientWithResponses) ListAlignmentTasksWithResponse(ctx context.Context, params *ListAlignmentTasksParams, reqEditors ...RequestEditorFn) (*ListAlignmentTasksResp, error) {
+	rsp, err := c.ListAlignmentTasks(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAlignmentTasksResp(rsp)
+}
+
+// CreateAlignmentTaskWithBodyWithResponse request with arbitrary body returning *CreateAlignmentTaskResp
+func (c *ClientWithResponses) CreateAlignmentTaskWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAlignmentTaskResp, error) {
+	rsp, err := c.CreateAlignmentTaskWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAlignmentTaskResp(rsp)
+}
+
+func (c *ClientWithResponses) CreateAlignmentTaskWithResponse(ctx context.Context, body CreateAlignmentTaskJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAlignmentTaskResp, error) {
+	rsp, err := c.CreateAlignmentTask(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAlignmentTaskResp(rsp)
+}
+
+// GetAlignmentTaskWithResponse request returning *GetAlignmentTaskResp
+func (c *ClientWithResponses) GetAlignmentTaskWithResponse(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, reqEditors ...RequestEditorFn) (*GetAlignmentTaskResp, error) {
+	rsp, err := c.GetAlignmentTask(ctx, alignmentTaskId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAlignmentTaskResp(rsp)
+}
+
+// ListAlignmentRunsWithResponse request returning *ListAlignmentRunsResp
+func (c *ClientWithResponses) ListAlignmentRunsWithResponse(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, params *ListAlignmentRunsParams, reqEditors ...RequestEditorFn) (*ListAlignmentRunsResp, error) {
+	rsp, err := c.ListAlignmentRuns(ctx, alignmentTaskId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListAlignmentRunsResp(rsp)
+}
+
+// CreateAlignmentRunWithBodyWithResponse request with arbitrary body returning *CreateAlignmentRunResp
+func (c *ClientWithResponses) CreateAlignmentRunWithBodyWithResponse(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateAlignmentRunResp, error) {
+	rsp, err := c.CreateAlignmentRunWithBody(ctx, alignmentTaskId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAlignmentRunResp(rsp)
+}
+
+func (c *ClientWithResponses) CreateAlignmentRunWithResponse(ctx context.Context, alignmentTaskId AlignmentTaskIdPathParam, body CreateAlignmentRunJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateAlignmentRunResp, error) {
+	rsp, err := c.CreateAlignmentRun(ctx, alignmentTaskId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateAlignmentRunResp(rsp)
+}
+
 // ListAnnotationConfigsWithResponse request returning *ListAnnotationConfigsResp
 func (c *ClientWithResponses) ListAnnotationConfigsWithResponse(ctx context.Context, params *ListAnnotationConfigsParams, reqEditors ...RequestEditorFn) (*ListAnnotationConfigsResp, error) {
 	rsp, err := c.ListAnnotationConfigs(ctx, params, reqEditors...)
@@ -38548,6 +50858,137 @@ func (c *ClientWithResponses) ListAuditLogsWithResponse(ctx context.Context, par
 		return nil, err
 	}
 	return ParseListAuditLogsResp(rsp)
+}
+
+// ListDashboardsWithResponse request returning *ListDashboardsResp
+func (c *ClientWithResponses) ListDashboardsWithResponse(ctx context.Context, params *ListDashboardsParams, reqEditors ...RequestEditorFn) (*ListDashboardsResp, error) {
+	rsp, err := c.ListDashboards(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDashboardsResp(rsp)
+}
+
+// CreateDashboardWithBodyWithResponse request with arbitrary body returning *CreateDashboardResp
+func (c *ClientWithResponses) CreateDashboardWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDashboardResp, error) {
+	rsp, err := c.CreateDashboardWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDashboardResp(rsp)
+}
+
+func (c *ClientWithResponses) CreateDashboardWithResponse(ctx context.Context, body CreateDashboardJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDashboardResp, error) {
+	rsp, err := c.CreateDashboard(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDashboardResp(rsp)
+}
+
+// DeleteDashboardWithResponse request returning *DeleteDashboardResp
+func (c *ClientWithResponses) DeleteDashboardWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*DeleteDashboardResp, error) {
+	rsp, err := c.DeleteDashboard(ctx, dashboardId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteDashboardResp(rsp)
+}
+
+// GetDashboardWithResponse request returning *GetDashboardResp
+func (c *ClientWithResponses) GetDashboardWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*GetDashboardResp, error) {
+	rsp, err := c.GetDashboard(ctx, dashboardId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDashboardResp(rsp)
+}
+
+// UpdateDashboardWithBodyWithResponse request with arbitrary body returning *UpdateDashboardResp
+func (c *ClientWithResponses) UpdateDashboardWithBodyWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDashboardResp, error) {
+	rsp, err := c.UpdateDashboardWithBody(ctx, dashboardId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDashboardResp(rsp)
+}
+
+func (c *ClientWithResponses) UpdateDashboardWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, body UpdateDashboardJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDashboardResp, error) {
+	rsp, err := c.UpdateDashboard(ctx, dashboardId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDashboardResp(rsp)
+}
+
+// ListDashboardTagsWithResponse request returning *ListDashboardTagsResp
+func (c *ClientWithResponses) ListDashboardTagsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*ListDashboardTagsResp, error) {
+	rsp, err := c.ListDashboardTags(ctx, dashboardId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDashboardTagsResp(rsp)
+}
+
+// ListDashboardWidgetsWithResponse request returning *ListDashboardWidgetsResp
+func (c *ClientWithResponses) ListDashboardWidgetsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, params *ListDashboardWidgetsParams, reqEditors ...RequestEditorFn) (*ListDashboardWidgetsResp, error) {
+	rsp, err := c.ListDashboardWidgets(ctx, dashboardId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListDashboardWidgetsResp(rsp)
+}
+
+// CreateDashboardWidgetWithBodyWithResponse request with arbitrary body returning *CreateDashboardWidgetResp
+func (c *ClientWithResponses) CreateDashboardWidgetWithBodyWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateDashboardWidgetResp, error) {
+	rsp, err := c.CreateDashboardWidgetWithBody(ctx, dashboardId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDashboardWidgetResp(rsp)
+}
+
+func (c *ClientWithResponses) CreateDashboardWidgetWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, body CreateDashboardWidgetJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateDashboardWidgetResp, error) {
+	rsp, err := c.CreateDashboardWidget(ctx, dashboardId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateDashboardWidgetResp(rsp)
+}
+
+// DeleteDashboardWidgetWithResponse request returning *DeleteDashboardWidgetResp
+func (c *ClientWithResponses) DeleteDashboardWidgetWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, reqEditors ...RequestEditorFn) (*DeleteDashboardWidgetResp, error) {
+	rsp, err := c.DeleteDashboardWidget(ctx, dashboardId, widgetId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteDashboardWidgetResp(rsp)
+}
+
+// GetDashboardWidgetWithResponse request returning *GetDashboardWidgetResp
+func (c *ClientWithResponses) GetDashboardWidgetWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, reqEditors ...RequestEditorFn) (*GetDashboardWidgetResp, error) {
+	rsp, err := c.GetDashboardWidget(ctx, dashboardId, widgetId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetDashboardWidgetResp(rsp)
+}
+
+// UpdateDashboardWidgetWithBodyWithResponse request with arbitrary body returning *UpdateDashboardWidgetResp
+func (c *ClientWithResponses) UpdateDashboardWidgetWithBodyWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateDashboardWidgetResp, error) {
+	rsp, err := c.UpdateDashboardWidgetWithBody(ctx, dashboardId, widgetId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDashboardWidgetResp(rsp)
+}
+
+func (c *ClientWithResponses) UpdateDashboardWidgetWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, widgetId WidgetIdPathParam, body UpdateDashboardWidgetJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateDashboardWidgetResp, error) {
+	rsp, err := c.UpdateDashboardWidget(ctx, dashboardId, widgetId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateDashboardWidgetResp(rsp)
 }
 
 // ListDatasetsWithResponse request returning *ListDatasetsResp
@@ -38957,6 +51398,23 @@ func (c *ClientWithResponses) GetExperimentWithResponse(ctx context.Context, exp
 	return ParseGetExperimentResp(rsp)
 }
 
+// DeleteExperimentRunsWithBodyWithResponse request with arbitrary body returning *DeleteExperimentRunsResp
+func (c *ClientWithResponses) DeleteExperimentRunsWithBodyWithResponse(ctx context.Context, experimentId ExperimentIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteExperimentRunsResp, error) {
+	rsp, err := c.DeleteExperimentRunsWithBody(ctx, experimentId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteExperimentRunsResp(rsp)
+}
+
+func (c *ClientWithResponses) DeleteExperimentRunsWithResponse(ctx context.Context, experimentId ExperimentIdPathParam, body DeleteExperimentRunsJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteExperimentRunsResp, error) {
+	rsp, err := c.DeleteExperimentRuns(ctx, experimentId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteExperimentRunsResp(rsp)
+}
+
 // ListExperimentRunsWithResponse request returning *ListExperimentRunsResp
 func (c *ClientWithResponses) ListExperimentRunsWithResponse(ctx context.Context, experimentId ExperimentIdPathParam, params *ListExperimentRunsParams, reqEditors ...RequestEditorFn) (*ListExperimentRunsResp, error) {
 	rsp, err := c.ListExperimentRuns(ctx, experimentId, params, reqEditors...)
@@ -39104,6 +51562,23 @@ func (c *ClientWithResponses) UpdateIntegrationWithResponse(ctx context.Context,
 	return ParseUpdateIntegrationResp(rsp)
 }
 
+// TestIntegrationWithBodyWithResponse request with arbitrary body returning *TestIntegrationResp
+func (c *ClientWithResponses) TestIntegrationWithBodyWithResponse(ctx context.Context, integrationId IntegrationIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*TestIntegrationResp, error) {
+	rsp, err := c.TestIntegrationWithBody(ctx, integrationId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTestIntegrationResp(rsp)
+}
+
+func (c *ClientWithResponses) TestIntegrationWithResponse(ctx context.Context, integrationId IntegrationIdPathParam, body TestIntegrationJSONRequestBody, reqEditors ...RequestEditorFn) (*TestIntegrationResp, error) {
+	rsp, err := c.TestIntegration(ctx, integrationId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseTestIntegrationResp(rsp)
+}
+
 // ListMonitorsWithResponse request returning *ListMonitorsResp
 func (c *ClientWithResponses) ListMonitorsWithResponse(ctx context.Context, params *ListMonitorsParams, reqEditors ...RequestEditorFn) (*ListMonitorsResp, error) {
 	rsp, err := c.ListMonitors(ctx, params, reqEditors...)
@@ -39113,6 +51588,32 @@ func (c *ClientWithResponses) ListMonitorsWithResponse(ctx context.Context, para
 	return ParseListMonitorsResp(rsp)
 }
 
+// CreateMonitorWithBodyWithResponse request with arbitrary body returning *CreateMonitorResp
+func (c *ClientWithResponses) CreateMonitorWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateMonitorResp, error) {
+	rsp, err := c.CreateMonitorWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMonitorResp(rsp)
+}
+
+func (c *ClientWithResponses) CreateMonitorWithResponse(ctx context.Context, body CreateMonitorJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateMonitorResp, error) {
+	rsp, err := c.CreateMonitor(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateMonitorResp(rsp)
+}
+
+// DeleteMonitorWithResponse request returning *DeleteMonitorResp
+func (c *ClientWithResponses) DeleteMonitorWithResponse(ctx context.Context, monitorId MonitorIdPathParam, reqEditors ...RequestEditorFn) (*DeleteMonitorResp, error) {
+	rsp, err := c.DeleteMonitor(ctx, monitorId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteMonitorResp(rsp)
+}
+
 // GetMonitorWithResponse request returning *GetMonitorResp
 func (c *ClientWithResponses) GetMonitorWithResponse(ctx context.Context, monitorId MonitorIdPathParam, reqEditors ...RequestEditorFn) (*GetMonitorResp, error) {
 	rsp, err := c.GetMonitor(ctx, monitorId, reqEditors...)
@@ -39120,6 +51621,23 @@ func (c *ClientWithResponses) GetMonitorWithResponse(ctx context.Context, monito
 		return nil, err
 	}
 	return ParseGetMonitorResp(rsp)
+}
+
+// UpdateMonitorWithBodyWithResponse request with arbitrary body returning *UpdateMonitorResp
+func (c *ClientWithResponses) UpdateMonitorWithBodyWithResponse(ctx context.Context, monitorId MonitorIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateMonitorResp, error) {
+	rsp, err := c.UpdateMonitorWithBody(ctx, monitorId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateMonitorResp(rsp)
+}
+
+func (c *ClientWithResponses) UpdateMonitorWithResponse(ctx context.Context, monitorId MonitorIdPathParam, body UpdateMonitorJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateMonitorResp, error) {
+	rsp, err := c.UpdateMonitor(ctx, monitorId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateMonitorResp(rsp)
 }
 
 // RemoveMonitorTagsWithBodyWithResponse request with arbitrary body returning *RemoveMonitorTagsResp
@@ -39685,6 +52203,119 @@ func (c *ClientWithResponses) UpdateRoleWithResponse(ctx context.Context, roleId
 		return nil, err
 	}
 	return ParseUpdateRoleResp(rsp)
+}
+
+// ListSamlIdentityProvidersWithResponse request returning *ListSamlIdentityProvidersResp
+func (c *ClientWithResponses) ListSamlIdentityProvidersWithResponse(ctx context.Context, params *ListSamlIdentityProvidersParams, reqEditors ...RequestEditorFn) (*ListSamlIdentityProvidersResp, error) {
+	rsp, err := c.ListSamlIdentityProviders(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListSamlIdentityProvidersResp(rsp)
+}
+
+// CreateSamlIdentityProviderWithBodyWithResponse request with arbitrary body returning *CreateSamlIdentityProviderResp
+func (c *ClientWithResponses) CreateSamlIdentityProviderWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateSamlIdentityProviderResp, error) {
+	rsp, err := c.CreateSamlIdentityProviderWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSamlIdentityProviderResp(rsp)
+}
+
+func (c *ClientWithResponses) CreateSamlIdentityProviderWithResponse(ctx context.Context, body CreateSamlIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateSamlIdentityProviderResp, error) {
+	rsp, err := c.CreateSamlIdentityProvider(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateSamlIdentityProviderResp(rsp)
+}
+
+// DeleteSamlIdentityProviderWithResponse request returning *DeleteSamlIdentityProviderResp
+func (c *ClientWithResponses) DeleteSamlIdentityProviderWithResponse(ctx context.Context, idpId string, reqEditors ...RequestEditorFn) (*DeleteSamlIdentityProviderResp, error) {
+	rsp, err := c.DeleteSamlIdentityProvider(ctx, idpId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteSamlIdentityProviderResp(rsp)
+}
+
+// GetSamlIdentityProviderWithResponse request returning *GetSamlIdentityProviderResp
+func (c *ClientWithResponses) GetSamlIdentityProviderWithResponse(ctx context.Context, idpId string, reqEditors ...RequestEditorFn) (*GetSamlIdentityProviderResp, error) {
+	rsp, err := c.GetSamlIdentityProvider(ctx, idpId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSamlIdentityProviderResp(rsp)
+}
+
+// UpdateSamlIdentityProviderWithBodyWithResponse request with arbitrary body returning *UpdateSamlIdentityProviderResp
+func (c *ClientWithResponses) UpdateSamlIdentityProviderWithBodyWithResponse(ctx context.Context, idpId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSamlIdentityProviderResp, error) {
+	rsp, err := c.UpdateSamlIdentityProviderWithBody(ctx, idpId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSamlIdentityProviderResp(rsp)
+}
+
+func (c *ClientWithResponses) UpdateSamlIdentityProviderWithResponse(ctx context.Context, idpId string, body UpdateSamlIdentityProviderJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSamlIdentityProviderResp, error) {
+	rsp, err := c.UpdateSamlIdentityProvider(ctx, idpId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSamlIdentityProviderResp(rsp)
+}
+
+// ListSamlRoleMappingsWithResponse request returning *ListSamlRoleMappingsResp
+func (c *ClientWithResponses) ListSamlRoleMappingsWithResponse(ctx context.Context, idpId string, params *ListSamlRoleMappingsParams, reqEditors ...RequestEditorFn) (*ListSamlRoleMappingsResp, error) {
+	rsp, err := c.ListSamlRoleMappings(ctx, idpId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListSamlRoleMappingsResp(rsp)
+}
+
+// AddSamlRoleMappingWithBodyWithResponse request with arbitrary body returning *AddSamlRoleMappingResp
+func (c *ClientWithResponses) AddSamlRoleMappingWithBodyWithResponse(ctx context.Context, idpId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddSamlRoleMappingResp, error) {
+	rsp, err := c.AddSamlRoleMappingWithBody(ctx, idpId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddSamlRoleMappingResp(rsp)
+}
+
+func (c *ClientWithResponses) AddSamlRoleMappingWithResponse(ctx context.Context, idpId string, body AddSamlRoleMappingJSONRequestBody, reqEditors ...RequestEditorFn) (*AddSamlRoleMappingResp, error) {
+	rsp, err := c.AddSamlRoleMapping(ctx, idpId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddSamlRoleMappingResp(rsp)
+}
+
+// RemoveSamlRoleMappingWithResponse request returning *RemoveSamlRoleMappingResp
+func (c *ClientWithResponses) RemoveSamlRoleMappingWithResponse(ctx context.Context, idpId string, mappingId string, reqEditors ...RequestEditorFn) (*RemoveSamlRoleMappingResp, error) {
+	rsp, err := c.RemoveSamlRoleMapping(ctx, idpId, mappingId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseRemoveSamlRoleMappingResp(rsp)
+}
+
+// UpdateSamlRoleMappingWithBodyWithResponse request with arbitrary body returning *UpdateSamlRoleMappingResp
+func (c *ClientWithResponses) UpdateSamlRoleMappingWithBodyWithResponse(ctx context.Context, idpId string, mappingId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSamlRoleMappingResp, error) {
+	rsp, err := c.UpdateSamlRoleMappingWithBody(ctx, idpId, mappingId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSamlRoleMappingResp(rsp)
+}
+
+func (c *ClientWithResponses) UpdateSamlRoleMappingWithResponse(ctx context.Context, idpId string, mappingId string, body UpdateSamlRoleMappingJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSamlRoleMappingResp, error) {
+	rsp, err := c.UpdateSamlRoleMapping(ctx, idpId, mappingId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateSamlRoleMappingResp(rsp)
 }
 
 // ListSpacesWithResponse request returning *ListSpacesResp
@@ -40511,6 +53142,311 @@ func ParseUpdateAiIntegrationResp(rsp *http.Response) (*UpdateAiIntegrationResp,
 	return response, nil
 }
 
+// ParseListAlignmentTasksResp parses an HTTP response from a ListAlignmentTasksWithResponse call
+func ParseListAlignmentTasksResp(rsp *http.Response) (*ListAlignmentTasksResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAlignmentTasksResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListAlignmentTasksResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAlignmentTaskResp parses an HTTP response from a CreateAlignmentTaskWithResponse call
+func ParseCreateAlignmentTaskResp(rsp *http.Response) (*CreateAlignmentTaskResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAlignmentTaskResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ExistingAlignmentTask
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AlignmentTask
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAlignmentTaskResp parses an HTTP response from a GetAlignmentTaskWithResponse call
+func ParseGetAlignmentTaskResp(rsp *http.Response) (*GetAlignmentTaskResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAlignmentTaskResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AlignmentTask
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListAlignmentRunsResp parses an HTTP response from a ListAlignmentRunsWithResponse call
+func ParseListAlignmentRunsResp(rsp *http.Response) (*ListAlignmentRunsResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListAlignmentRunsResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListAlignmentRunsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateAlignmentRunResp parses an HTTP response from a CreateAlignmentRunWithResponse call
+func ParseCreateAlignmentRunResp(rsp *http.Response) (*CreateAlignmentRunResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateAlignmentRunResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AlignmentRun
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListAnnotationConfigsResp parses an HTTP response from a ListAnnotationConfigsWithResponse call
 func ParseListAnnotationConfigsResp(rsp *http.Response) (*ListAnnotationConfigsResp, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -40871,6 +53807,13 @@ func ParseListAnnotationConfigTagsResp(rsp *http.Response) (*ListAnnotationConfi
 			return nil, err
 		}
 		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
@@ -41646,6 +54589,13 @@ func ParseListAnnotationQueueTagsResp(rsp *http.Response) (*ListAnnotationQueueT
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -41830,7 +54780,7 @@ func ParseCreateApiKeyResp(rsp *http.Response) (*CreateApiKeyResp, error) {
 		response.ApplicationproblemJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
+		var dest ForbiddenOrPlanUpgradeRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -42025,6 +54975,691 @@ func ParseListAuditLogsResp(rsp *http.Response) (*ListAuditLogsResp, error) {
 			return nil, err
 		}
 		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListDashboardsResp parses an HTTP response from a ListDashboardsWithResponse call
+func ParseListDashboardsResp(rsp *http.Response) (*ListDashboardsResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDashboardsResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListDashboardsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateDashboardResp parses an HTTP response from a CreateDashboardWithResponse call
+func ParseCreateDashboardResp(rsp *http.Response) (*CreateDashboardResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateDashboardResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Dashboard
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteDashboardResp parses an HTTP response from a DeleteDashboardWithResponse call
+func ParseDeleteDashboardResp(rsp *http.Response) (*DeleteDashboardResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteDashboardResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetDashboardResp parses an HTTP response from a GetDashboardWithResponse call
+func ParseGetDashboardResp(rsp *http.Response) (*GetDashboardResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDashboardResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Dashboard
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateDashboardResp parses an HTTP response from a UpdateDashboardWithResponse call
+func ParseUpdateDashboardResp(rsp *http.Response) (*UpdateDashboardResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateDashboardResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Dashboard
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListDashboardTagsResp parses an HTTP response from a ListDashboardTagsWithResponse call
+func ParseListDashboardTagsResp(rsp *http.Response) (*ListDashboardTagsResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDashboardTagsResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListTagsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListDashboardWidgetsResp parses an HTTP response from a ListDashboardWidgetsWithResponse call
+func ParseListDashboardWidgetsResp(rsp *http.Response) (*ListDashboardWidgetsResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListDashboardWidgetsResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListDashboardWidgetsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateDashboardWidgetResp parses an HTTP response from a CreateDashboardWidgetWithResponse call
+func ParseCreateDashboardWidgetResp(rsp *http.Response) (*CreateDashboardWidgetResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateDashboardWidgetResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Widget
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteDashboardWidgetResp parses an HTTP response from a DeleteDashboardWidgetWithResponse call
+func ParseDeleteDashboardWidgetResp(rsp *http.Response) (*DeleteDashboardWidgetResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteDashboardWidgetResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetDashboardWidgetResp parses an HTTP response from a GetDashboardWidgetWithResponse call
+func ParseGetDashboardWidgetResp(rsp *http.Response) (*GetDashboardWidgetResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetDashboardWidgetResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Widget
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateDashboardWidgetResp parses an HTTP response from a UpdateDashboardWidgetWithResponse call
+func ParseUpdateDashboardWidgetResp(rsp *http.Response) (*UpdateDashboardWidgetResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateDashboardWidgetResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Widget
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest RateLimitExceeded
@@ -42868,6 +56503,13 @@ func ParseListDatasetTagsResp(rsp *http.Response) (*ListDatasetTagsResp, error) 
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -43485,6 +57127,13 @@ func ParseListEvaluatorTagsResp(rsp *http.Response) (*ListEvaluatorTagsResp, err
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -43750,6 +57399,13 @@ func ParseCreateEvaluatorVersionResp(rsp *http.Response) (*CreateEvaluatorVersio
 		}
 		response.ApplicationproblemJSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest UnprocessableEntity
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -44007,6 +57663,81 @@ func ParseGetExperimentResp(rsp *http.Response) (*GetExperimentResp, error) {
 			return nil, err
 		}
 		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteExperimentRunsResp parses an HTTP response from a DeleteExperimentRunsWithResponse call
+func ParseDeleteExperimentRunsResp(rsp *http.Response) (*DeleteExperimentRunsResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteExperimentRunsResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DeleteExperimentRunsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DeleteExperimentRunsError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
 
 	}
 
@@ -44306,6 +58037,13 @@ func ParseListExperimentTagsResp(rsp *http.Response) (*ListExperimentTagsResp, e
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -44476,7 +58214,7 @@ func ParseCreateIntegrationResp(rsp *http.Response) (*CreateIntegrationResp, err
 		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
+		var dest IntegrationBadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44666,7 +58404,7 @@ func ParseUpdateIntegrationResp(rsp *http.Response) (*UpdateIntegrationResp, err
 		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest BadRequest
+		var dest IntegrationBadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -44699,6 +58437,74 @@ func ParseUpdateIntegrationResp(rsp *http.Response) (*UpdateIntegrationResp, err
 			return nil, err
 		}
 		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseTestIntegrationResp parses an HTTP response from a TestIntegrationWithResponse call
+func ParseTestIntegrationResp(rsp *http.Response) (*TestIntegrationResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &TestIntegrationResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest TriggerIntegrationTestResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
 		var dest UnprocessableEntity
@@ -44780,6 +58586,128 @@ func ParseListMonitorsResp(rsp *http.Response) (*ListMonitorsResp, error) {
 	return response, nil
 }
 
+// ParseCreateMonitorResp parses an HTTP response from a CreateMonitorWithResponse call
+func ParseCreateMonitorResp(rsp *http.Response) (*CreateMonitorResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateMonitorResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest Monitor
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenOrPlanUpgradeRequired
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteMonitorResp parses an HTTP response from a DeleteMonitorWithResponse call
+func ParseDeleteMonitorResp(rsp *http.Response) (*DeleteMonitorResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteMonitorResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetMonitorResp parses an HTTP response from a GetMonitorWithResponse call
 func ParseGetMonitorResp(rsp *http.Response) (*GetMonitorResp, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -44821,6 +58749,81 @@ func ParseGetMonitorResp(rsp *http.Response) (*GetMonitorResp, error) {
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateMonitorResp parses an HTTP response from a UpdateMonitorWithResponse call
+func ParseUpdateMonitorResp(rsp *http.Response) (*UpdateMonitorResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateMonitorResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest Monitor
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenOrPlanUpgradeRequired
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest RateLimitExceeded
@@ -44936,6 +58939,13 @@ func ParseListMonitorTagsResp(rsp *http.Response) (*ListMonitorTagsResp, error) 
 			return nil, err
 		}
 		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
@@ -45859,6 +59869,13 @@ func ParseListProjectTagsResp(rsp *http.Response) (*ListProjectTagsResp, error) 
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -46584,6 +60601,13 @@ func ParseListPromptTagsResp(rsp *http.Response) (*ListPromptTagsResp, error) {
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -46835,6 +60859,13 @@ func ParseListResourceRestrictionsResp(rsp *http.Response) (*ListResourceRestric
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest RateLimitExceeded
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -46868,6 +60899,13 @@ func ParseCreateResourceRestrictionResp(rsp *http.Response) (*CreateResourceRest
 		}
 		response.JSON200 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceRestriction
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
 		var dest BadRequest
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -46895,13 +60933,6 @@ func ParseCreateResourceRestrictionResp(rsp *http.Response) (*CreateResourceRest
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntity
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.ApplicationproblemJSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest RateLimitExceeded
@@ -47545,6 +61576,618 @@ func ParseUpdateRoleResp(rsp *http.Response) (*UpdateRoleResp, error) {
 			return nil, err
 		}
 		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListSamlIdentityProvidersResp parses an HTTP response from a ListSamlIdentityProvidersWithResponse call
+func ParseListSamlIdentityProvidersResp(rsp *http.Response) (*ListSamlIdentityProvidersResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListSamlIdentityProvidersResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListSamlIdentityProvidersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCreateSamlIdentityProviderResp parses an HTTP response from a CreateSamlIdentityProviderWithResponse call
+func ParseCreateSamlIdentityProviderResp(rsp *http.Response) (*CreateSamlIdentityProviderResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateSamlIdentityProviderResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SamlIdentityProvider
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteSamlIdentityProviderResp parses an HTTP response from a DeleteSamlIdentityProviderWithResponse call
+func ParseDeleteSamlIdentityProviderResp(rsp *http.Response) (*DeleteSamlIdentityProviderResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteSamlIdentityProviderResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSamlIdentityProviderResp parses an HTTP response from a GetSamlIdentityProviderWithResponse call
+func ParseGetSamlIdentityProviderResp(rsp *http.Response) (*GetSamlIdentityProviderResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSamlIdentityProviderResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SamlIdentityProvider
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateSamlIdentityProviderResp parses an HTTP response from a UpdateSamlIdentityProviderWithResponse call
+func ParseUpdateSamlIdentityProviderResp(rsp *http.Response) (*UpdateSamlIdentityProviderResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateSamlIdentityProviderResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SamlIdentityProvider
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListSamlRoleMappingsResp parses an HTTP response from a ListSamlRoleMappingsWithResponse call
+func ParseListSamlRoleMappingsResp(rsp *http.Response) (*ListSamlRoleMappingsResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListSamlRoleMappingsResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListSamlRoleMappingsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddSamlRoleMappingResp parses an HTTP response from a AddSamlRoleMappingWithResponse call
+func ParseAddSamlRoleMappingResp(rsp *http.Response) (*AddSamlRoleMappingResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddSamlRoleMappingResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest SamlRoleMapping
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseRemoveSamlRoleMappingResp parses an HTTP response from a RemoveSamlRoleMappingWithResponse call
+func ParseRemoveSamlRoleMappingResp(rsp *http.Response) (*RemoveSamlRoleMappingResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &RemoveSamlRoleMappingResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Conflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateSamlRoleMappingResp parses an HTTP response from a UpdateSamlRoleMappingWithResponse call
+func ParseUpdateSamlRoleMappingResp(rsp *http.Response) (*UpdateSamlRoleMappingResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateSamlRoleMappingResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SamlRoleMapping
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
 		var dest Unauthorized
@@ -49190,6 +63833,13 @@ func ParseCreateUserResp(rsp *http.Response) (*CreateUserResp, error) {
 		}
 		response.ApplicationproblemJSON429 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
+
 	}
 
 	return response, nil
@@ -49413,12 +64063,26 @@ func ParseResendUserInvitationResp(rsp *http.Response) (*ResendUserInvitationRes
 		}
 		response.ApplicationproblemJSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest RateLimitExceeded
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.ApplicationproblemJSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailable
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON503 = &dest
 
 	}
 

@@ -9,6 +9,7 @@ package resourcerestrictions
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/Arize-ai/client-go-v2/arize/internal/apierrors"
 	"github.com/Arize-ai/client-go-v2/arize/internal/generated"
@@ -73,7 +74,14 @@ func (c *Client) Restrict(
 	if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
 		return nil, err
 	}
-	return resp.JSON200, nil
+	switch {
+	case resp.JSON201 != nil:
+		return resp.JSON201, nil
+	case resp.JSON200 != nil:
+		return resp.JSON200, nil
+	default:
+		return nil, fmt.Errorf("resourcerestrictions: Restrict: unexpected empty body (status %d)", resp.StatusCode())
+	}
 }
 
 // Unrestrict removes a restriction from a resource.

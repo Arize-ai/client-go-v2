@@ -109,13 +109,19 @@ func TestUsersGet(t *testing.T) {
 		check   func(t *testing.T, got any, err error)
 	}{
 		{
-			name: "by ID hits the get endpoint",
+			name: "by ID hits the get endpoint and preserves unfamiliar enum values",
 			handler: func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != http.MethodGet {
 					t.Errorf("method = %s, want GET", r.Method)
 				}
 				w.Header().Set("Content-Type", "application/json")
-				_ = json.NewEncoder(w).Encode(users.User{Id: "usr-1", Name: "Alice", Email: "alice@example.com"})
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"id":     "usr-1",
+					"name":   "Alice",
+					"email":  "alice@example.com",
+					"status": "FUTURE_STATUS",
+					"role":   map[string]string{"type": "PREDEFINED", "name": "FUTURE_ROLE"},
+				})
 			},
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
 				return c.Users.Get(ctx, users.GetRequest{User: "VXNlcjoxOnVzci0x"})
@@ -124,8 +130,13 @@ func TestUsersGet(t *testing.T) {
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
 				}
-				if got.(*users.User).Name != "Alice" {
+				user := got.(*users.User)
+				if user.Name != "Alice" || user.Status != "FUTURE_STATUS" {
 					t.Errorf("unexpected user: %+v", got)
+				}
+				role, roleErr := user.Role.AsPredefinedUserRoleAssignment()
+				if roleErr != nil || role.Name != "FUTURE_ROLE" {
+					t.Errorf("unexpected predefined role: %+v, %v", role, roleErr)
 				}
 			},
 		},

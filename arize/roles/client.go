@@ -9,7 +9,6 @@ import (
 	"github.com/Arize-ai/client-go-v2/arize/internal/apierrors"
 	"github.com/Arize-ai/client-go-v2/arize/internal/generated"
 	"github.com/Arize-ai/client-go-v2/arize/internal/optfields"
-	"github.com/Arize-ai/client-go-v2/arize/internal/prerelease"
 	"github.com/Arize-ai/client-go-v2/arize/internal/resolve"
 )
 
@@ -28,7 +27,6 @@ func (c *Client) List(
 	ctx context.Context,
 	req ListRequest,
 ) (*ListRoles, error) {
-	prerelease.Warn("roles.list", prerelease.Beta)
 	params := &generated.ListRolesParams{
 		IsPredefined: req.IsPredefined,
 		Limit:        optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
@@ -49,7 +47,6 @@ func (c *Client) Get(
 	ctx context.Context,
 	req GetRequest,
 ) (*Role, error) {
-	prerelease.Warn("roles.get", prerelease.Beta)
 	id, err := resolve.FindRoleID(ctx, c.gen, req.Role)
 	if err != nil {
 		return nil, err
@@ -69,7 +66,6 @@ func (c *Client) Create(
 	ctx context.Context,
 	req CreateRequest,
 ) (*Role, error) {
-	prerelease.Warn("roles.create", prerelease.Beta)
 	body := generated.CreateRoleRequest{
 		Name:        req.Name,
 		Permissions: req.Permissions,
@@ -91,7 +87,6 @@ func (c *Client) Update(
 	ctx context.Context,
 	req UpdateRequest,
 ) (*Role, error) {
-	prerelease.Warn("roles.update", prerelease.Beta)
 	id, err := resolve.FindRoleID(ctx, c.gen, req.Role)
 	if err != nil {
 		return nil, err
@@ -130,7 +125,6 @@ func (c *Client) Delete(
 	ctx context.Context,
 	req DeleteRequest,
 ) error {
-	prerelease.Warn("roles.delete", prerelease.Beta)
 	id, err := resolve.FindRoleID(ctx, c.gen, req.Role)
 	if err != nil {
 		return err

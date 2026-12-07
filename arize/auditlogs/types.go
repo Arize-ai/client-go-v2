@@ -21,6 +21,9 @@ type ListRequest struct {
 	// OperationType, when non-empty, filters results to entries with this
 	// operation type. When empty, no operation-type filtering is applied.
 	OperationType AuditLogOperationType
+	// OperationNames, when non-empty, selects exact, case-sensitive operation
+	// names. When empty, no operation-name filtering is applied.
+	OperationNames []string
 	// Limit is the optional maximum number of items to return. When zero, the
 	// SDK applies a default of 50. Server max is 100.
 	Limit int

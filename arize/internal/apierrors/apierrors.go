@@ -14,7 +14,10 @@ type APIError struct {
 	StatusCode int
 	Title      string
 	Detail     string
-	Body       string
+	// Code is the problem body's machine-readable reason, when the endpoint
+	// sets one (for example a rejected client certificate). Empty otherwise.
+	Code string
+	Body string
 }
 
 func (e *APIError) Error() string {
@@ -61,9 +64,11 @@ func CheckResponse(resp *http.Response, body []byte) error {
 	var problem struct {
 		Title  string `json:"title"`
 		Detail string `json:"detail"`
+		Code   string `json:"code"`
 	}
 	if err := json.Unmarshal(body, &problem); err == nil {
 		base.Detail = problem.Detail
+		base.Code = problem.Code
 		if problem.Title != "" {
 			base.Title = problem.Title
 		}

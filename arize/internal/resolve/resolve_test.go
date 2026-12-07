@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -610,5 +612,248 @@ func TestFindWebhookID(t *testing.T) {
 				t.Errorf("want %q, got %q", tt.wantID, got)
 			}
 		})
+	}
+}
+
+func writeJSON(w http.ResponseWriter, body string) {
+	w.Header().Set("Content-Type", "application/json")
+	_, _ = w.Write([]byte(body))
+}
+
+func TestFindEvaluatorID_RetriesDecisionJudgeOnMiss(t *testing.T) {
+	var types []string
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		typ := r.URL.Query().Get("type")
+		types = append(types, typ)
+		if typ == "DECISION_JUDGE" {
+			writeJSON(w, `{"evaluators":[{"id":"ev-dj","name":"judge"}],"pagination":{"has_more":false}}`)
+			return
+		}
+		writeJSON(w, `{"evaluators":[{"id":"ev-1","name":"other"}],"pagination":{"has_more":false}}`)
+	})
+
+	id, err := resolve.FindEvaluatorID(context.Background(), gen, "judge", "my-space")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != "ev-dj" {
+		t.Errorf("id: want ev-dj, got %q", id)
+	}
+	if want := []string{"", "DECISION_JUDGE"}; !reflect.DeepEqual(types, want) {
+		t.Errorf("lookups: want %v, got %v", want, types)
+	}
+}
+
+func TestFindEvaluatorID_NotFoundListsEachNameOnce(t *testing.T) {
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, `{"evaluators":[{"id":"ev-1","name":"other"}],"pagination":{"has_more":false}}`)
+	})
+
+	_, err := resolve.FindEvaluatorID(context.Background(), gen, "missing", "my-space")
+	var nf *resolve.ResourceNotFoundError
+	if !errors.As(err, &nf) {
+		t.Fatalf("want resolve.ResourceNotFoundError, got %v", err)
+	}
+	if !reflect.DeepEqual(nf.Available, []string{"other"}) {
+		t.Errorf("available: got %v", nf.Available)
+	}
+}
+
+func TestFindEvaluatorIDOfType_SingleScopedLookup(t *testing.T) {
+	calls := 0
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if got := r.URL.Query().Get("type"); got != "DECISION_JUDGE" {
+			t.Errorf("type: want DECISION_JUDGE, got %q", got)
+		}
+		writeJSON(w, `{"evaluators":[],"pagination":{"has_more":false}}`)
+	})
+
+	_, err := resolve.FindEvaluatorIDOfType(context.Background(), gen, "judge", "my-space", generated.EvaluatorTypeDECISIONJUDGE)
+	var nf *resolve.ResourceNotFoundError
+	if !errors.As(err, &nf) {
+		t.Fatalf("want resolve.ResourceNotFoundError, got %v", err)
+	}
+	if calls != 1 {
+		t.Errorf("calls: want 1, got %d", calls)
+	}
+}
+
+func TestFindAIIntegrationID_RetriesDecisionJudgeProvidersOnMiss(t *testing.T) {
+	var providers []string
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		p := r.URL.Query().Get("provider")
+		providers = append(providers, p)
+		if p == "PERPLEXITY" {
+			writeJSON(w, `{"ai_integrations":[{"id":"ai-pplx","name":"pplx"}],"pagination":{"has_more":false}}`)
+			return
+		}
+		writeJSON(w, `{"ai_integrations":[],"pagination":{"has_more":false}}`)
+	})
+
+	id, err := resolve.FindAIIntegrationID(context.Background(), gen, "pplx", "my-space")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != "ai-pplx" {
+		t.Errorf("id: want ai-pplx, got %q", id)
+	}
+	if want := []string{"", "TYPE_SAFE_AI", "PERPLEXITY"}; !reflect.DeepEqual(providers, want) {
+		t.Errorf("lookups: want %v, got %v", want, providers)
+	}
+}
+
+func TestFindIntegrationID_LLMRetriesDecisionJudgeProvidersOnMiss(t *testing.T) {
+	var providers []string
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		p := r.URL.Query().Get("provider")
+		providers = append(providers, p)
+		if p == "CLOUDFLARE" {
+			writeJSON(w, `{"integrations":[{"type":"LLM","id":"int-cf","name":"cf","config":{"provider":"CLOUDFLARE","has_api_key":true,"account_id":"0123456789abcdef0123456789abcdef"}}],"pagination":{"has_more":false}}`)
+			return
+		}
+		writeJSON(w, `{"integrations":[],"pagination":{"has_more":false}}`)
+	})
+
+	id, err := resolve.FindIntegrationID(context.Background(), gen, "cf", "", generated.IntegrationTypeLLM)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != "int-cf" {
+		t.Errorf("id: want int-cf, got %q", id)
+	}
+	if want := []string{"", "TYPE_SAFE_AI", "PERPLEXITY", "CLOUDFLARE"}; !reflect.DeepEqual(providers, want) {
+		t.Errorf("lookups: want %v, got %v", want, providers)
+	}
+}
+
+func TestFindIntegrationID_LLMResolvesAzureByName(t *testing.T) {
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query()
+		if q.Get("provider") == "AZURE_OPEN_AI" && q.Get("name") == "my-azure" && q.Get("space_name") == "my-space" {
+			writeJSON(w, `{"integrations":[{"type":"LLM","id":"azure-id","name":"my-azure","config":{"provider":"AZURE_OPEN_AI","base_url":"https://example.com","has_api_key":true,"header_names":[],"model_names":["team-gpt"],"is_default_models_enabled":false,"is_function_calling_enabled":true}}],"pagination":{"has_more":false}}`)
+			return
+		}
+		writeJSON(w, `{"integrations":[],"pagination":{"has_more":false}}`)
+	})
+
+	id, err := resolve.FindIntegrationID(context.Background(), gen, "my-azure", "my-space", generated.IntegrationTypeLLM)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id != "azure-id" {
+		t.Errorf("id: want azure-id, got %q", id)
+	}
+}
+
+func TestFindIntegrationID_AgentDoesNotRetry(t *testing.T) {
+	calls := 0
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		writeJSON(w, `{"integrations":[],"pagination":{"has_more":false}}`)
+	})
+
+	_, err := resolve.FindIntegrationID(context.Background(), gen, "agent", "", generated.IntegrationTypeAGENT)
+	var nf *resolve.ResourceNotFoundError
+	if !errors.As(err, &nf) {
+		t.Fatalf("want resolve.ResourceNotFoundError, got %v", err)
+	}
+	if calls != 1 {
+		t.Errorf("calls: want 1, got %d", calls)
+	}
+}
+
+func writeProblem(w http.ResponseWriter, status int) {
+	w.Header().Set("Content-Type", "application/problem+json")
+	w.WriteHeader(status)
+	_, _ = fmt.Fprintf(w, `{"status":%d,"title":"rejected","detail":"unknown filter value"}`, status)
+}
+
+func TestFind_FallbackRejectedByOlderServer_NotFound(t *testing.T) {
+	tests := []struct {
+		name   string
+		param  string
+		empty  string
+		invoke func(ctx context.Context, gen *generated.ClientWithResponses) (string, error)
+	}{
+		{
+			name:  "evaluator",
+			param: "type",
+			empty: `{"evaluators":[{"id":"ev-1","name":"other"}],"pagination":{"has_more":false}}`,
+			invoke: func(ctx context.Context, gen *generated.ClientWithResponses) (string, error) {
+				return resolve.FindEvaluatorID(ctx, gen, "missing", "my-space")
+			},
+		},
+		{
+			name:  "AI integration",
+			param: "provider",
+			empty: `{"ai_integrations":[],"pagination":{"has_more":false}}`,
+			invoke: func(ctx context.Context, gen *generated.ClientWithResponses) (string, error) {
+				return resolve.FindAIIntegrationID(ctx, gen, "missing", "my-space")
+			},
+		},
+		{
+			name:  "integration",
+			param: "provider",
+			empty: `{"integrations":[],"pagination":{"has_more":false}}`,
+			invoke: func(ctx context.Context, gen *generated.ClientWithResponses) (string, error) {
+				return resolve.FindIntegrationID(ctx, gen, "missing", "", generated.IntegrationTypeLLM)
+			},
+		},
+		{
+			name:  "task",
+			param: "type",
+			empty: `{"tasks":[],"pagination":{"has_more":false}}`,
+			invoke: func(ctx context.Context, gen *generated.ClientWithResponses) (string, error) {
+				return resolve.FindTaskID(ctx, gen, "missing", "my-space")
+			},
+		},
+	}
+	for _, tt := range tests {
+		for _, status := range []int{http.StatusBadRequest, http.StatusUnprocessableEntity} {
+			t.Run(fmt.Sprintf("%s/%d", tt.name, status), func(t *testing.T) {
+				gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+					if r.URL.Query().Get(tt.param) != "" {
+						writeProblem(w, status)
+						return
+					}
+					writeJSON(w, tt.empty)
+				})
+
+				_, err := tt.invoke(context.Background(), gen)
+				var nf *resolve.ResourceNotFoundError
+				if !errors.As(err, &nf) {
+					t.Fatalf("want resolve.ResourceNotFoundError, got %v", err)
+				}
+			})
+		}
+	}
+}
+
+func TestFindTaskID_FallbackServerErrorPropagates(t *testing.T) {
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("type") != "" {
+			writeProblem(w, http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, `{"tasks":[],"pagination":{"has_more":false}}`)
+	})
+
+	_, err := resolve.FindTaskID(context.Background(), gen, "missing", "my-space")
+	var nf *resolve.ResourceNotFoundError
+	if err == nil || errors.As(err, &nf) {
+		t.Fatalf("want the server error, got %v", err)
+	}
+}
+
+func TestFindEvaluatorID_DefaultListBadRequestPropagates(t *testing.T) {
+	gen := newTestGen(t, func(w http.ResponseWriter, r *http.Request) {
+		writeProblem(w, http.StatusBadRequest)
+	})
+
+	_, err := resolve.FindEvaluatorID(context.Background(), gen, "missing", "my-space")
+	var nf *resolve.ResourceNotFoundError
+	if err == nil || errors.As(err, &nf) {
+		t.Fatalf("want the bad request error, got %v", err)
 	}
 }

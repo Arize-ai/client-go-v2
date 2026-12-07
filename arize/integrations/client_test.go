@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -103,9 +104,10 @@ type wireCreateAgent struct {
 // wireCreateLlm mirrors the JSON the server receives from POST
 // /v2/integrations for an LLM create.
 type wireCreateLlm struct {
-	Type   string         `json:"type"`
-	Name   string         `json:"name"`
-	Config map[string]any `json:"config"`
+	Type     string           `json:"type"`
+	Name     string           `json:"name"`
+	Config   map[string]any   `json:"config"`
+	Scopings []map[string]any `json:"scopings,omitempty"`
 }
 
 // wireUpdate mirrors the JSON the server receives from PATCH
@@ -115,6 +117,1034 @@ type wireUpdate struct {
 	Name     *string        `json:"name,omitempty"`
 	Config   map[string]any `json:"config,omitempty"`
 	Scopings *[]any         `json:"scopings,omitempty"`
+}
+
+func TestLLMMutationsRequireProviderSpecificMethods(t *testing.T) {
+	clientType := reflect.TypeOf((*integrations.Client)(nil))
+	for _, name := range []string{"CreateLLM", "UpdateLLM"} {
+		if _, exists := clientType.MethodByName(name); exists {
+			t.Errorf("unexpected generic LLM integration method %s", name)
+		}
+	}
+}
+
+func TestUpdateLLMProvider(t *testing.T) {
+	id := helperID("Integration", "provider-patch")
+	tests := []struct {
+		name   string
+		config map[string]any
+		update func(*integrations.Client) (*integrations.Integration, error)
+	}{
+		{
+			name: "OpenAI",
+			config: map[string]any{
+				"provider": "OPEN_AI", "api_key": "new", "is_function_calling_enabled": false,
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateOpenAI(context.Background(), integrations.UpdateOpenAIRequest{
+					Integration: id, Space: "unused", APIKey: ptr("new"), FunctionCallingEnabled: ptr(false),
+				})
+			},
+		},
+		{
+			name: "AzureOpenAIReplaceConfig",
+			config: map[string]any{
+				"provider": "AZURE_OPEN_AI", "base_url": "https://example.openai.azure.com", "api_key": "new",
+				"headers": map[string]any{"X-Request-Source": "example"}, "is_function_calling_enabled": false,
+				"model_names": []any{"gpt-4o-deployment"}, "is_default_models_enabled": false,
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateAzureOpenAI(context.Background(), integrations.UpdateAzureOpenAIRequest{
+					Integration: id, BaseURL: ptr("https://example.openai.azure.com"), APIKey: ptr("new"),
+					Headers: ptr(map[string]string{"X-Request-Source": "example"}), FunctionCallingEnabled: ptr(false),
+					ModelNames: ptr([]string{"gpt-4o-deployment"}), IsDefaultModelsEnabled: ptr(false),
+				})
+			},
+		},
+		{
+			name: "AzureOpenAIClearCredentialsAndDeploymentNames",
+			config: map[string]any{
+				"provider": "AZURE_OPEN_AI", "api_key": nil, "headers": nil,
+				"model_names": []any{}, "is_default_models_enabled": true,
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateAzureOpenAI(context.Background(), integrations.UpdateAzureOpenAIRequest{
+					Integration: id, APIKey: ptr(""), Headers: ptr(map[string]string{}),
+					ModelNames: ptr([]string{}), IsDefaultModelsEnabled: ptr(true),
+				})
+			},
+		},
+		{
+			name:   "Anthropic",
+			config: map[string]any{"provider": "ANTHROPIC", "base_url": nil},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateAnthropic(context.Background(), integrations.UpdateAnthropicRequest{
+					Integration: id, Space: "unused", BaseURL: ptr(""),
+				})
+			},
+		},
+		{
+			name:   "Gemini",
+			config: map[string]any{"provider": "GEMINI", "api_key": "new"},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateGemini(context.Background(), integrations.UpdateGeminiRequest{
+					Integration: id, Space: "unused", APIKey: ptr("new"),
+				})
+			},
+		},
+		{
+			name: "AWSBedrock",
+			config: map[string]any{
+				"provider": "AWS_BEDROCK", "auth": map[string]any{"auth_type": "BEARER_TOKEN", "api_key": "new"},
+				"is_default_models_enabled": false, "model_names": []any{"anthropic.claude-3"},
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateAWSBedrock(context.Background(), integrations.UpdateAWSBedrockRequest{
+					Integration: id, Space: "unused", IsDefaultModelsEnabled: ptr(false), ModelNames: ptr([]string{"anthropic.claude-3"}),
+					Auth: &integrations.CreateAWSBedrockAuth{
+						BearerToken: &integrations.CreateAWSBedrockBearerTokenAuth{APIKey: "new"},
+					},
+				})
+			},
+		},
+		{
+			name: "Custom",
+			config: map[string]any{
+				"provider": "CUSTOM", "headers": nil, "is_default_models_enabled": false,
+				"model_names": []any{"custom-model"}, "is_function_calling_enabled": true,
+				"auth": map[string]any{
+					"auth_type": "OAUTH2_CLIENT_CREDENTIALS", "token_url": "https://oauth.example.com/token",
+					"client_id": "client-id", "client_secret": "client-secret", "scopes": "inference", "audience": "models",
+				},
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateCustom(context.Background(), integrations.UpdateCustomRequest{
+					Integration: id, Space: "unused", Headers: ptr(map[string]string{}), IsDefaultModelsEnabled: ptr(false),
+					ModelNames: ptr([]string{"custom-model"}), FunctionCallingEnabled: ptr(true),
+					Auth: &integrations.CreateCustomAuth{
+						OAuth2ClientCredentials: &integrations.CreateCustomOAuth2ClientCredentialsAuth{
+							TokenURL: "https://oauth.example.com/token", ClientID: "client-id", ClientSecret: "client-secret",
+							Scopes: "inference", Audience: "models",
+						},
+					},
+				})
+			},
+		},
+		{
+			name: "VertexAI",
+			config: map[string]any{
+				"provider": "VERTEX_AI", "project_id": "new-project", "location": "us-east1", "project_access_label": "new-label",
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateVertexAI(context.Background(), integrations.UpdateVertexAIRequest{
+					Integration: id, Space: "unused", ProjectID: ptr("new-project"), Location: ptr("us-east1"), ProjectAccessLabel: ptr("new-label"),
+				})
+			},
+		},
+		{
+			name: "NvidiaNIM",
+			config: map[string]any{
+				"provider": "NVIDIA_NIM", "api_key": "new", "base_url": nil, "headers": map[string]any{"X-Tenant": "team"},
+				"is_default_models_enabled": true, "is_function_calling_enabled": false, "model_names": []any{},
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateNvidiaNIM(context.Background(), integrations.UpdateNvidiaNIMRequest{
+					Integration: id, Space: "unused", APIKey: ptr("new"), BaseURL: ptr(""), Headers: ptr(map[string]string{"X-Tenant": "team"}),
+					IsDefaultModelsEnabled: ptr(true), FunctionCallingEnabled: ptr(false), ModelNames: ptr([]string{}),
+				})
+			},
+		},
+		{
+			name: "LiteLLM",
+			config: map[string]any{
+				"provider": "LITELLM", "api_key": "new", "base_url": "https://models.example.com",
+				"headers": nil, "model_names": []any{"litellm-model"}, "is_function_calling_enabled": true,
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateLiteLLM(context.Background(), integrations.UpdateLiteLLMRequest{
+					Integration: id, Space: "unused", APIKey: ptr("new"), BaseURL: ptr("https://models.example.com"),
+					Headers: ptr(map[string]string(nil)), ModelNames: ptr([]string{"litellm-model"}), FunctionCallingEnabled: ptr(true),
+				})
+			},
+		},
+		{
+			name: "Fireworks",
+			config: map[string]any{
+				"provider": "FIREWORKS", "api_key": "new", "is_default_models_enabled": true,
+				"model_names": []any{}, "is_function_calling_enabled": false,
+			},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateFireworks(context.Background(), integrations.UpdateFireworksRequest{
+					Integration: id, Space: "unused", APIKey: ptr("new"), IsDefaultModelsEnabled: ptr(true),
+					ModelNames: ptr([]string(nil)), FunctionCallingEnabled: ptr(false),
+				})
+			},
+		},
+		{
+			name:   "TogetherAi",
+			config: map[string]any{"provider": "TOGETHER_AI", "model_names": []any{"together-model"}},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateTogetherAi(context.Background(), integrations.UpdateTogetherAiRequest{
+					Integration: id, Space: "unused", ModelNames: ptr([]string{"together-model"}),
+				})
+			},
+		},
+		{
+			name:   "DeepSeek",
+			config: map[string]any{"provider": "DEEP_SEEK", "is_default_models_enabled": false},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateDeepSeek(context.Background(), integrations.UpdateDeepSeekRequest{
+					Integration: id, Space: "unused", IsDefaultModelsEnabled: ptr(false),
+				})
+			},
+		},
+		{
+			name:   "TypeSafeAi",
+			config: map[string]any{"provider": "TYPE_SAFE_AI", "api_key": "new"},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateTypeSafeAi(context.Background(), integrations.UpdateTypeSafeAiRequest{
+					Integration: id, Space: "unused", APIKey: ptr("new"),
+				})
+			},
+		},
+		{
+			name:   "Perplexity",
+			config: map[string]any{"provider": "PERPLEXITY", "api_key": "new"},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdatePerplexity(context.Background(), integrations.UpdatePerplexityRequest{
+					Integration: id, Space: "unused", APIKey: ptr("new"),
+				})
+			},
+		},
+		{
+			name:   "Cloudflare",
+			config: map[string]any{"provider": "CLOUDFLARE", "account_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "api_key": "new"},
+			update: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateCloudflare(context.Background(), integrations.UpdateCloudflareRequest{
+					Integration: id, Space: "unused", AccountID: ptr("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), APIKey: ptr("new"),
+				})
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			response := llmUnion(t, id, "provider-patch")
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodPatch || r.URL.Path != "/v2/integrations/"+id {
+					t.Errorf("request = %s %s, want PATCH by ID", r.Method, r.URL.Path)
+				}
+				var body wireUpdate
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Errorf("decode update body: %v", err)
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				if body.Type != "LLM" || !reflect.DeepEqual(body.Config, tt.config) || body.Name != nil || body.Scopings != nil {
+					t.Errorf("request body = %+v, want type LLM and config %v", body, tt.config)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(response)
+			})
+			result, err := tt.update(c.Integrations)
+			if err != nil {
+				t.Fatalf("update: %v", err)
+			}
+			llm, err := result.AsLlmIntegration()
+			if err != nil || llm.Id != id {
+				t.Errorf("updated integration = %q, %v, want %q", llm.Id, err, id)
+			}
+		})
+	}
+}
+
+func TestUpdateLLMProviderRejectsBlankRequiredFields(t *testing.T) {
+	ctx := context.Background()
+	tests := []struct {
+		name       string
+		field      string
+		allowClear bool
+		update     func(*integrations.Client, *string) (*integrations.Integration, error)
+	}{
+		{
+			name:  "OpenAIKey",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateOpenAI(ctx, integrations.UpdateOpenAIRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name: "AzureOpenAIKey", field: "api_key", allowClear: true,
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateAzureOpenAI(ctx, integrations.UpdateAzureOpenAIRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "AzureOpenAIBaseURL",
+			field: "base_url",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateAzureOpenAI(ctx, integrations.UpdateAzureOpenAIRequest{Integration: "provider-patch", BaseURL: value})
+			},
+		},
+		{
+			name:  "AnthropicKey",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateAnthropic(ctx, integrations.UpdateAnthropicRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "GeminiKey",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateGemini(ctx, integrations.UpdateGeminiRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "LiteLLMKey",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateLiteLLM(ctx, integrations.UpdateLiteLLMRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "FireworksKey",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateFireworks(ctx, integrations.UpdateFireworksRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "TogetherAiKey",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateTogetherAi(ctx, integrations.UpdateTogetherAiRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "DeepSeekKey",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateDeepSeek(ctx, integrations.UpdateDeepSeekRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "TypeSafeAi",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateTypeSafeAi(ctx, integrations.UpdateTypeSafeAiRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "Perplexity",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdatePerplexity(ctx, integrations.UpdatePerplexityRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "Cloudflare",
+			field: "api_key",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateCloudflare(ctx, integrations.UpdateCloudflareRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name:  "CloudflareAccountID",
+			field: "account_id",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateCloudflare(ctx, integrations.UpdateCloudflareRequest{Integration: "provider-patch", AccountID: value})
+			},
+		},
+		{
+			name:  "Custom",
+			field: "base_url",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateCustom(ctx, integrations.UpdateCustomRequest{Integration: "provider-patch", BaseURL: value})
+			},
+		},
+		{
+			name:  "LiteLLM",
+			field: "base_url",
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateLiteLLM(ctx, integrations.UpdateLiteLLMRequest{Integration: "provider-patch", BaseURL: value})
+			},
+		},
+		{
+			name: "CustomAPIKey", field: "api_key", allowClear: true,
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateCustom(ctx, integrations.UpdateCustomRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name: "NvidiaNIMAPIKey", field: "api_key", allowClear: true,
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateNvidiaNIM(ctx, integrations.UpdateNvidiaNIMRequest{Integration: "provider-patch", APIKey: value})
+			},
+		},
+		{
+			name: "AnthropicBaseURL", field: "base_url", allowClear: true,
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateAnthropic(ctx, integrations.UpdateAnthropicRequest{Integration: "provider-patch", BaseURL: value})
+			},
+		},
+		{
+			name: "NvidiaNIMBaseURL", field: "base_url", allowClear: true,
+			update: func(c *integrations.Client, value *string) (*integrations.Integration, error) {
+				return c.UpdateNvidiaNIM(ctx, integrations.UpdateNvidiaNIMRequest{Integration: "provider-patch", BaseURL: value})
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		for _, input := range []struct{ name, value string }{{"empty", ""}, {"whitespace", " \t\n"}} {
+			if tt.allowClear && input.value == "" {
+				continue
+			}
+			t.Run(tt.name+"/"+input.name, func(t *testing.T) {
+				c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+					t.Errorf("blank %s contacted the server: %s %s", tt.field, r.Method, r.URL.Path)
+					w.WriteHeader(http.StatusBadRequest)
+				})
+				_, err := tt.update(c.Integrations, &input.value)
+				if !errors.Is(err, integrations.ErrBlankUpdateField) || !strings.Contains(err.Error(), tt.field) {
+					t.Errorf("update error = %v, want a validation error for %s", err, tt.field)
+				}
+			})
+		}
+	}
+}
+
+func TestUpdateLLMProviderMetadata(t *testing.T) {
+	id := helperID("Integration", "metadata")
+	tests := []struct {
+		name     string
+		rename   *string
+		scopings *[]integrations.IntegrationScoping
+	}{
+		{name: "Rename", rename: ptr("new-name")},
+		{name: "ClearScopings", scopings: ptr([]integrations.IntegrationScoping{})},
+		{name: "ClearScopingsWithNilSlice", scopings: ptr([]integrations.IntegrationScoping(nil))},
+		{name: "NoFields"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			current := llmUnion(t, id, "original-name")
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				if tt.rename == nil && tt.scopings == nil {
+					t.Error("an empty patch contacted the server")
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == "/v2/integrations":
+					query := r.URL.Query()
+					if query.Get("name") != "original-name" || query.Get("type") != "LLM" || query.Get("space_name") != "target-space" {
+						t.Errorf("name resolution query = %v, want name, type and space filters", query)
+					}
+					_ = json.NewEncoder(w).Encode(integrations.ListIntegrations{Integrations: []integrations.Integration{current}})
+				case r.Method == http.MethodPatch && r.URL.Path == "/v2/integrations/"+id:
+					var body wireUpdate
+					if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+						t.Errorf("decode update body: %v", err)
+						w.WriteHeader(http.StatusBadRequest)
+						return
+					}
+					if !reflect.DeepEqual(body.Config, map[string]any{"provider": "OPEN_AI"}) {
+						t.Errorf("config = %v, want provider only", body.Config)
+					}
+					if !reflect.DeepEqual(body.Name, tt.rename) {
+						t.Errorf("name = %v, want %v", body.Name, tt.rename)
+					}
+					if tt.scopings == nil && body.Scopings != nil ||
+						tt.scopings != nil && (body.Scopings == nil || len(*body.Scopings) != 0) {
+						t.Errorf("scopings = %v, want %v", body.Scopings, tt.scopings)
+					}
+					_ = json.NewEncoder(w).Encode(current)
+				default:
+					t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+					w.WriteHeader(http.StatusNotFound)
+				}
+			})
+			_, err := c.Integrations.UpdateOpenAI(context.Background(), integrations.UpdateOpenAIRequest{
+				Integration: "original-name", Space: "target-space", Name: tt.rename, Scopings: tt.scopings,
+			})
+			if tt.rename == nil && tt.scopings == nil {
+				if !errors.Is(err, integrations.ErrNoUpdateFields) {
+					t.Errorf("update error = %v, want ErrNoUpdateFields", err)
+				}
+			} else if err != nil {
+				t.Errorf("update: %v", err)
+			}
+		})
+	}
+}
+
+func TestCreateLLMProviderOptions(t *testing.T) {
+	tests := []struct {
+		name         string
+		create       func(*integrations.Client) (*integrations.Integration, error)
+		want         map[string]any
+		wantScopings []map[string]any
+		err          error
+	}{
+		{
+			name: "AzureOpenAICustomDeployment",
+			create: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.CreateAzureOpenAI(context.Background(), integrations.CreateAzureOpenAIRequest{
+					Name: "provider-options", BaseURL: "https://example.openai.azure.com", APIKey: "key",
+					Headers: map[string]string{"X-Request-Source": "example"}, ModelNames: []string{"gpt-4o-deployment"},
+					IsDefaultModelsEnabled: integrations.BooleanDisabled, FunctionCallingEnabled: integrations.BooleanDisabled,
+					Scopings: []integrations.IntegrationScoping{{SpaceId: ptr("space-azure")}},
+				})
+			},
+			want: map[string]any{
+				"provider": "AZURE_OPEN_AI", "base_url": "https://example.openai.azure.com", "api_key": "key",
+				"headers": map[string]any{"X-Request-Source": "example"}, "model_names": []any{"gpt-4o-deployment"},
+				"is_default_models_enabled": false, "is_function_calling_enabled": false,
+			},
+			wantScopings: []map[string]any{{"space_id": "space-azure"}},
+		},
+		{
+			name: "AzureOpenAIDefaultCatalog",
+			create: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.CreateAzureOpenAI(context.Background(), integrations.CreateAzureOpenAIRequest{
+					Name: "provider-options", BaseURL: "https://example.openai.azure.com",
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
+				})
+			},
+			want: map[string]any{
+				"provider": "AZURE_OPEN_AI", "base_url": "https://example.openai.azure.com", "is_default_models_enabled": true,
+			},
+		},
+		{
+			name: "AnthropicBaseURL",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateAnthropic(context.Background(), integrations.CreateAnthropicRequest{Name: "provider-options", APIKey: "key", BaseURL: "https://models.example.com"})
+			},
+			want: map[string]any{"provider": "ANTHROPIC", "api_key": "key", "base_url": "https://models.example.com"},
+		},
+		{
+			name: "FireworksBooleanSettingsOmitted",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateFireworks(context.Background(), integrations.CreateFireworksRequest{
+					Name: "provider-options", APIKey: "key",
+				})
+			},
+			want: map[string]any{"provider": "FIREWORKS", "api_key": "key"},
+		},
+		{
+			name: "FireworksFunctionCallingEnabled",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateFireworks(context.Background(), integrations.CreateFireworksRequest{
+					Name: "provider-options", APIKey: "key",
+					FunctionCallingEnabled: integrations.BooleanEnabled, IsDefaultModelsEnabled: integrations.BooleanDisabled,
+				})
+			},
+			want: map[string]any{
+				"provider": "FIREWORKS", "api_key": "key", "is_function_calling_enabled": true, "is_default_models_enabled": false,
+			},
+		},
+		{
+			name: "FireworksFunctionCallingDisabled",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateFireworks(context.Background(), integrations.CreateFireworksRequest{
+					Name: "provider-options", APIKey: "key",
+					FunctionCallingEnabled: integrations.BooleanDisabled, IsDefaultModelsEnabled: integrations.BooleanEnabled,
+				})
+			},
+			want: map[string]any{
+				"provider": "FIREWORKS", "api_key": "key", "is_function_calling_enabled": false, "is_default_models_enabled": true,
+			},
+		},
+		{
+			name: "FireworksInvalidBooleanSetting",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateFireworks(context.Background(), integrations.CreateFireworksRequest{
+					Name: "provider-options", APIKey: "key", FunctionCallingEnabled: integrations.BooleanSetting(3),
+				})
+			},
+			err: integrations.ErrInvalidBooleanSetting,
+		},
+		{
+			name: "CustomOmittedAuth",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{
+					Name: "provider-options", BaseURL: "https://models.example.com",
+					ModelNames: []string{"test-model"},
+				})
+			},
+			want: map[string]any{
+				"provider": "CUSTOM", "base_url": "https://models.example.com", "model_names": []any{"test-model"},
+			},
+		},
+		{
+			name: "CustomDefaultAuth",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{
+					Name:                   "provider-options",
+					BaseURL:                "https://models.example.com",
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
+					Auth:                   integrations.CreateCustomAuth{Default: &integrations.CreateCustomDefaultAuth{APIKey: "key"}},
+				})
+			},
+			want: map[string]any{
+				"provider": "CUSTOM", "base_url": "https://models.example.com", "is_default_models_enabled": true,
+				"auth": map[string]any{"auth_type": "DEFAULT", "api_key": "key"},
+			},
+		},
+		{
+			name: "CustomOAuth",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{
+					Name:    "provider-options",
+					BaseURL: "https://models.example.com", IsDefaultModelsEnabled: integrations.BooleanEnabled,
+					Auth: integrations.CreateCustomAuth{
+						OAuth2ClientCredentials: &integrations.CreateCustomOAuth2ClientCredentialsAuth{
+							TokenURL: "https://auth.example.com/token", ClientID: "client", ClientSecret: "secret",
+							Scopes: "read models", Audience: "https://models.example.com",
+						},
+					},
+				})
+			},
+			want: map[string]any{
+				"provider": "CUSTOM", "base_url": "https://models.example.com", "is_default_models_enabled": true,
+				"auth": map[string]any{
+					"auth_type": "OAUTH2_CLIENT_CREDENTIALS", "token_url": "https://auth.example.com/token",
+					"client_id": "client", "client_secret": "secret", "scopes": "read models",
+					"audience": "https://models.example.com",
+				},
+			},
+		},
+		{
+			name: "CustomConflictingAuth",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{
+					Name:    "provider-options",
+					BaseURL: "https://models.example.com",
+					APIKey:  "key",
+					Auth:    integrations.CreateCustomAuth{Default: &integrations.CreateCustomDefaultAuth{}},
+				})
+			},
+			err: integrations.ErrConflictingCustomCredentials,
+		},
+		{
+			name: "CustomMultipleAuthModes",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{
+					Name:    "provider-options",
+					BaseURL: "https://models.example.com",
+					Auth: integrations.CreateCustomAuth{
+						Default:                 &integrations.CreateCustomDefaultAuth{},
+						OAuth2ClientCredentials: &integrations.CreateCustomOAuth2ClientCredentialsAuth{},
+					},
+				})
+			},
+			err: integrations.ErrInvalidCustomAuth,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			response := llmUnion(t, helperID("Integration", "created-id"), "provider-options")
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				if tt.err != nil {
+					t.Error("invalid configuration contacted the server")
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				if r.Method != http.MethodPost || r.URL.Path != "/v2/integrations" {
+					t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+				}
+				var body wireCreateLlm
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Errorf("decode create body: %v", err)
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				if body.Type != "LLM" || !reflect.DeepEqual(body.Config, tt.want) {
+					t.Errorf("request body = %+v, want type LLM and config %v", body, tt.want)
+				}
+				if !reflect.DeepEqual(body.Scopings, tt.wantScopings) {
+					t.Errorf("scopings = %v, want %v", body.Scopings, tt.wantScopings)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusCreated)
+				_ = json.NewEncoder(w).Encode(response)
+			})
+			_, err := tt.create(c.Integrations)
+			if !errors.Is(err, tt.err) {
+				t.Errorf("create error = %v, want %v", err, tt.err)
+			}
+		})
+	}
+}
+
+func TestCreateLLMRejectsBlankCredentialsAndURLs(t *testing.T) {
+	validURL := "https://models.example.com"
+	tests := []struct {
+		name   string
+		create func(*integrations.Client) (*integrations.Integration, error)
+		field  string
+	}{
+		{
+			name: "OpenAI/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateOpenAI(context.Background(), integrations.CreateOpenAIRequest{Name: "blank-field", APIKey: " \t"})
+			},
+		},
+		{
+			name: "AzureOpenAI/missing_base_url", field: "base_url",
+			create: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.CreateAzureOpenAI(context.Background(), integrations.CreateAzureOpenAIRequest{
+					Name: "blank-field", IsDefaultModelsEnabled: integrations.BooleanEnabled,
+				})
+			},
+		},
+		{
+			name: "AzureOpenAI/blank_base_url", field: "base_url",
+			create: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.CreateAzureOpenAI(context.Background(), integrations.CreateAzureOpenAIRequest{
+					Name: "blank-field", BaseURL: " \t", IsDefaultModelsEnabled: integrations.BooleanEnabled,
+				})
+			},
+		},
+		{
+			name: "AzureOpenAI/blank_api_key", field: "api_key",
+			create: func(c *integrations.Client) (*integrations.Integration, error) {
+				return c.CreateAzureOpenAI(context.Background(), integrations.CreateAzureOpenAIRequest{
+					Name: "blank-field", BaseURL: validURL, APIKey: " \t", IsDefaultModelsEnabled: integrations.BooleanEnabled,
+				})
+			},
+		},
+		{
+			name: "Anthropic/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateAnthropic(context.Background(), integrations.CreateAnthropicRequest{Name: "blank-field", APIKey: " \t"})
+			},
+		},
+		{
+			name: "Gemini/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateGemini(context.Background(), integrations.CreateGeminiRequest{Name: "blank-field"})
+			},
+		},
+		{
+			name: "LiteLLM/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateLiteLLM(context.Background(), integrations.CreateLiteLLMRequest{Name: "blank-field", BaseURL: validURL, APIKey: " \t"})
+			},
+		},
+		{
+			name: "Fireworks/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateFireworks(context.Background(), integrations.CreateFireworksRequest{Name: "blank-field"})
+			},
+		},
+		{
+			name: "TogetherAi/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateTogetherAi(context.Background(), integrations.CreateTogetherAiRequest{Name: "blank-field", APIKey: " \t"})
+			},
+		},
+		{
+			name: "DeepSeek/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateDeepSeek(context.Background(), integrations.CreateDeepSeekRequest{Name: "blank-field"})
+			},
+		},
+		{
+			name: "TypeSafeAi/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateTypeSafeAi(context.Background(), integrations.CreateTypeSafeAiRequest{Name: "blank-field"})
+			},
+		},
+		{
+			name: "Perplexity/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreatePerplexity(context.Background(), integrations.CreatePerplexityRequest{Name: "blank-field", APIKey: " \t"})
+			},
+		},
+		{
+			name: "Cloudflare/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCloudflare(context.Background(), integrations.CreateCloudflareRequest{Name: "blank-field", AccountID: strings.Repeat("a", 32)})
+			},
+		},
+		{
+			name: "Cloudflare/account_id", field: "account_id",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCloudflare(context.Background(), integrations.CreateCloudflareRequest{Name: "blank-field", APIKey: "key", AccountID: " \t"})
+			},
+		},
+		{
+			name: "Anthropic/base_url", field: "base_url",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateAnthropic(context.Background(), integrations.CreateAnthropicRequest{Name: "blank-field", APIKey: "key", BaseURL: " \t"})
+			},
+		},
+		{
+			name: "Custom/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{Name: "blank-field", BaseURL: validURL, APIKey: " \t"})
+			},
+		},
+		{
+			name: "Custom/base_url", field: "base_url",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{Name: "blank-field", BaseURL: " \t"})
+			},
+		},
+		{
+			name: "LiteLLM/base_url", field: "base_url",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateLiteLLM(context.Background(), integrations.CreateLiteLLMRequest{Name: "blank-field", APIKey: "key"})
+			},
+		},
+		{
+			name: "NvidiaNIM/api_key", field: "api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateNvidiaNIM(context.Background(), integrations.CreateNvidiaNIMRequest{Name: "blank-field", APIKey: " \t"})
+			},
+		},
+		{
+			name: "NvidiaNIM/base_url", field: "base_url",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateNvidiaNIM(context.Background(), integrations.CreateNvidiaNIMRequest{Name: "blank-field", BaseURL: " \t"})
+			},
+		},
+		{
+			name: "Custom/default_auth/api_key", field: "auth.api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{
+					Name:    "blank-field",
+					BaseURL: validURL,
+					Auth:    integrations.CreateCustomAuth{Default: &integrations.CreateCustomDefaultAuth{APIKey: " \t"}},
+				})
+			},
+		},
+		{
+			name: "Custom/oauth/token_url", field: "auth.token_url",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateCustom(context.Background(), integrations.CreateCustomRequest{
+					Name:    "blank-field",
+					BaseURL: validURL,
+					Auth: integrations.CreateCustomAuth{OAuth2ClientCredentials: &integrations.CreateCustomOAuth2ClientCredentialsAuth{
+						TokenURL: " \t", ClientID: "client", ClientSecret: "secret",
+					}},
+				})
+			},
+		},
+		{
+			name: "AWSBedrock/bearer_token/api_key", field: "auth.api_key",
+			create: func(client *integrations.Client) (*integrations.Integration, error) {
+				return client.CreateAWSBedrock(context.Background(), integrations.CreateAWSBedrockRequest{
+					Name: "blank-field",
+					Auth: integrations.CreateAWSBedrockAuth{BearerToken: &integrations.CreateAWSBedrockBearerTokenAuth{APIKey: " \t"}},
+				})
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				t.Errorf("blank %s contacted the server: %s %s", tt.field, r.Method, r.URL.Path)
+				w.WriteHeader(http.StatusBadRequest)
+			})
+			_, err := tt.create(c.Integrations)
+			if !errors.Is(err, integrations.ErrBlankCreateField) || !strings.Contains(err.Error(), tt.field) {
+				t.Errorf("create error = %v, want a validation error for %s", err, tt.field)
+			}
+		})
+	}
+}
+
+func TestCustomOAuthRejectsBlankCredentials(t *testing.T) {
+	tests := []struct {
+		name         string
+		field        string
+		clientID     string
+		clientSecret string
+	}{
+		{name: "EmptyClientID", field: "auth.client_id", clientSecret: "secret"},
+		{name: "WhitespaceClientID", field: "auth.client_id", clientID: " \t", clientSecret: "secret"},
+		{name: "EmptyClientSecret", field: "auth.client_secret", clientID: "client"},
+		{name: "WhitespaceClientSecret", field: "auth.client_secret", clientID: "client", clientSecret: " \t"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			auth := integrations.CreateCustomAuth{
+				OAuth2ClientCredentials: &integrations.CreateCustomOAuth2ClientCredentialsAuth{
+					TokenURL:     "https://auth.example.com/token",
+					ClientID:     tt.clientID,
+					ClientSecret: tt.clientSecret,
+				},
+			}
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				t.Errorf("blank %s contacted the server: %s %s", tt.field, r.Method, r.URL.Path)
+				w.WriteHeader(http.StatusBadRequest)
+			})
+			_, err := c.Integrations.CreateCustom(context.Background(), integrations.CreateCustomRequest{
+				Name: "blank-field", BaseURL: "https://models.example.com", Auth: auth,
+			})
+			if !errors.Is(err, integrations.ErrBlankCreateField) || !strings.Contains(err.Error(), tt.field) {
+				t.Errorf("create error = %v, want a validation error for %s", err, tt.field)
+			}
+			_, err = c.Integrations.UpdateCustom(context.Background(), integrations.UpdateCustomRequest{
+				Integration: "blank-field", Auth: &auth,
+			})
+			if !errors.Is(err, integrations.ErrBlankUpdateField) || !strings.Contains(err.Error(), tt.field) {
+				t.Errorf("update error = %v, want a validation error for %s", err, tt.field)
+			}
+		})
+	}
+}
+
+func TestVertexAIRejectsBlankConfigFields(t *testing.T) {
+	tests := []struct {
+		name  string
+		field string
+		blank string
+	}{
+		{name: "EmptyProjectID", field: "project_id"},
+		{name: "WhitespaceProjectID", field: "project_id", blank: " \t"},
+		{name: "EmptyLocation", field: "location"},
+		{name: "WhitespaceLocation", field: "location", blank: " \t"},
+		{name: "EmptyProjectAccessLabel", field: "project_access_label"},
+		{name: "WhitespaceProjectAccessLabel", field: "project_access_label", blank: " \t"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			create := integrations.CreateVertexAIRequest{
+				Name: "blank-field", ProjectID: "project", Location: "us-central1", ProjectAccessLabel: "access-label",
+			}
+			update := integrations.UpdateVertexAIRequest{Integration: "blank-field"}
+			switch tt.field {
+			case "project_id":
+				create.ProjectID, update.ProjectID = tt.blank, ptr(tt.blank)
+			case "location":
+				create.Location, update.Location = tt.blank, ptr(tt.blank)
+			case "project_access_label":
+				create.ProjectAccessLabel, update.ProjectAccessLabel = tt.blank, ptr(tt.blank)
+			}
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				t.Errorf("blank %s contacted the server: %s %s", tt.field, r.Method, r.URL.Path)
+				w.WriteHeader(http.StatusBadRequest)
+			})
+			_, err := c.Integrations.CreateVertexAI(context.Background(), create)
+			if !errors.Is(err, integrations.ErrBlankCreateField) || !strings.Contains(err.Error(), tt.field) {
+				t.Errorf("create error = %v, want a validation error for %s", err, tt.field)
+			}
+			_, err = c.Integrations.UpdateVertexAI(context.Background(), update)
+			if !errors.Is(err, integrations.ErrBlankUpdateField) || !strings.Contains(err.Error(), tt.field) {
+				t.Errorf("update error = %v, want a validation error for %s", err, tt.field)
+			}
+		})
+	}
+}
+
+func TestUpdateCustomAuth(t *testing.T) {
+	id := helperID("Integration", "custom")
+	tests := []struct {
+		name   string
+		key    *string
+		auth   *integrations.CreateCustomAuth
+		config map[string]any
+		err    error
+	}{
+		{
+			name: "ConflictingAuth",
+			key:  ptr("new-key"),
+			auth: &integrations.CreateCustomAuth{Default: &integrations.CreateCustomDefaultAuth{}},
+			err:  integrations.ErrConflictingCustomCredentials,
+		},
+		{
+			name: "ConflictingAuthWithClear",
+			key:  ptr(""),
+			auth: &integrations.CreateCustomAuth{Default: &integrations.CreateCustomDefaultAuth{}},
+			err:  integrations.ErrConflictingCustomCredentials,
+		},
+		{name: "EmptyAuth", auth: &integrations.CreateCustomAuth{}, err: integrations.ErrInvalidCustomAuth},
+		{
+			name: "MultipleModes",
+			auth: &integrations.CreateCustomAuth{
+				Default:                 &integrations.CreateCustomDefaultAuth{},
+				OAuth2ClientCredentials: &integrations.CreateCustomOAuth2ClientCredentialsAuth{},
+			},
+			err: integrations.ErrInvalidCustomAuth,
+		},
+		{
+			name: "DefaultAuthClearsCredential",
+			auth: &integrations.CreateCustomAuth{Default: &integrations.CreateCustomDefaultAuth{}},
+			config: map[string]any{
+				"provider": "CUSTOM",
+				"auth":     map[string]any{"auth_type": "DEFAULT"},
+			},
+		},
+		{
+			name:   "ExplicitKeyClear",
+			key:    ptr(""),
+			config: map[string]any{"provider": "CUSTOM", "api_key": nil},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				if tt.err != nil {
+					t.Error("invalid auth contacted the server")
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				if r.Method != http.MethodPatch || r.URL.Path != "/v2/integrations/"+id {
+					t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+				}
+				var body wireUpdate
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Errorf("decode update body: %v", err)
+					w.WriteHeader(http.StatusBadRequest)
+					return
+				}
+				if body.Type != "LLM" || !reflect.DeepEqual(body.Config, tt.config) {
+					t.Errorf("request body = %+v, want type LLM and config %v", body, tt.config)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(llmUnion(t, id, "custom"))
+			})
+			_, err := c.Integrations.UpdateCustom(context.Background(), integrations.UpdateCustomRequest{
+				Integration: id, APIKey: tt.key, Auth: tt.auth,
+			})
+			if !errors.Is(err, tt.err) {
+				t.Errorf("update error = %v, want %v", err, tt.err)
+			}
+		})
+	}
+}
+
+func TestUpdateLLMProviderMismatch(t *testing.T) {
+	id := helperID("Integration", "mismatch")
+	c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPatch || r.URL.Path != "/v2/integrations/"+id {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+		}
+		var body wireUpdate
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			t.Errorf("decode update body: %v", err)
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		if body.Config["provider"] != "OPEN_AI" {
+			t.Errorf("config = %v, want the selected provider", body.Config)
+		}
+		w.Header().Set("Content-Type", "application/problem+json")
+		w.WriteHeader(http.StatusUnprocessableEntity)
+		_, _ = io.WriteString(w, `{"status":422,"detail":"provider is immutable"}`)
+	})
+	_, err := c.Integrations.UpdateOpenAI(context.Background(), integrations.UpdateOpenAIRequest{
+		Integration: id, Name: ptr("new-name"),
+	})
+	var unprocessable *arize.UnprocessableEntityError
+	if !errors.As(err, &unprocessable) || unprocessable.Detail != "provider is immutable" {
+		t.Errorf("update error = %v, want the provider mismatch from REST", err)
+	}
 }
 
 func TestIntegrations(t *testing.T) {
@@ -568,6 +1598,9 @@ func TestIntegrations(t *testing.T) {
 				if body.Type != "LLM" {
 					t.Errorf("type: got %q, want %q", body.Type, "LLM")
 				}
+				if want := []map[string]any{{"space_id": "space-openai"}}; !reflect.DeepEqual(body.Scopings, want) {
+					t.Errorf("scopings: got %v, want %v", body.Scopings, want)
+				}
 				if body.Config["provider"] != "OPEN_AI" {
 					t.Errorf("config.provider: got %v, want OPEN_AI", body.Config["provider"])
 				}
@@ -580,11 +1613,10 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "openai",
-					Config: integrations.CreateLLMConfig{
-						OpenAI: &integrations.CreateOpenAIConfig{APIKey: "sk-secret"},
-					},
+				return c.Integrations.CreateOpenAI(ctx, integrations.CreateOpenAIRequest{
+					Name:     "openai",
+					Scopings: []integrations.IntegrationScoping{{SpaceId: ptr("space-openai")}},
+					APIKey:   "sk-secret",
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -607,14 +1639,10 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "anthropic",
-					Config: integrations.CreateLLMConfig{
-						Anthropic: &integrations.CreateAnthropicConfig{
-							APIKey:                 "sk-ant",
-							FunctionCallingEnabled: ptr(false),
-						},
-					},
+				return c.Integrations.CreateAnthropic(ctx, integrations.CreateAnthropicRequest{
+					Name:                   "anthropic",
+					APIKey:                 "sk-ant",
+					FunctionCallingEnabled: integrations.BooleanDisabled,
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -634,11 +1662,9 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "gemini",
-					Config: integrations.CreateLLMConfig{
-						Gemini: &integrations.CreateGeminiConfig{APIKey: "sk-gem"},
-					},
+				return c.Integrations.CreateGemini(ctx, integrations.CreateGeminiRequest{
+					Name:   "gemini",
+					APIKey: "sk-gem",
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -672,16 +1698,50 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "custom",
-					Config: integrations.CreateLLMConfig{
-						Custom: &integrations.CreateCustomConfig{
-							BaseURL:                "https://llm.example.com/v1",
-							APIKey:                 "sk-custom",
-							Headers:                map[string]string{"X-Org": "acme"},
-							ModelNames:             []string{"my-model"},
-							IsDefaultModelsEnabled: ptr(true),
-						},
+				return c.Integrations.CreateCustom(ctx, integrations.CreateCustomRequest{
+					Name:                   "custom",
+					BaseURL:                "https://llm.example.com/v1",
+					APIKey:                 "sk-custom",
+					Headers:                map[string]string{"X-Org": "acme"},
+					ModelNames:             []string{"my-model"},
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
+				})
+			},
+			check: func(t *testing.T, _ any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+			},
+		},
+		{
+			name: "CreateLlm_Custom_ClientCertificate",
+			handler: llmCreateHandler("int-cu", "custom", func(body wireCreateLlm) {
+				cert, ok := body.Config["client_certificate"].(map[string]any)
+				if !ok {
+					t.Fatalf("config.client_certificate: got %v", body.Config["client_certificate"])
+				}
+				want := map[string]any{
+					"certificate_pem":         "cert-pem",
+					"private_key_pem":         "key-pem",
+					"private_key_passphrase":  "secret",
+					"apply_to_token_endpoint": false,
+					"apply_to_model_endpoint": true,
+				}
+				for k, v := range want {
+					if cert[k] != v {
+						t.Errorf("config.client_certificate.%s: got %v, want %v", k, cert[k], v)
+					}
+				}
+			}),
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.CreateCustom(ctx, integrations.CreateCustomRequest{
+					Name:    "custom",
+					BaseURL: "https://llm.example.com/v1",
+					ClientCertificate: &integrations.CreateClientCertificateInput{
+						CertificatePEM:       "cert-pem",
+						PrivateKeyPEM:        "key-pem",
+						PrivateKeyPassphrase: "secret",
+						ApplyToModelEndpoint: true,
 					},
 				})
 			},
@@ -708,15 +1768,11 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "vertex",
-					Config: integrations.CreateLLMConfig{
-						VertexAI: &integrations.CreateVertexAIConfig{
-							ProjectID:          "my-proj",
-							Location:           "us-central1",
-							ProjectAccessLabel: "arize-access",
-						},
-					},
+				return c.Integrations.CreateVertexAI(ctx, integrations.CreateVertexAIRequest{
+					Name:               "vertex",
+					ProjectID:          "my-proj",
+					Location:           "us-central1",
+					ProjectAccessLabel: "arize-access",
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -736,14 +1792,10 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "nvidia",
-					Config: integrations.CreateLLMConfig{
-						NvidiaNIM: &integrations.CreateNvidiaNIMConfig{
-							BaseURL:                "https://nim.example.com/v1",
-							IsDefaultModelsEnabled: ptr(true),
-						},
-					},
+				return c.Integrations.CreateNvidiaNIM(ctx, integrations.CreateNvidiaNIMRequest{
+					Name:                   "nvidia",
+					BaseURL:                "https://nim.example.com/v1",
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -769,15 +1821,11 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "litellm",
-					Config: integrations.CreateLLMConfig{
-						LiteLLM: &integrations.CreateLiteLLMConfig{
-							BaseURL:    "https://litellm.internal:4000",
-							APIKey:     "sk-litellm-x",
-							ModelNames: []string{"team-gpt-4o"},
-						},
-					},
+				return c.Integrations.CreateLiteLLM(ctx, integrations.CreateLiteLLMRequest{
+					Name:       "litellm",
+					BaseURL:    "https://litellm.internal:4000",
+					APIKey:     "sk-litellm-x",
+					ModelNames: []string{"team-gpt-4o"},
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -806,15 +1854,11 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "fireworks",
-					Config: integrations.CreateLLMConfig{
-						Fireworks: &integrations.CreateFireworksConfig{
-							APIKey:                 "fw-key-x",
-							ModelNames:             []string{"accounts/fireworks/models/llama-v3p1-8b-instruct"},
-							IsDefaultModelsEnabled: ptr(true),
-						},
-					},
+				return c.Integrations.CreateFireworks(ctx, integrations.CreateFireworksRequest{
+					Name:                   "fireworks",
+					APIKey:                 "fw-key-x",
+					ModelNames:             []string{"accounts/fireworks/models/llama-v3p1-8b-instruct"},
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -843,15 +1887,44 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "together-ai",
-					Config: integrations.CreateLLMConfig{
-						TogetherAi: &integrations.CreateTogetherAiConfig{
-							APIKey:                 "together-key-x",
-							ModelNames:             []string{"meta-llama/Llama-3.3-70B-Instruct-Turbo"},
-							IsDefaultModelsEnabled: ptr(true),
-						},
-					},
+				return c.Integrations.CreateTogetherAi(ctx, integrations.CreateTogetherAiRequest{
+					Name:                   "together-ai",
+					APIKey:                 "together-key-x",
+					ModelNames:             []string{"meta-llama/Llama-3.3-70B-Instruct-Turbo"},
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
+				})
+			},
+			check: func(t *testing.T, _ any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+			},
+		},
+		{
+			name: "CreateLlm_DeepSeek_Success",
+			handler: llmCreateHandler("int-ds", "deepseek", func(body wireCreateLlm) {
+				if body.Config["provider"] != "DEEP_SEEK" {
+					t.Errorf("config.provider: got %v, want DEEP_SEEK", body.Config["provider"])
+				}
+				if body.Config["api_key"] != "deepseek-key-x" {
+					t.Errorf("config.api_key: got %v", body.Config["api_key"])
+				}
+				if body.Config["is_default_models_enabled"] != true {
+					t.Errorf("config.is_default_models_enabled: got %v, want true", body.Config["is_default_models_enabled"])
+				}
+				if _, present := body.Config["base_url"]; present {
+					t.Errorf("config.base_url must not be sent for DEEP_SEEK")
+				}
+				if _, present := body.Config["headers"]; present {
+					t.Errorf("config.headers must not be sent for DEEP_SEEK")
+				}
+			}),
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.CreateDeepSeek(ctx, integrations.CreateDeepSeekRequest{
+					Name:                   "deepseek",
+					APIKey:                 "deepseek-key-x",
+					ModelNames:             []string{"deepseek-flash"},
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -885,19 +1958,15 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
+				return c.Integrations.CreateAWSBedrock(ctx, integrations.CreateAWSBedrockRequest{
 					Name: "bedrock-default",
-					Config: integrations.CreateLLMConfig{
-						AWSBedrock: &integrations.CreateAWSBedrockConfig{
-							Auth: integrations.CreateAWSBedrockAuth{
-								Default: &integrations.CreateAWSBedrockDefaultAuth{
-									RoleARN:    "arn:aws:iam::123:role/arize",
-									ExternalID: "ext-1",
-								},
-							},
-							IsDefaultModelsEnabled: ptr(true),
+					Auth: integrations.CreateAWSBedrockAuth{
+						Default: &integrations.CreateAWSBedrockDefaultAuth{
+							RoleARN:    "arn:aws:iam::123:role/arize",
+							ExternalID: "ext-1",
 						},
 					},
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -926,18 +1995,14 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
+				return c.Integrations.CreateAWSBedrock(ctx, integrations.CreateAWSBedrockRequest{
 					Name: "bedrock-bearer",
-					Config: integrations.CreateLLMConfig{
-						AWSBedrock: &integrations.CreateAWSBedrockConfig{
-							Auth: integrations.CreateAWSBedrockAuth{
-								BearerToken: &integrations.CreateAWSBedrockBearerTokenAuth{
-									APIKey: "bedrock-token",
-								},
-							},
-							ModelNames: []string{"anthropic.claude-v2"},
+					Auth: integrations.CreateAWSBedrockAuth{
+						BearerToken: &integrations.CreateAWSBedrockBearerTokenAuth{
+							APIKey: "bedrock-token",
 						},
 					},
+					ModelNames: []string{"anthropic.claude-v2"},
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -966,19 +2031,15 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
+				return c.Integrations.CreateAWSBedrock(ctx, integrations.CreateAWSBedrockRequest{
 					Name: "bedrock-proxy",
-					Config: integrations.CreateLLMConfig{
-						AWSBedrock: &integrations.CreateAWSBedrockConfig{
-							Auth: integrations.CreateAWSBedrockAuth{
-								ProxyWithHeaders: &integrations.CreateAWSBedrockProxyWithHeadersAuth{
-									BaseURL: "https://proxy.example.com",
-									Headers: map[string]string{"X-Proxy": "yes"},
-								},
-							},
-							IsDefaultModelsEnabled: ptr(true),
+					Auth: integrations.CreateAWSBedrockAuth{
+						ProxyWithHeaders: &integrations.CreateAWSBedrockProxyWithHeadersAuth{
+							BaseURL: "https://proxy.example.com",
+							Headers: map[string]string{"X-Proxy": "yes"},
 						},
 					},
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -988,44 +2049,12 @@ func TestIntegrations(t *testing.T) {
 			},
 		},
 		{
-			name:    "CreateLlm_NoProviderConfig",
-			handler: func(w http.ResponseWriter, r *http.Request) { t.Error("server should not be called") },
-			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{Name: "empty"})
-			},
-			check: func(t *testing.T, _ any, err error) {
-				if !errors.Is(err, integrations.ErrInvalidProviderConfig) {
-					t.Errorf("expected ErrInvalidProviderConfig, got %v", err)
-				}
-			},
-		},
-		{
-			name:    "CreateLlm_MultipleProviderConfigs",
-			handler: func(w http.ResponseWriter, r *http.Request) { t.Error("server should not be called") },
-			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "two",
-					Config: integrations.CreateLLMConfig{
-						OpenAI:    &integrations.CreateOpenAIConfig{APIKey: "a"},
-						Anthropic: &integrations.CreateAnthropicConfig{APIKey: "b"},
-					},
-				})
-			},
-			check: func(t *testing.T, _ any, err error) {
-				if !errors.Is(err, integrations.ErrInvalidProviderConfig) {
-					t.Errorf("expected ErrInvalidProviderConfig, got %v", err)
-				}
-			},
-		},
-		{
 			name:    "CreateLlm_Bedrock_InvalidAuth",
 			handler: func(w http.ResponseWriter, r *http.Request) { t.Error("server should not be called") },
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
-					Name: "bedrock-noauth",
-					Config: integrations.CreateLLMConfig{
-						AWSBedrock: &integrations.CreateAWSBedrockConfig{IsDefaultModelsEnabled: ptr(true)},
-					},
+				return c.Integrations.CreateAWSBedrock(ctx, integrations.CreateAWSBedrockRequest{
+					Name:                   "bedrock-noauth",
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -1038,21 +2067,17 @@ func TestIntegrations(t *testing.T) {
 			name:    "CreateLlm_Bedrock_MultipleAuthModes",
 			handler: func(w http.ResponseWriter, r *http.Request) { t.Error("server should not be called") },
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.CreateLLM(ctx, integrations.CreateLLMRequest{
+				return c.Integrations.CreateAWSBedrock(ctx, integrations.CreateAWSBedrockRequest{
 					Name: "bedrock-multiauth",
-					Config: integrations.CreateLLMConfig{
-						AWSBedrock: &integrations.CreateAWSBedrockConfig{
-							Auth: integrations.CreateAWSBedrockAuth{
-								Default: &integrations.CreateAWSBedrockDefaultAuth{
-									RoleARN: "arn:aws:iam::123:role/arize",
-								},
-								BearerToken: &integrations.CreateAWSBedrockBearerTokenAuth{
-									APIKey: "bedrock-token",
-								},
-							},
-							IsDefaultModelsEnabled: ptr(true),
+					Auth: integrations.CreateAWSBedrockAuth{
+						Default: &integrations.CreateAWSBedrockDefaultAuth{
+							RoleARN: "arn:aws:iam::123:role/arize",
+						},
+						BearerToken: &integrations.CreateAWSBedrockBearerTokenAuth{
+							APIKey: "bedrock-token",
 						},
 					},
+					IsDefaultModelsEnabled: integrations.BooleanEnabled,
 				})
 			},
 			check: func(t *testing.T, _ any, err error) {
@@ -1194,7 +2219,7 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
+				return c.Integrations.UpdateOpenAI(ctx, integrations.UpdateOpenAIRequest{
 					Integration:            helperID("Integration", "int-1"),
 					APIKey:                 ptr("sk-rotated"),
 					FunctionCallingEnabled: ptr(false),
@@ -1230,7 +2255,7 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
+				return c.Integrations.UpdateAWSBedrock(ctx, integrations.UpdateAWSBedrockRequest{
 					Integration: helperID("Integration", "int-bd"),
 					Auth: &integrations.CreateAWSBedrockAuth{
 						Default: &integrations.CreateAWSBedrockDefaultAuth{
@@ -1250,7 +2275,7 @@ func TestIntegrations(t *testing.T) {
 			name:    "UpdateLlm_BedrockAuth_Invalid",
 			handler: func(w http.ResponseWriter, r *http.Request) { t.Error("server should not be called") },
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
+				return c.Integrations.UpdateAWSBedrock(ctx, integrations.UpdateAWSBedrockRequest{
 					Integration: helperID("Integration", "int-bd"),
 					Auth:        &integrations.CreateAWSBedrockAuth{},
 				})
@@ -1280,7 +2305,7 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
+				return c.Integrations.UpdateCustom(ctx, integrations.UpdateCustomRequest{
 					Integration:            helperID("Integration", "int-cu"),
 					BaseURL:                ptr("https://new.example.com/v1"),
 					Headers:                &map[string]string{"X-New": "1"},
@@ -1290,6 +2315,73 @@ func TestIntegrations(t *testing.T) {
 			check: func(t *testing.T, _ any, err error) {
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
+				}
+			},
+		},
+		{
+			name: "UpdateLlm_ClientCertificateScopesOnly",
+			handler: llmUpdateHandler("int-cu", "custom", func(body wireUpdate, _ map[string]any) {
+				cert, ok := body.Config["client_certificate"].(map[string]any)
+				if !ok {
+					t.Fatalf("config.client_certificate: got %v", body.Config["client_certificate"])
+				}
+				for _, k := range []string{"certificate_pem", "private_key_pem", "private_key_passphrase"} {
+					if _, present := cert[k]; present {
+						t.Errorf("config.client_certificate.%s: expected omitted", k)
+					}
+				}
+				if cert["apply_to_token_endpoint"] != true || cert["apply_to_model_endpoint"] != false {
+					t.Errorf("config.client_certificate scopes: got %v", cert)
+				}
+			}),
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.UpdateCustom(ctx, integrations.UpdateCustomRequest{
+					Integration:       helperID("Integration", "int-cu"),
+					ClientCertificate: &integrations.UpdateClientCertificateInput{ApplyToTokenEndpoint: true},
+				})
+			},
+			check: func(t *testing.T, _ any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+			},
+		},
+		{
+			name: "UpdateLlm_DeleteClientCertificate",
+			handler: llmUpdateHandler("int-cu", "custom", func(body wireUpdate, _ map[string]any) {
+				v, present := body.Config["client_certificate"]
+				if !present {
+					t.Error("config.client_certificate: expected present (explicit null), got omitted")
+				}
+				if v != nil {
+					t.Errorf("config.client_certificate: got %v, want null", v)
+				}
+			}),
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.UpdateCustom(ctx, integrations.UpdateCustomRequest{
+					Integration:             helperID("Integration", "int-cu"),
+					DeleteClientCertificate: true,
+				})
+			},
+			check: func(t *testing.T, _ any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+			},
+		},
+		{
+			name:    "UpdateLlm_ClientCertificateConflict",
+			handler: func(w http.ResponseWriter, r *http.Request) { t.Error("server should not be called") },
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.UpdateCustom(ctx, integrations.UpdateCustomRequest{
+					Integration:             helperID("Integration", "int-cu"),
+					ClientCertificate:       &integrations.UpdateClientCertificateInput{ApplyToModelEndpoint: true},
+					DeleteClientCertificate: true,
+				})
+			},
+			check: func(t *testing.T, _ any, err error) {
+				if !errors.Is(err, integrations.ErrClientCertificateConflict) {
+					t.Errorf("expected ErrClientCertificateConflict, got %v", err)
 				}
 			},
 		},
@@ -1310,7 +2402,7 @@ func TestIntegrations(t *testing.T) {
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
 				var cleared map[string]string
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
+				return c.Integrations.UpdateCustom(ctx, integrations.UpdateCustomRequest{
 					Integration: helperID("Integration", "int-cu"),
 					Headers:     &cleared, // pointer to nil map → JSON null
 				})
@@ -1323,7 +2415,7 @@ func TestIntegrations(t *testing.T) {
 		},
 		{
 			name: "UpdateLlm_ClearApiKey",
-			handler: llmUpdateHandler("int-1", "my-llm", func(body wireUpdate, _ map[string]any) {
+			handler: llmUpdateHandler("int-cu", "custom", func(body wireUpdate, _ map[string]any) {
 				if body.Config == nil {
 					t.Error("config: expected present")
 					return
@@ -1337,8 +2429,8 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
-					Integration: helperID("Integration", "int-1"),
+				return c.Integrations.UpdateCustom(ctx, integrations.UpdateCustomRequest{
+					Integration: helperID("Integration", "int-cu"),
 					APIKey:      ptr(""), // &"" → clear
 				})
 			},
@@ -1350,7 +2442,7 @@ func TestIntegrations(t *testing.T) {
 		},
 		{
 			name: "UpdateLlm_ClearBaseURL",
-			handler: llmUpdateHandler("int-cu", "custom", func(body wireUpdate, _ map[string]any) {
+			handler: llmUpdateHandler("int-an", "anthropic", func(body wireUpdate, _ map[string]any) {
 				if body.Config == nil {
 					t.Error("config: expected present")
 					return
@@ -1364,8 +2456,8 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
-					Integration: helperID("Integration", "int-cu"),
+				return c.Integrations.UpdateAnthropic(ctx, integrations.UpdateAnthropicRequest{
+					Integration: helperID("Integration", "int-an"),
 					BaseURL:     ptr(""), // &"" → clear
 				})
 			},
@@ -1393,7 +2485,7 @@ func TestIntegrations(t *testing.T) {
 				}
 			}),
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
+				return c.Integrations.UpdateVertexAI(ctx, integrations.UpdateVertexAIRequest{
 					Integration:        helperID("Integration", "int-vx"),
 					ProjectID:          ptr("new-proj"),
 					Location:           ptr("us-east1"),
@@ -1403,42 +2495,6 @@ func TestIntegrations(t *testing.T) {
 			check: func(t *testing.T, _ any, err error) {
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
-				}
-			},
-		},
-		{
-			name: "UpdateLlm_NameOnly",
-			handler: llmUpdateHandler("int-1", "renamed-llm", func(body wireUpdate, raw map[string]any) {
-				if body.Name == nil || *body.Name != "renamed-llm" {
-					t.Errorf("name: got %v, want %q", body.Name, "renamed-llm")
-				}
-				if _, present := raw["config"]; present {
-					t.Error("config: expected omitted when no config fields patched")
-				}
-			}),
-			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
-					Integration: helperID("Integration", "int-1"),
-					Name:        ptr("renamed-llm"),
-				})
-			},
-			check: func(t *testing.T, _ any, err error) {
-				if err != nil {
-					t.Fatalf("unexpected error: %v", err)
-				}
-			},
-		},
-		{
-			name:    "UpdateLlm_NoFields",
-			handler: func(w http.ResponseWriter, r *http.Request) { t.Error("server should not be called") },
-			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Integrations.UpdateLLM(ctx, integrations.UpdateLLMRequest{
-					Integration: helperID("Integration", "int-1"),
-				})
-			},
-			check: func(t *testing.T, _ any, err error) {
-				if !errors.Is(err, integrations.ErrNoUpdateFields) {
-					t.Errorf("expected ErrNoUpdateFields, got %v", err)
 				}
 			},
 		},
@@ -1489,5 +2545,149 @@ func TestIntegrations(t *testing.T) {
 			got, err := tt.invoke(context.Background(), client)
 			tt.check(t, got, err)
 		})
+	}
+}
+
+func TestDecisionJudgeIntegrations(t *testing.T) {
+	createHandler := func(id string, assert func(cfg map[string]any)) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			var body wireCreateLlm
+			raw, _ := io.ReadAll(r.Body)
+			_ = json.Unmarshal(raw, &body)
+			if body.Type != "LLM" {
+				t.Errorf("type: got %q, want LLM", body.Type)
+			}
+			assert(body.Config)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusCreated)
+			_ = json.NewEncoder(w).Encode(llmUnion(t, id, body.Name))
+		}
+	}
+	const accountID = "0123456789abcdef0123456789abcdef"
+
+	tests := []struct {
+		name    string
+		handler http.HandlerFunc
+		invoke  func(ctx context.Context, c *arize.Client) (any, error)
+	}{
+		{
+			name: "CreateLlm_TypeSafeAi",
+			handler: createHandler("int-ts", func(cfg map[string]any) {
+				want := map[string]any{"provider": "TYPE_SAFE_AI", "api_key": "ts-key"}
+				if !reflect.DeepEqual(cfg, want) {
+					t.Errorf("config: got %v, want %v", cfg, want)
+				}
+			}),
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.CreateTypeSafeAi(ctx, integrations.CreateTypeSafeAiRequest{
+					Name:   "type-safe-ai",
+					APIKey: "ts-key",
+				})
+			},
+		},
+		{
+			name: "CreateLlm_Perplexity",
+			handler: createHandler("int-pplx", func(cfg map[string]any) {
+				want := map[string]any{"provider": "PERPLEXITY", "api_key": "pplx-key"}
+				if !reflect.DeepEqual(cfg, want) {
+					t.Errorf("config: got %v, want %v", cfg, want)
+				}
+			}),
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.CreatePerplexity(ctx, integrations.CreatePerplexityRequest{
+					Name:   "perplexity",
+					APIKey: "pplx-key",
+				})
+			},
+		},
+		{
+			name: "CreateLlm_Cloudflare",
+			handler: createHandler("int-cf", func(cfg map[string]any) {
+				want := map[string]any{"provider": "CLOUDFLARE", "api_key": "cf-token", "account_id": accountID}
+				if !reflect.DeepEqual(cfg, want) {
+					t.Errorf("config: got %v, want %v", cfg, want)
+				}
+			}),
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.CreateCloudflare(ctx, integrations.CreateCloudflareRequest{
+					Name:   "cloudflare",
+					APIKey: "cf-token", AccountID: accountID,
+				})
+			},
+		},
+		{
+			name: "List_ProviderFilter",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				if got := r.URL.Query().Get("provider"); got != "CLOUDFLARE" {
+					t.Errorf("provider: got %q, want CLOUDFLARE", got)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(integrations.ListIntegrations{Pagination: arize.PaginationMetadata{HasMore: false}})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.List(ctx, integrations.ListRequest{Provider: integrations.LLMProviderCloudflare})
+			},
+		},
+		{
+			name: "List_NoProviderByDefault",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Query().Has("provider") {
+					t.Errorf("provider must be absent, got %q", r.URL.Query().Get("provider"))
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(integrations.ListIntegrations{Pagination: arize.PaginationMetadata{HasMore: false}})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.List(ctx, integrations.ListRequest{})
+			},
+		},
+		{
+			name: "UpdateLlm_CloudflareAccountID",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				var body wireUpdate
+				raw, _ := io.ReadAll(r.Body)
+				_ = json.Unmarshal(raw, &body)
+				want := map[string]any{"provider": "CLOUDFLARE", "api_key": "cf-token-2", "account_id": accountID}
+				if !reflect.DeepEqual(body.Config, want) {
+					t.Errorf("config: got %v, want %v", body.Config, want)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(llmUnion(t, "int-cf", "cloudflare"))
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.UpdateCloudflare(ctx, integrations.UpdateCloudflareRequest{
+					Integration: helperID("Integration", "int-cf"),
+					APIKey:      ptr("cf-token-2"),
+					AccountID:   ptr(accountID),
+				})
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := newTestServer(t, tt.handler)
+			if _, err := tt.invoke(context.Background(), client); err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+		})
+	}
+}
+
+func TestDecisionJudgeIntegrations_ReadConfigs(t *testing.T) {
+	var cfg integrations.LLMConfig
+	if err := json.Unmarshal([]byte(`{"provider":"CLOUDFLARE","has_api_key":true,"account_id":"0123456789abcdef0123456789abcdef"}`), &cfg); err != nil {
+		t.Fatal(err)
+	}
+	v, err := cfg.ValueByDiscriminator()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cf, ok := v.(integrations.CloudflareConfig)
+	if !ok {
+		t.Fatalf("expected CloudflareConfig, got %T", v)
+	}
+	if cf.AccountId != "0123456789abcdef0123456789abcdef" || !cf.HasApiKey {
+		t.Errorf("unexpected config: %+v", cf)
 	}
 }

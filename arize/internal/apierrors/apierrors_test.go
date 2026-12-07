@@ -23,6 +23,20 @@ func TestCheckResponse_StatusCodeMapping(t *testing.T) {
 			wantNil:    true,
 		},
 		{
+			name:       "400 carries the problem code",
+			statusCode: 400,
+			body:       []byte(`{"title":"Bad Request","detail":"The client certificate has expired.","code":"EXPIRED"}`),
+			checkErr: func(t *testing.T, err error) {
+				var bre *apierrors.BadRequestError
+				if !errors.As(err, &bre) {
+					t.Fatalf("expected *BadRequestError, got %T", err)
+				}
+				if bre.Code != "EXPIRED" {
+					t.Errorf("expected Code EXPIRED, got %q", bre.Code)
+				}
+			},
+		},
+		{
 			name:       "401 returns UnauthorizedError",
 			statusCode: 401,
 			body:       []byte(`{"title":"unauthorized"}`),

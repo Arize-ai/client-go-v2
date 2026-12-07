@@ -142,42 +142,25 @@ func (c *Client) CreateEvaluationTask(
 	if len(req.Evaluators) == 0 {
 		return nil, errors.New("tasks: at least one evaluator is required")
 	}
-	if (req.Project == "") == (req.Dataset == "") {
-		return nil, errors.New("tasks: exactly one of Project or Dataset must be set")
+	target := evalTarget{
+		project:       req.Project,
+		dataset:       req.Dataset,
+		space:         req.Space,
+		experimentIDs: req.ExperimentIDs,
+		samplingRate:  req.SamplingRate,
+		isContinuous:  req.IsContinuous,
 	}
-	if req.Dataset != "" && len(req.ExperimentIDs) == 0 {
-		return nil, errors.New("tasks: dataset-based tasks require at least one entry in ExperimentIDs")
-	}
-	if req.Project != "" && len(req.ExperimentIDs) > 0 {
-		return nil, errors.New("tasks: ExperimentIDs only applies to dataset-based tasks")
-	}
-	if req.Dataset != "" && (req.SamplingRate != 0 || req.IsContinuous) {
-		return nil, errors.New("tasks: SamplingRate and IsContinuous only apply to project-based tasks")
+	if err := target.validate(); err != nil {
+		return nil, err
 	}
 	if req.QueryFilter != "" && req.QueryFilters != nil {
 		return nil, errors.New("tasks: QueryFilter and QueryFilters are mutually exclusive")
 	}
-
-	var projectID, datasetID *string
-	if req.Project != "" {
-		id, err := resolve.FindProjectID(ctx, c.gen, req.Project, req.Space)
-		if err != nil {
-			return nil, err
-		}
-		projectID = &id
+	projectID, datasetID, err := c.resolveEvalTarget(ctx, target)
+	if err != nil {
+		return nil, err
 	}
-	if req.Dataset != "" {
-		id, err := resolve.FindDatasetID(ctx, c.gen, req.Dataset, req.Space)
-		if err != nil {
-			return nil, err
-		}
-		datasetID = &id
-	}
-
-	var experimentIDs *[]string
-	if len(req.ExperimentIDs) > 0 {
-		experimentIDs = &req.ExperimentIDs
-	}
+	experimentIDs := target.experimentIDsPtr()
 
 	queryFiltersInput := toQueryFiltersInput(req.QueryFilters)
 
@@ -223,6 +206,110 @@ func (c *Client) CreateEvaluationTask(
 		}
 	}
 	return c.create(ctx, body)
+}
+
+// CreateDecisionJudgeEvaluationTask creates a new decision_judge_evaluation
+// task and returns it. Exactly one of req.Project or req.Dataset must be set
+// (name or ID; req.Space is required when either is a name). At least one
+// evaluator is required. Dataset-based tasks require at least one entry in
+// req.ExperimentIDs; req.SamplingRate and req.IsContinuous apply only to
+// project-based tasks.
+// The server returns 422 when an evaluator is not a Decision Judge
+// evaluator, and 403 when Decision Judge evaluators are not enabled for the
+// account. List returns these tasks only when ListRequest.Type is
+// TaskTypeDecisionJudgeEvaluation.
+func (c *Client) CreateDecisionJudgeEvaluationTask(
+	ctx context.Context,
+	req CreateDecisionJudgeEvaluationTaskRequest,
+) (*Task, error) {
+	prerelease.Warn("tasks.create_decision_judge_evaluation_task", prerelease.Beta)
+	if req.Name == "" {
+		return nil, errors.New("tasks: Name is required")
+	}
+	if len(req.Evaluators) == 0 {
+		return nil, errors.New("tasks: at least one evaluator is required")
+	}
+	target := evalTarget{
+		project:       req.Project,
+		dataset:       req.Dataset,
+		space:         req.Space,
+		experimentIDs: req.ExperimentIDs,
+		samplingRate:  req.SamplingRate,
+		isContinuous:  req.IsContinuous,
+	}
+	if err := target.validate(); err != nil {
+		return nil, err
+	}
+	projectID, datasetID, err := c.resolveEvalTarget(ctx, target)
+	if err != nil {
+		return nil, err
+	}
+	evals := make([]generated.SpanEvaluatorInput, len(req.Evaluators))
+	for i, ev := range req.Evaluators {
+		evals[i] = spanEvaluatorInput(ev)
+	}
+	var body generated.CreateTaskRequestBody
+	if err := body.FromCreateDecisionJudgeEvaluationTaskRequest(generated.CreateDecisionJudgeEvaluationTaskRequest{
+		Type:          generated.CreateDecisionJudgeEvaluationTaskRequestTypeDECISIONJUDGEEVALUATION,
+		Name:          req.Name,
+		ProjectId:     projectID,
+		DatasetId:     datasetID,
+		ExperimentIds: target.experimentIDsPtr(),
+		Evaluators:    evals,
+		SamplingRate:  optfields.PtrIfSet(req.SamplingRate),
+		IsContinuous:  optfields.PtrIfSet(req.IsContinuous),
+		QueryFilter:   optfields.PtrIfSet(req.QueryFilter),
+	}); err != nil {
+		return nil, fmt.Errorf("tasks: build decision_judge_evaluation body: %w", err)
+	}
+	return c.create(ctx, body)
+}
+
+type evalTarget struct {
+	project       string
+	dataset       string
+	space         string
+	experimentIDs []string
+	samplingRate  float32
+	isContinuous  bool
+}
+
+func (t evalTarget) validate() error {
+	if (t.project == "") == (t.dataset == "") {
+		return errors.New("tasks: exactly one of Project or Dataset must be set")
+	}
+	if t.dataset != "" && len(t.experimentIDs) == 0 {
+		return errors.New("tasks: dataset-based tasks require at least one entry in ExperimentIDs")
+	}
+	if t.project != "" && len(t.experimentIDs) > 0 {
+		return errors.New("tasks: ExperimentIDs only applies to dataset-based tasks")
+	}
+	if t.dataset != "" && (t.samplingRate != 0 || t.isContinuous) {
+		return errors.New("tasks: SamplingRate and IsContinuous only apply to project-based tasks")
+	}
+	return nil
+}
+
+func (t evalTarget) experimentIDsPtr() *[]string {
+	if len(t.experimentIDs) == 0 {
+		return nil
+	}
+	return &t.experimentIDs
+}
+
+func (c *Client) resolveEvalTarget(ctx context.Context, t evalTarget) (projectID, datasetID *string, err error) {
+	if t.project != "" {
+		id, err := resolve.FindProjectID(ctx, c.gen, t.project, t.space)
+		if err != nil {
+			return nil, nil, err
+		}
+		return &id, nil, nil
+	}
+	id, err := resolve.FindDatasetID(ctx, c.gen, t.dataset, t.space)
+	if err != nil {
+		return nil, nil, err
+	}
+	return nil, &id, nil
 }
 
 // CreateRunExperimentTask creates a new run_experiment task and returns it.
@@ -289,7 +376,7 @@ func (c *Client) Update(
 
 	body := map[string]any{}
 	switch task.Type {
-	case TaskTypeTemplateEvaluation, TaskTypeCodeEvaluation:
+	case TaskTypeTemplateEvaluation, TaskTypeCodeEvaluation, TaskTypeDecisionJudgeEvaluation:
 		if req.RunConfiguration != nil {
 			return nil, fmt.Errorf("tasks: RunConfiguration only applies to %q tasks, task %q is %q",
 				TaskTypeRunExperiment, task.Name, task.Type)
@@ -299,6 +386,11 @@ func (c *Client) Update(
 				(req.QueryFilters.Expression != nil && *req.QueryFilters.Expression != ""))
 		if req.QueryFilter != nil && *req.QueryFilter != "" && queryFiltersCarriesValue {
 			return nil, errors.New("tasks: QueryFilter and QueryFilters are mutually exclusive")
+		}
+		if task.Type == TaskTypeDecisionJudgeEvaluation {
+			if err := checkDecisionJudgeSpanShape(queryFiltersCarriesValue, req.Evaluators); err != nil {
+				return nil, err
+			}
 		}
 		if req.Name != nil {
 			body["name"] = *req.Name
@@ -406,7 +498,7 @@ func (c *Client) TriggerRun(
 
 	var body generated.TriggerTaskRunRequestBody
 	switch task.Type {
-	case TaskTypeTemplateEvaluation, TaskTypeCodeEvaluation:
+	case TaskTypeTemplateEvaluation, TaskTypeCodeEvaluation, TaskTypeDecisionJudgeEvaluation:
 		if req.ExperimentName != "" || req.DatasetVersionID != "" || len(req.ExampleIDs) > 0 ||
 			req.MaxExamples != 0 || req.TracingMetadata != nil || len(req.EvaluationTaskIDs) > 0 {
 			return nil, fmt.Errorf("tasks: ExperimentName, DatasetVersionID, ExampleIDs, MaxExamples, TracingMetadata, and EvaluationTaskIDs only apply to %q tasks, task %q is %q",
@@ -534,7 +626,7 @@ func (c *Client) CancelRun(
 }
 
 // WaitForRun polls a task run until it reaches a terminal state (completed,
-// failed, or cancelled) and returns it. It polls every req.PollInterval
+// failed, cancelled, or partial_completed) and returns it. It polls every req.PollInterval
 // (default 5s) for up to req.Timeout (default 10m); on expiry it returns an
 // error wrapping ErrWaitTimeout. Cancelling ctx stops the wait with ctx's
 // error.
@@ -564,7 +656,7 @@ func (c *Client) WaitForRun(
 			return nil, err
 		}
 		switch run.Status {
-		case TaskRunStatusCompleted, TaskRunStatusFailed, TaskRunStatusCancelled:
+		case TaskRunStatusCompleted, TaskRunStatusFailed, TaskRunStatusCancelled, TaskRunStatusPartialCompleted:
 			return run, nil
 		}
 		remaining := time.Until(deadline)
@@ -630,6 +722,21 @@ func (c *Client) create(ctx context.Context, body generated.CreateTaskRequestBod
 // evaluatorInputs translates the public EvaluatorInput slice into the
 // generated TaskEvaluatorInput union shape shared by the create and update
 // evaluation-task requests.
+// checkDecisionJudgeSpanShape fails a Decision Judge task update before it is
+// sent: these tasks evaluate single spans, so the server rejects multi-span
+// query filters and trace or session evaluators.
+func checkDecisionJudgeSpanShape(hasQueryFilters bool, evaluators []EvaluatorInput) error {
+	if hasQueryFilters {
+		return fmt.Errorf("tasks: QueryFilters do not apply to %q tasks, which evaluate single spans", TaskTypeDecisionJudgeEvaluation)
+	}
+	for i, e := range evaluators {
+		if _, ok := e.(SpanEvaluatorInput); !ok {
+			return fmt.Errorf("tasks: evaluator %d: %q tasks take SpanEvaluatorInput only, got %T", i, TaskTypeDecisionJudgeEvaluation, e)
+		}
+	}
+	return nil
+}
+
 func evaluatorInputs(in []EvaluatorInput) ([]generated.TaskEvaluatorInput, error) {
 	out := make([]generated.TaskEvaluatorInput, 0, len(in))
 	for _, e := range in {
@@ -653,18 +760,7 @@ func evaluatorInputs(in []EvaluatorInput) ([]generated.TaskEvaluatorInput, error
 				return nil, fmt.Errorf("tasks: evaluatorInputs: marshal trace/session evaluator: %w", err)
 			}
 		case SpanEvaluatorInput:
-			var columnMappings *map[string]string
-			if ev.ColumnMappings != nil {
-				m := ev.ColumnMappings
-				columnMappings = &m
-			}
-			span := generated.SpanEvaluatorInput{
-				EvaluatorId:        ev.EvaluatorID,
-				EvaluatorVersionId: optfields.PtrIfSet(ev.EvaluatorVersionID),
-				QueryFilter:        optfields.PtrIfSet(ev.QueryFilter),
-				ColumnMappings:     columnMappings,
-			}
-			if err := union.FromSpanEvaluatorInput(span); err != nil {
+			if err := union.FromSpanEvaluatorInput(spanEvaluatorInput(ev)); err != nil {
 				return nil, fmt.Errorf("tasks: evaluatorInputs: marshal span evaluator: %w", err)
 			}
 		default:
@@ -673,4 +769,18 @@ func evaluatorInputs(in []EvaluatorInput) ([]generated.TaskEvaluatorInput, error
 		out = append(out, union)
 	}
 	return out, nil
+}
+
+func spanEvaluatorInput(ev SpanEvaluatorInput) generated.SpanEvaluatorInput {
+	var columnMappings *map[string]string
+	if ev.ColumnMappings != nil {
+		m := ev.ColumnMappings
+		columnMappings = &m
+	}
+	return generated.SpanEvaluatorInput{
+		EvaluatorId:        ev.EvaluatorID,
+		EvaluatorVersionId: optfields.PtrIfSet(ev.EvaluatorVersionID),
+		QueryFilter:        optfields.PtrIfSet(ev.QueryFilter),
+		ColumnMappings:     columnMappings,
+	}
 }

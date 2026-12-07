@@ -10,6 +10,7 @@ import (
 	"os"
 
 	"github.com/Arize-ai/client-go-v2/arize/aiintegrations"
+	"github.com/Arize-ai/client-go-v2/arize/alignment"
 	"github.com/Arize-ai/client-go-v2/arize/annotationconfigs"
 	"github.com/Arize-ai/client-go-v2/arize/annotationqueues"
 	"github.com/Arize-ai/client-go-v2/arize/apikeys"
@@ -19,12 +20,14 @@ import (
 	"github.com/Arize-ai/client-go-v2/arize/experiments"
 	"github.com/Arize-ai/client-go-v2/arize/integrations"
 	"github.com/Arize-ai/client-go-v2/arize/internal/generated"
+	"github.com/Arize-ai/client-go-v2/arize/internal/sdkconfig"
 	"github.com/Arize-ai/client-go-v2/arize/organizations"
 	"github.com/Arize-ai/client-go-v2/arize/projects"
 	"github.com/Arize-ai/client-go-v2/arize/prompts"
 	"github.com/Arize-ai/client-go-v2/arize/resourcerestrictions"
 	"github.com/Arize-ai/client-go-v2/arize/rolebindings"
 	"github.com/Arize-ai/client-go-v2/arize/roles"
+	"github.com/Arize-ai/client-go-v2/arize/samlidentityproviders"
 	"github.com/Arize-ai/client-go-v2/arize/spaces"
 	"github.com/Arize-ai/client-go-v2/arize/spans"
 	"github.com/Arize-ai/client-go-v2/arize/tasks"
@@ -36,9 +39,11 @@ import (
 // Client is the top-level client for the Arize REST API.
 // Access each resource domain through the typed subclient fields.
 type Client struct {
-	cfg Config
+	SAMLIdentityProviders *samlidentityproviders.Client
+	cfg                   Config
 
 	AIIntegrations       *aiintegrations.Client
+	Alignment            *alignment.Client
 	APIKeys              *apikeys.Client
 	AuditLogs            *auditlogs.Client
 	AnnotationConfigs    *annotationconfigs.Client
@@ -99,27 +104,29 @@ func NewClient(cfg Config) (*Client, error) {
 	return &Client{
 		cfg: resolved,
 
-		AIIntegrations:       aiintegrations.New(gen),
-		APIKeys:              apikeys.New(gen),
-		AuditLogs:            auditlogs.New(gen),
-		AnnotationConfigs:    annotationconfigs.New(gen),
-		AnnotationQueues:     annotationqueues.New(gen),
-		Datasets:             datasets.New(gen),
-		Evaluators:           evaluators.New(gen),
-		Experiments:          experiments.New(gen),
-		Integrations:         integrations.New(gen),
-		Organizations:        organizations.New(gen),
-		Projects:             projects.New(gen),
-		Prompts:              prompts.New(gen),
-		ResourceRestrictions: resourcerestrictions.New(gen),
-		RoleBindings:         rolebindings.New(gen),
-		Roles:                roles.New(gen),
-		Spaces:               spaces.New(gen),
-		Spans:                spans.New(gen),
-		Tasks:                tasks.New(gen),
-		Traces:               traces.New(gen),
-		Users:                users.New(gen),
-		Webhooks:             webhooks.New(gen),
+		AIIntegrations:        aiintegrations.New(gen),
+		Alignment:             alignment.New(gen),
+		APIKeys:               apikeys.New(gen),
+		AuditLogs:             auditlogs.New(gen),
+		AnnotationConfigs:     annotationconfigs.New(gen),
+		AnnotationQueues:      annotationqueues.New(gen),
+		Datasets:              datasets.New(gen),
+		Evaluators:            evaluators.New(gen),
+		Experiments:           experiments.New(gen),
+		Integrations:          integrations.New(gen),
+		Organizations:         organizations.New(gen),
+		SAMLIdentityProviders: samlidentityproviders.New(gen),
+		Projects:              projects.New(gen),
+		Prompts:               prompts.New(gen),
+		ResourceRestrictions:  resourcerestrictions.New(gen),
+		RoleBindings:          rolebindings.New(gen),
+		Roles:                 roles.New(gen),
+		Spaces:                spaces.New(gen),
+		Spans:                 spans.New(gen),
+		Tasks:                 tasks.New(gen),
+		Traces:                traces.New(gen),
+		Users:                 users.New(gen),
+		Webhooks:              webhooks.New(gen),
 	}, nil
 }
 
@@ -135,20 +142,22 @@ func (c *Client) Config() Config {
 //   - InsecureSkipVerify → skip TLS verification entirely (validated to be
 //     mutually exclusive with SSLCACert).
 //   - SSLCACert set → load the file into a custom cert pool.
+//   - ClientCert/ClientKey set → present the client certificate for mutual TLS.
 //   - ProxyURL set → override the proxy for this transport.
 //
 // When none of the above apply, http.DefaultTransport is returned unchanged so
 // that the default behaviour (system CAs, env-var proxy) is preserved.
 func buildTransport(cfg Config) (http.RoundTripper, error) {
-	needsCustomTransport := cfg.InsecureSkipVerify || cfg.SSLCACert != "" || cfg.ProxyURL != ""
+	needsCustomTransport := cfg.InsecureSkipVerify || cfg.SSLCACert != "" || cfg.ClientCert != "" || cfg.ProxyURL != ""
 	if !needsCustomTransport {
 		return http.DefaultTransport, nil
 	}
 
 	t := http.DefaultTransport.(*http.Transport).Clone()
 
+	var tlsCfg *tls.Config
 	if cfg.InsecureSkipVerify {
-		t.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec
+		tlsCfg = &tls.Config{InsecureSkipVerify: true} //nolint:gosec
 	} else if cfg.SSLCACert != "" {
 		pool, err := x509.SystemCertPool()
 		if err != nil {
@@ -161,7 +170,26 @@ func buildTransport(cfg Config) (http.RoundTripper, error) {
 		if !pool.AppendCertsFromPEM(pem) {
 			return nil, fmt.Errorf("ssl_ca_cert: no valid PEM certificates found in %q", cfg.SSLCACert)
 		}
-		t.TLSClientConfig = &tls.Config{RootCAs: pool}
+		tlsCfg = &tls.Config{RootCAs: pool}
+	}
+
+	if cfg.ClientCert != "" {
+		cert, err := sdkconfig.LoadClientCertificate(cfg.ClientCert, cfg.ClientKey)
+		if err != nil {
+			return nil, err
+		}
+		if tlsCfg == nil {
+			tlsCfg = &tls.Config{}
+		}
+		// With Certificates alone, Go sends nothing when no certificate in the
+		// chain was issued by a CA the server advertises. The server decides
+		// trust, so always present the configured certificate, as OpenSSL does.
+		tlsCfg.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
+			return &cert, nil
+		}
+	}
+	if tlsCfg != nil {
+		t.TLSClientConfig = tlsCfg
 	}
 
 	if cfg.ProxyURL != "" {
