@@ -193,6 +193,36 @@ func (c *Client) Delete(
 	return apierrors.CheckResponse(resp.HTTPResponse, resp.Body)
 }
 
+// ListUsers returns a paginated list of users who have access to a space,
+// each with the role assignments that grant access to the space. Results are
+// ordered by creation time, oldest first, with user ID as a tiebreaker. The
+// opaque cursor tracks both values. A page may contain fewer users than the
+// limit even when more pages remain. Follow Pagination.HasMore and
+// Pagination.NextCursor to fetch every page.
+func (c *Client) ListUsers(
+	ctx context.Context,
+	req ListUsersRequest,
+) (*ListSpaceUsers, error) {
+	prerelease.Warn("spaces.list_users", prerelease.Alpha)
+	id, err := resolve.FindSpaceID(ctx, c.gen, req.Space)
+	if err != nil {
+		return nil, err
+	}
+	params := generated.ListSpaceUsersParams{
+		Limit:    optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
+		Cursor:   optfields.PtrIfSet(req.Cursor),
+		UserType: optfields.PtrIfSet(req.UserType),
+	}
+	resp, err := c.gen.ListSpaceUsersWithResponse(ctx, id, &params)
+	if err != nil {
+		return nil, err
+	}
+	if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+		return nil, err
+	}
+	return resp.JSON200, nil
+}
+
 // AddUser adds a user to a space, or upserts their role if they are already a
 // member. The user must already belong to the space's parent organization;
 // auto-enrollment is not performed.

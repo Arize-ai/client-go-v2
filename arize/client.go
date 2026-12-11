@@ -9,7 +9,6 @@ import (
 	"net/url"
 	"os"
 
-	"github.com/Arize-ai/client-go-v2/arize/aiintegrations"
 	"github.com/Arize-ai/client-go-v2/arize/alignment"
 	"github.com/Arize-ai/client-go-v2/arize/annotationconfigs"
 	"github.com/Arize-ai/client-go-v2/arize/annotationqueues"
@@ -42,7 +41,6 @@ type Client struct {
 	SAMLIdentityProviders *samlidentityproviders.Client
 	cfg                   Config
 
-	AIIntegrations       *aiintegrations.Client
 	Alignment            *alignment.Client
 	APIKeys              *apikeys.Client
 	AuditLogs            *auditlogs.Client
@@ -104,7 +102,6 @@ func NewClient(cfg Config) (*Client, error) {
 	return &Client{
 		cfg: resolved,
 
-		AIIntegrations:        aiintegrations.New(gen),
 		Alignment:             alignment.New(gen),
 		APIKeys:               apikeys.New(gen),
 		AuditLogs:             auditlogs.New(gen),

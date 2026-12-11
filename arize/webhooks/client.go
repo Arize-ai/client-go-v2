@@ -36,7 +36,7 @@ func New(gen *generated.ClientWithResponses) *Client {
 // restricts results to that organization. Webhooks used as monitor
 // notification channels are included.
 func (c *Client) List(ctx context.Context, req ListRequest) (*ListWebhooks, error) {
-	prerelease.Warn("webhooks.list", prerelease.Alpha)
+	prerelease.Warn("webhooks.list", prerelease.Beta)
 	var orgID *string
 	if req.Organization != "" {
 		id, err := resolve.FindOrganizationID(ctx, c.gen, req.Organization)
@@ -63,7 +63,7 @@ func (c *Client) List(ctx context.Context, req ListRequest) (*ListWebhooks, erro
 
 // Get returns a single webhook, resolving by name or ID.
 func (c *Client) Get(ctx context.Context, req GetRequest) (*Webhook, error) {
-	prerelease.Warn("webhooks.get", prerelease.Alpha)
+	prerelease.Warn("webhooks.get", prerelease.Beta)
 	id, err := resolve.FindWebhookID(ctx, c.gen, req.Webhook, req.Organization)
 	if err != nil {
 		return nil, err
@@ -82,7 +82,7 @@ func (c *Client) Get(ctx context.Context, req GetRequest) (*Webhook, error) {
 // ID. For WebhookAuthTypeHMACSHA256 webhooks the response carries
 // SigningSecret; this is the only time the secret is returned, so store it.
 func (c *Client) Create(ctx context.Context, req CreateRequest) (*CreateWebhook, error) {
-	prerelease.Warn("webhooks.create", prerelease.Alpha)
+	prerelease.Warn("webhooks.create", prerelease.Beta)
 	orgID, err := resolve.FindOrganizationID(ctx, c.gen, req.Organization)
 	if err != nil {
 		return nil, err
@@ -110,7 +110,7 @@ func (c *Client) Create(ctx context.Context, req CreateRequest) (*CreateWebhook,
 // Update patches a webhook, resolving by name or ID. Nil fields are left
 // unchanged; ErrNoUpdateFields is returned when every patch field is nil.
 func (c *Client) Update(ctx context.Context, req UpdateRequest) (*Webhook, error) {
-	prerelease.Warn("webhooks.update", prerelease.Alpha)
+	prerelease.Warn("webhooks.update", prerelease.Beta)
 	body := map[string]any{}
 	if req.Name != nil {
 		body["name"] = *req.Name
@@ -164,7 +164,7 @@ func (c *Client) Update(ctx context.Context, req UpdateRequest) (*Webhook, error
 // receiving events and is detached from every prompt, evaluator, and monitor
 // it was subscribed to.
 func (c *Client) Delete(ctx context.Context, req DeleteRequest) error {
-	prerelease.Warn("webhooks.delete", prerelease.Alpha)
+	prerelease.Warn("webhooks.delete", prerelease.Beta)
 	id, err := resolve.FindWebhookID(ctx, c.gen, req.Webhook, req.Organization)
 	if err != nil {
 		return err
@@ -181,7 +181,7 @@ func (c *Client) Delete(ctx context.Context, req DeleteRequest) error {
 // ErrorMessage on the response for the endpoint's outcome. Test deliveries
 // are not supported for WebhookAuthTypeHMACSHA256 webhooks.
 func (c *Client) Test(ctx context.Context, req TestRequest) (*TestWebhook, error) {
-	prerelease.Warn("webhooks.test", prerelease.Alpha)
+	prerelease.Warn("webhooks.test", prerelease.Beta)
 	id, err := resolve.FindWebhookID(ctx, c.gen, req.Webhook, req.Organization)
 	if err != nil {
 		return nil, err
@@ -200,7 +200,7 @@ func (c *Client) Test(ctx context.Context, req TestRequest) (*TestWebhook, error
 // attempts, most recent first, resolving the webhook by name or ID. Failed
 // deliveries are retried, so one event may have several attempts.
 func (c *Client) ListDeliveryAttempts(ctx context.Context, req ListDeliveryAttemptsRequest) (*ListWebhookDeliveryAttempts, error) {
-	prerelease.Warn("webhooks.list_delivery_attempts", prerelease.Alpha)
+	prerelease.Warn("webhooks.list_delivery_attempts", prerelease.Beta)
 	id, err := resolve.FindWebhookID(ctx, c.gen, req.Webhook, req.Organization)
 	if err != nil {
 		return nil, err
@@ -226,7 +226,7 @@ func (c *Client) ListDeliveryAttempts(ctx context.Context, req ListDeliveryAttem
 // so a page may hold fewer than Limit items while Pagination.HasMore is still
 // true; keep paging until it is false.
 func (c *Client) ListSubscriptions(ctx context.Context, req ListSubscriptionsRequest) (*ListWebhookSubscriptions, error) {
-	prerelease.Warn("webhooks.list_subscriptions", prerelease.Alpha)
+	prerelease.Warn("webhooks.list_subscriptions", prerelease.Beta)
 	if (req.SourceType == "") != (req.SourceID == "") {
 		return nil, ErrUnpairedSourceFilter
 	}
@@ -249,7 +249,7 @@ func (c *Client) ListSubscriptions(ctx context.Context, req ListSubscriptionsReq
 // CreateSubscription subscribes a webhook (resolved by name or ID) to one
 // event on one prompt or evaluator.
 func (c *Client) CreateSubscription(ctx context.Context, req CreateSubscriptionRequest) (*WebhookSubscription, error) {
-	prerelease.Warn("webhooks.create_subscription", prerelease.Alpha)
+	prerelease.Warn("webhooks.create_subscription", prerelease.Beta)
 	webhookID, err := resolve.FindWebhookID(ctx, c.gen, req.Webhook, req.Organization)
 	if err != nil {
 		return nil, err
@@ -274,7 +274,7 @@ func (c *Client) CreateSubscription(ctx context.Context, req CreateSubscriptionR
 // is returned when the subscription does not exist, its source is not
 // readable, or its webhook has since been deleted.
 func (c *Client) GetSubscription(ctx context.Context, req GetSubscriptionRequest) (*WebhookSubscription, error) {
-	prerelease.Warn("webhooks.get_subscription", prerelease.Alpha)
+	prerelease.Warn("webhooks.get_subscription", prerelease.Beta)
 	resp, err := c.gen.GetWebhookSubscriptionWithResponse(ctx, req.SubscriptionID)
 	if err != nil {
 		return nil, err
@@ -288,7 +288,7 @@ func (c *Client) GetSubscription(ctx context.Context, req GetSubscriptionRequest
 // DeleteSubscription removes a webhook subscription by strict ID. Other
 // subscriptions on the source and the webhook itself are unaffected.
 func (c *Client) DeleteSubscription(ctx context.Context, req DeleteSubscriptionRequest) error {
-	prerelease.Warn("webhooks.delete_subscription", prerelease.Alpha)
+	prerelease.Warn("webhooks.delete_subscription", prerelease.Beta)
 	resp, err := c.gen.DeleteWebhookSubscriptionWithResponse(ctx, req.SubscriptionID)
 	if err != nil {
 		return err

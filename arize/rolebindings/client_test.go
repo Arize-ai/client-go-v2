@@ -209,6 +209,41 @@ func TestRoleBindings(t *testing.T) {
 			},
 		},
 		{
+			name: "Create prompt binding",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				var body wireRoleBinding
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+					t.Errorf("decode body: %v", err)
+				}
+				if body.ResourceId != "prompt-global-id" || body.ResourceType != rolebindings.RoleBindingResourceTypePROMPT {
+					t.Errorf("unexpected body: %+v", body)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(http.StatusCreated)
+				json.NewEncoder(w).Encode(rolebindings.RoleBinding{
+					Id:           "binding-prompt",
+					ResourceId:   body.ResourceId,
+					ResourceType: body.ResourceType,
+				})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.RoleBindings.Create(ctx, rolebindings.CreateRequest{
+					ResourceID:   "prompt-global-id",
+					ResourceType: rolebindings.RoleBindingResourceTypePROMPT,
+					RoleID:       "role-1",
+					UserID:       "user-1",
+				})
+			},
+			check: func(t *testing.T, got any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				if got.(*rolebindings.RoleBinding).ResourceType != rolebindings.RoleBindingResourceTypePROMPT {
+					t.Errorf("unexpected resource type: %s", got.(*rolebindings.RoleBinding).ResourceType)
+				}
+			},
+		},
+		{
 			name: "Create bad request",
 			handler: func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")

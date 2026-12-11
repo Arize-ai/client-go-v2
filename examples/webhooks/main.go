@@ -1,7 +1,7 @@
 // Package main demonstrates how to use the webhooks subclient of the Arize Go
 // SDK v2.
 //
-// Webhooks are an Alpha feature; every call prints a one-time pre-release
+// Webhooks are a Beta feature; every call prints a one-time pre-release
 // warning.
 //
 // Run with: ARIZE_API_KEY=<key> go run ./examples/webhooks

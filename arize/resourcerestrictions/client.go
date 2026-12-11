@@ -14,7 +14,6 @@ import (
 	"github.com/Arize-ai/client-go-v2/arize/internal/apierrors"
 	"github.com/Arize-ai/client-go-v2/arize/internal/generated"
 	"github.com/Arize-ai/client-go-v2/arize/internal/optfields"
-	"github.com/Arize-ai/client-go-v2/arize/internal/prerelease"
 )
 
 // Client provides access to the Arize Resource Restrictions API.
@@ -36,7 +35,6 @@ func (c *Client) List(
 	ctx context.Context,
 	req ListRequest,
 ) (*ListResourceRestrictions, error) {
-	prerelease.Warn("resourcerestrictions.list", prerelease.Beta)
 	params := &generated.ListResourceRestrictionsParams{
 		ResourceType: optfields.PtrIfSet(req.ResourceType),
 		Limit:        optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
@@ -64,7 +62,6 @@ func (c *Client) Restrict(
 	ctx context.Context,
 	req RestrictRequest,
 ) (*ResourceRestriction, error) {
-	prerelease.Warn("resourcerestrictions.restrict", prerelease.Beta)
 	resp, err := c.gen.CreateResourceRestrictionWithResponse(ctx, generated.CreateResourceRestrictionRequest{
 		ResourceId: req.ResourceID,
 	})
@@ -96,7 +93,6 @@ func (c *Client) Unrestrict(
 	ctx context.Context,
 	req UnrestrictRequest,
 ) error {
-	prerelease.Warn("resourcerestrictions.unrestrict", prerelease.Beta)
 	resp, err := c.gen.DeleteResourceRestrictionWithResponse(ctx, req.ResourceID)
 	if err != nil {
 		return err

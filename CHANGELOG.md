@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.27.0](https://github.com/Arize-ai/arize/compare/arize-go-sdk-v2/v0.26.0...arize-go-sdk-v2/v0.27.0) (2026-12-11)
+
+
+### ⚠️ BREAKING CHANGES
+
+* **integrations:** the `aiintegrations` package and `Client.AIIntegrations` are removed. Use `client.Integrations`, which manages both LLM and agent integrations. See the [Integrations docs](https://arize.com/docs/api-clients/go/version-2/client-resources/integrations) for how to switch. ([#98637](https://github.com/Arize-ai/arize/pull/98637)) ([9418035](https://github.com/Arize-ai/arize/commit/9418035273ebdd492530a3468ed673dacb7918a2))
+
+  ```go
+  it, err := client.Integrations.CreateOpenAI(ctx, integrations.CreateOpenAIRequest{
+      Name:   "my-openai",
+      APIKey: "<provider-api-key>",
+  })
+
+  it, err = client.Integrations.Get(ctx, integrations.GetRequest{
+      Integration: "my-openai", Type: integrations.IntegrationTypeLLM,
+  })
+  ```
+
+
+### 🎁 New Features
+
+* **resource restrictions:** `client.ResourceRestrictions` list, restrict, and unrestrict are now stable. ([#98689](https://github.com/Arize-ai/arize/pull/98689)) ([756684a](https://github.com/Arize-ai/arize/commit/756684af0608b22303d8131b61c733aeebd07309))
+* **status:** promoted Alignment, Dashboards, Datasets, Entity tags, Evaluator templates, Experiments, Integrations, Monitors, Tags, and Webhooks operations from alpha to beta. ([#98389](https://github.com/Arize-ai/arize/pull/98389)) ([4eadecb](https://github.com/Arize-ai/arize/commit/4eadecbcee3c2706f9bf145a2be57f944b4a3ac8))
+* **projects:** `projects.ListRequest` takes `ProjectType` to filter by application, harness, or experiment projects. ([#98353](https://github.com/Arize-ai/arize/pull/98353)) ([cd5002a](https://github.com/Arize-ai/arize/commit/cd5002a20eb92067939d7f33e000ada7d4d851bb))
+* **spaces:** new `client.Spaces.ListUsers` lists a space's users and the roles that give them access. ([#73418](https://github.com/Arize-ai/arize/pull/73418)) ([fcd0fbf](https://github.com/Arize-ai/arize/commit/fcd0fbf28bf4e8558bb49a89c81f36fa388fb6b9))
+
 ## [0.26.0](https://github.com/Arize-ai/arize/compare/arize-go-sdk-v2/v0.25.1...arize-go-sdk-v2/v0.26.0) (2026-12-07)
 
 

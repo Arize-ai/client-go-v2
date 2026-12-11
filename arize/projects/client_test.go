@@ -298,3 +298,34 @@ func TestProjects(t *testing.T) {
 		})
 	}
 }
+
+func TestListProjectType(t *testing.T) {
+	tests := []struct {
+		name        string
+		projectType projects.ProjectType
+		wantPresent bool
+	}{
+		{name: "unset"},
+		{name: "APPLICATION", projectType: projects.ProjectTypeApplication, wantPresent: true},
+		{name: "HARNESS", projectType: projects.ProjectTypeHarness, wantPresent: true},
+		{name: "EXPERIMENT", projectType: projects.ProjectTypeExperiment, wantPresent: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				query := r.URL.Query()
+				if got := query.Has("project_type"); got != tt.wantPresent {
+					t.Errorf("project_type present = %t, want %t", got, tt.wantPresent)
+				}
+				if tt.wantPresent && query.Get("project_type") != string(tt.projectType) {
+					t.Errorf("project type query = %q, want %q", query.Get("project_type"), tt.projectType)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = w.Write([]byte(`{"projects":[],"pagination":{"has_more":false}}`))
+			})
+			if _, err := client.Projects.List(context.Background(), projects.ListRequest{ProjectType: tt.projectType}); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}

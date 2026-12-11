@@ -6,17 +6,27 @@ import "github.com/Arize-ai/client-go-v2/arize/internal/generated"
 // wire shapes so callers can construct and assert on them without importing
 // internal/generated.
 type (
-	Space                         = generated.Space
-	ListSpaces                    = generated.ListSpacesResponse
-	DefaultLLMIntegration         = generated.DefaultLLMIntegration
-	DefaultLLMIntegrationResponse = generated.DefaultLLMIntegrationResponse
-	DefaultAgentRuntime           = generated.DefaultAgentRuntime
-	SpaceMembership               = generated.SpaceMembership
-	SpaceRoleAssignment           = generated.SpaceRoleAssignment
-	PredefinedSpaceRole           = generated.PredefinedRoleAssignment
-	CustomSpaceRole               = generated.CustomRoleAssignment
-	UserSpaceRole                 = generated.UserSpaceRole
-	RoleAssignmentType            = generated.SpaceRoleAssignmentType
+	Space                          = generated.Space
+	ListSpaces                     = generated.ListSpacesResponse
+	ListSpaceUsers                 = generated.ListSpaceUsersResponse
+	SpaceMembership                = generated.SpaceMembership
+	SpaceUser                      = generated.SpaceUser
+	SpaceRoleAssignment            = generated.SpaceRoleAssignment
+	PredefinedSpaceRole            = generated.PredefinedRoleAssignment
+	CustomSpaceRole                = generated.CustomRoleAssignment
+	UserSpaceRole                  = generated.UserSpaceRole
+	RoleAssignmentType             = generated.SpaceRoleAssignmentType
+	RoleLineageEntry               = generated.RoleLineageEntry
+	PredefinedRoleLineageEntry     = generated.PredefinedRoleLineageEntry
+	PredefinedRoleLineageEntryName = generated.PredefinedRoleLineageEntryName
+	PredefinedRoleLineageEntryType = generated.PredefinedRoleLineageEntryType
+	CustomRoleLineageEntry         = generated.CustomRoleLineageEntry
+	CustomRoleLineageEntryType     = generated.CustomRoleLineageEntryType
+	RoleResourceType               = generated.RoleResourceType
+	UserType                       = generated.UserType
+	DefaultLLMIntegration          = generated.DefaultLLMIntegration
+	DefaultLLMIntegrationResponse  = generated.DefaultLLMIntegrationResponse
+	DefaultAgentRuntime            = generated.DefaultAgentRuntime
 )
 
 // UserSpaceRole enum values.
@@ -27,10 +37,40 @@ const (
 	UserSpaceRoleAnnotator = generated.UserSpaceRoleANNOTATOR
 )
 
-// Role assignment discriminator values.
+// Space role assignment discriminator constants.
 const (
 	RoleAssignmentTypePredefined = generated.SpaceRoleAssignmentTypePREDEFINED
 	RoleAssignmentTypeCustom     = generated.SpaceRoleAssignmentTypeCUSTOM
+)
+
+// Role resource type (hierarchy level) constants.
+const (
+	RoleResourceTypeAccount      = generated.RoleResourceTypeACCOUNT
+	RoleResourceTypeOrganization = generated.RoleResourceTypeORGANIZATION
+	RoleResourceTypeSpace        = generated.RoleResourceTypeSPACE
+	RoleResourceTypeProject      = generated.RoleResourceTypePROJECT
+)
+
+// User type constants.
+const (
+	UserTypeHuman = generated.UserTypeHUMAN
+	UserTypeBot   = generated.UserTypeBOT
+)
+
+const (
+	PredefinedRoleLineageEntryNameAdmin        = generated.PredefinedRoleLineageEntryNameADMIN
+	PredefinedRoleLineageEntryNameMember       = generated.PredefinedRoleLineageEntryNameMEMBER
+	PredefinedRoleLineageEntryNameMemberUIOnly = generated.PredefinedRoleLineageEntryNameMEMBERUIONLY
+	PredefinedRoleLineageEntryNameReadOnly     = generated.PredefinedRoleLineageEntryNameREADONLY
+	PredefinedRoleLineageEntryNameAnnotator    = generated.PredefinedRoleLineageEntryNameANNOTATOR
+)
+
+const (
+	PredefinedRoleLineageEntryTypePredefined = generated.PredefinedRoleLineageEntryTypePREDEFINED
+)
+
+const (
+	CustomRoleLineageEntryTypeCustom = generated.CustomRoleLineageEntryTypeCUSTOM
 )
 
 // AssignPredefinedRole builds a role assignment naming one of the predefined
@@ -136,6 +176,21 @@ type ListRequest struct {
 	// response's pagination.next_cursor. When empty, results start from the
 	// first page.
 	Cursor string
+}
+
+// ListUsersRequest holds optional filters for listing users in a space.
+type ListUsersRequest struct {
+	// Space accepts either a space name or ID.
+	Space string
+	// Limit is the optional maximum number of items to return (max 100). When
+	// zero, the SDK applies a default of 50.
+	Limit int
+	// Cursor is the optional opaque pagination cursor from a previous
+	// response's pagination.next_cursor. When empty, results start from the
+	// first page.
+	Cursor string
+	// UserType optionally filters humans or bots; empty returns both.
+	UserType UserType
 }
 
 // AddUserRequest adds a user to a space, or upserts their role if they are

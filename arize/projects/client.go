@@ -29,9 +29,10 @@ func (c *Client) List(
 ) (*ListProjects, error) {
 	prerelease.Warn("projects.list", prerelease.Beta)
 	params := generated.ListProjectsParams{
-		Name:   optfields.PtrIfSet(req.Name),
-		Limit:  optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
-		Cursor: optfields.PtrIfSet(req.Cursor),
+		Name:        optfields.PtrIfSet(req.Name),
+		ProjectType: optfields.PtrIfSet(req.ProjectType),
+		Limit:       optfields.PtrWithDefault(req.Limit, optfields.DefaultListLimit),
+		Cursor:      optfields.PtrIfSet(req.Cursor),
 	}
 	params.SpaceId, params.SpaceName = resolve.ResolveSpaceFilter(req.Space)
 	resp, err := c.gen.ListProjectsWithResponse(ctx, &params)

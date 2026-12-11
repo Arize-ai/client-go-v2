@@ -1,5 +1,5 @@
 // Package alignment measures how closely an evaluator's labels match human
-// annotations on a dataset. These endpoints are alpha and may change without
+// annotations on a dataset. These endpoints are beta and may change without
 // notice.
 package alignment
 
@@ -27,7 +27,7 @@ func New(gen *generated.ClientWithResponses) *Client {
 // created first. A 404 means the dataset does not exist or is not visible to
 // the caller.
 func (c *Client) ListTasks(ctx context.Context, req ListTasksRequest) (*ListAlignmentTasks, error) {
-	prerelease.Warn("alignment.list_tasks", prerelease.Alpha)
+	prerelease.Warn("alignment.list_tasks", prerelease.Beta)
 
 	params := &generated.ListAlignmentTasksParams{
 		DatasetId: req.DatasetID,
@@ -52,7 +52,7 @@ func (c *Client) ListTasks(ctx context.Context, req ListTasksRequest) (*ListAlig
 // identity. Passing a new name for an existing tuple returns the existing
 // task with its original name rather than renaming it.
 func (c *Client) CreateTask(ctx context.Context, req CreateTaskRequest) (*AlignmentTask, error) {
-	prerelease.Warn("alignment.create_task", prerelease.Alpha)
+	prerelease.Warn("alignment.create_task", prerelease.Beta)
 
 	body := generated.CreateAlignmentTaskJSONRequestBody{
 		DatasetId:         req.DatasetID,
@@ -80,7 +80,7 @@ func (c *Client) CreateTask(ctx context.Context, req CreateTaskRequest) (*Alignm
 
 // GetTask returns one alignment task by ID.
 func (c *Client) GetTask(ctx context.Context, req GetTaskRequest) (*AlignmentTask, error) {
-	prerelease.Warn("alignment.get_task", prerelease.Alpha)
+	prerelease.Warn("alignment.get_task", prerelease.Beta)
 
 	resp, err := c.gen.GetAlignmentTaskWithResponse(ctx, req.AlignmentTaskID)
 	if err != nil {
@@ -101,7 +101,7 @@ func (c *Client) GetTask(ctx context.Context, req GetTaskRequest) (*AlignmentTas
 // so CreateRun returns it with a nil error; check Status on every returned
 // run.
 func (c *Client) CreateRun(ctx context.Context, req CreateRunRequest) (*AlignmentRun, error) {
-	prerelease.Warn("alignment.create_run", prerelease.Alpha)
+	prerelease.Warn("alignment.create_run", prerelease.Beta)
 
 	body := generated.CreateAlignmentRunJSONRequestBody{
 		EvaluatorVersionId: req.EvaluatorVersionID,
@@ -122,7 +122,7 @@ func (c *Client) CreateRun(ctx context.Context, req CreateRunRequest) (*Alignmen
 // recently created first. See AlignmentRun for how to read Score and
 // ComparableRowCount.
 func (c *Client) ListRuns(ctx context.Context, req ListRunsRequest) (*ListAlignmentRuns, error) {
-	prerelease.Warn("alignment.list_runs", prerelease.Alpha)
+	prerelease.Warn("alignment.list_runs", prerelease.Beta)
 
 	params := &generated.ListAlignmentRunsParams{
 		EvaluatorId: optfields.PtrIfSet(req.EvaluatorID),

@@ -5,7 +5,14 @@ import "github.com/Arize-ai/client-go-v2/arize/internal/generated"
 // Response and list types remain aliases to the generated wire shapes.
 type (
 	Project      = generated.Project
+	ProjectType  = generated.ProjectType
 	ListProjects = generated.ListProjectsResponse
+)
+
+const (
+	ProjectTypeApplication = generated.ProjectTypeAPPLICATION
+	ProjectTypeHarness     = generated.ProjectTypeHARNESS
+	ProjectTypeExperiment  = generated.ProjectTypeEXPERIMENT
 )
 
 // GetRequest selects a single project.
@@ -37,6 +44,8 @@ type DeleteRequest struct {
 
 // ListRequest holds optional filters for listing projects.
 type ListRequest struct {
+	// ProjectType optionally filters projects by type.
+	ProjectType ProjectType
 	// Space, when non-empty, filters results by space. If the value is a
 	// base64-encoded resource ID it is treated as a space ID (exact match);
 	// otherwise it is used as a case-insensitive substring filter on the

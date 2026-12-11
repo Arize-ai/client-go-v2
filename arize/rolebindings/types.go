@@ -8,12 +8,13 @@ type (
 	// ListRoleBindings is the cursor-paginated list response shape.
 	ListRoleBindings = generated.ListRoleBindingsResponse
 
-	// RoleBindingResourceType is the resource type for a role binding (SPACE or PROJECT).
+	// RoleBindingResourceType is the resource type for a role binding.
 	RoleBindingResourceType = generated.RoleBindingResourceType
 )
 
 const (
 	RoleBindingResourceTypePROJECT RoleBindingResourceType = generated.RoleBindingResourceTypePROJECT
+	RoleBindingResourceTypePROMPT  RoleBindingResourceType = generated.RoleBindingResourceTypePROMPT
 	RoleBindingResourceTypeSPACE   RoleBindingResourceType = generated.RoleBindingResourceTypeSPACE
 )
 
@@ -21,7 +22,8 @@ const (
 // user's account, with cursor-based pagination.
 type ListRequest struct {
 	// ResourceType filters bindings by resource type
-	// (RoleBindingResourceTypeSPACE or RoleBindingResourceTypePROJECT).
+	// (RoleBindingResourceTypeSPACE, RoleBindingResourceTypePROJECT, or
+	// RoleBindingResourceTypePROMPT).
 	// Required — the zero value is rejected by the server.
 	ResourceType RoleBindingResourceType
 	// UserID is an optional filter on the assigned user (global user ID). When
@@ -52,7 +54,8 @@ type CreateRequest struct {
 	// apikeys.CreatedServiceApiKey.
 	UserID       string
 	ResourceType RoleBindingResourceType
-	ResourceID   string
+	// ResourceID is the resource's global ID. For PROMPT, pass the prompt ID.
+	ResourceID string
 }
 
 // UpdateRequest is the request for updating an existing role binding.

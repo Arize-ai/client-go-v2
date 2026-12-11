@@ -42,6 +42,7 @@ var Permissions = struct {
 	DatasetExampleRead              Permission
 	DatasetExampleUpdate            Permission
 	DatasetRead                     Permission
+	DatasetRestrict                 Permission
 	DatasetUpdate                   Permission
 	DatasetViewCreate               Permission
 	DatasetViewDelete               Permission
@@ -194,6 +195,7 @@ var Permissions = struct {
 	DatasetExampleRead:              PermissionDATASETEXAMPLEREAD,
 	DatasetExampleUpdate:            PermissionDATASETEXAMPLEUPDATE,
 	DatasetRead:                     PermissionDATASETREAD,
+	DatasetRestrict:                 PermissionDATASETRESTRICT,
 	DatasetUpdate:                   PermissionDATASETUPDATE,
 	DatasetViewCreate:               PermissionDATASETVIEWCREATE,
 	DatasetViewDelete:               PermissionDATASETVIEWDELETE,

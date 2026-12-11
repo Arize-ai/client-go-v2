@@ -101,12 +101,6 @@
     - [Create an Annotation Config](#create-an-annotation-config)
     - [Update an Annotation Config](#update-an-annotation-config)
     - [Delete an Annotation Config](#delete-an-annotation-config)
-  - [Operations on AI Integrations](#operations-on-ai-integrations)
-    - [List AI Integrations](#list-ai-integrations)
-    - [Get an AI Integration](#get-an-ai-integration)
-    - [Create an AI Integration](#create-an-ai-integration)
-    - [Update an AI Integration](#update-an-ai-integration)
-    - [Delete an AI Integration](#delete-an-ai-integration)
   - [Operations on Integrations](#operations-on-integrations)
     - [List Integrations](#list-integrations)
     - [Get an Integration](#get-an-integration)
@@ -213,7 +207,6 @@ The Go SDK v2 currently exposes the following surface area:
   - **Prompts** — list, get, create, update, delete, and manage versions and labels.
   - **Evaluators** — list, get, create, update, delete, and manage versions.
   - **Annotation Configs** — list, get, create, delete.
-  - **AI Integrations** — list, get, create, update, delete.
   - **Organizations** — list, get, create, update, delete, and manage memberships.
   - **Roles** & **Role Bindings** — manage RBAC roles and their bindings.
   - **API Keys** — list, create, create service keys, refresh, revoke.
@@ -457,6 +450,17 @@ m, err := client.Spaces.AddUser(ctx, spaces.AddUserRequest{
 })
 ```
 
+### List Space Members
+
+```go
+page, err := client.Spaces.ListUsers(ctx, spaces.ListUsersRequest{Space: "<space-id>"})
+```
+
+Pages can be shorter than the requested limit; follow `Pagination.HasMore` and
+`Pagination.NextCursor` to fetch all results.
+Results are ordered by creation time, oldest first, with user ID as a tiebreaker.
+The opaque pagination cursor tracks both values.
+
 ### Remove a Space Member
 
 ```go
@@ -474,9 +478,10 @@ A full runnable example lives in [`examples/projects`](./examples/projects).
 
 ```go
 resp, err := client.Projects.List(ctx, projects.ListRequest{
-    Space: "<space-id-or-name>", // optional filter
-    Name:  "prod",               // optional substring filter
-    Limit: 50,
+    Space:       "<space-id-or-name>", // optional filter
+    Name:        "prod",               // optional substring filter
+    Limit:       50,
+    ProjectType: projects.ProjectTypeHarness, // optional type filter
 })
 ```
 
@@ -1318,76 +1323,6 @@ ac, err := client.AnnotationConfigs.UpdateFreeform(ctx, annotationconfigs.Update
 err := client.AnnotationConfigs.Delete(ctx, annotationconfigs.DeleteRequest{AnnotationConfig: "<config-id>"})
 ```
 
-## Operations on AI Integrations
-
-Use `client.AIIntegrations` to manage connections to LLM providers (OpenAI, Anthropic,
-AWS Bedrock, Vertex AI, …). On `Update`, nil patch fields are preserved and
-pointer-to-empty-string clears a clearable field.
-
-A full runnable example lives in [`examples/aiintegrations`](./examples/aiintegrations).
-
-### List AI Integrations
-
-```go
-resp, err := client.AIIntegrations.List(ctx, aiintegrations.ListRequest{Limit: 25})
-```
-
-TypeSafe AI, Perplexity, and Cloudflare integrations are used only by Decision
-Judge evaluators. They are listed only when `Provider` names them.
-
-```go
-cf, err := client.AIIntegrations.List(ctx, aiintegrations.ListRequest{Provider: aiintegrations.AIIntegrationProviderCloudflare})
-```
-
-### Get an AI Integration
-
-```go
-ai, err := client.AIIntegrations.Get(ctx, aiintegrations.GetRequest{Integration: "<integration-id-or-name>"})
-```
-
-### Create an AI Integration
-
-Provider key inline, or `ProviderMetadata` for AWS Bedrock / Vertex AI.
-
-```go
-ai, err := client.AIIntegrations.Create(ctx, aiintegrations.CreateRequest{
-    Name:     "my-anthropic",
-    Provider: aiintegrations.AIIntegrationProviderAnthropic,
-    APIKey:   "<provider-api-key>",
-})
-```
-
-A Cloudflare integration (Decision Judge only) takes an API token and the
-32-character account ID as provider metadata.
-
-```go
-ai, err := client.AIIntegrations.Create(ctx, aiintegrations.CreateRequest{
-    Name:     "my-cloudflare",
-    Provider: aiintegrations.AIIntegrationProviderCloudflare,
-    APIKey:   "<cloudflare-api-token>",
-    ProviderMetadata: &aiintegrations.ProviderMetadata{
-        Cloudflare: &aiintegrations.CloudflareProviderMetadata{AccountId: "<32-character-account-id>"},
-    },
-})
-```
-
-### Update an AI Integration
-
-Rotate the key, clear the base URL (`&""` emits JSON null), preserve everything else.
-
-```go
-newKey, clearBaseURL := "<new-key>", ""
-ai, err := client.AIIntegrations.Update(ctx, aiintegrations.UpdateRequest{
-    Integration: "<integration-id>", APIKey: &newKey, BaseURL: &clearBaseURL,
-})
-```
-
-### Delete an AI Integration
-
-```go
-err := client.AIIntegrations.Delete(ctx, aiintegrations.DeleteRequest{Integration: "<integration-id>"})
-```
-
 ## Operations on Integrations
 
 Use `client.Integrations` for the polymorphic `/v2/integrations` surface covering
@@ -1395,7 +1330,7 @@ both LLM (model-provider) and agent (customer-hosted endpoint) integrations.
 Integration names are unique per account and type, so `Type` is required when
 resolving a name; an ID always works on its own.
 
-> **Alpha:** integrations are a pre-release feature. Every method emits a
+> **Beta:** integrations are a pre-release feature. Every method emits a
 > one-time pre-release warning and the API may change in a backward-incompatible way.
 
 If you use the alpha `CreateLLM` or `UpdateLLM` methods, switch to the

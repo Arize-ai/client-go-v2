@@ -50,7 +50,7 @@ func (c *Client) List(ctx context.Context, req ListRequest) (*ListEvaluators, er
 // fields onto the template config of CreateTemplateEvaluator to create an
 // evaluator from it.
 func (c *Client) ListTemplates(ctx context.Context) (*ListEvaluatorTemplates, error) {
-	prerelease.Warn("evaluators.list_templates", prerelease.Alpha)
+	prerelease.Warn("evaluators.list_templates", prerelease.Beta)
 	resp, err := c.gen.ListEvaluatorTemplatesWithResponse(ctx)
 	if err != nil {
 		return nil, err

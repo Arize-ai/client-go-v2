@@ -1439,6 +1439,21 @@ func (e CustomOauth2ClientCredentialsAuthAuthType) Valid() bool {
 	}
 }
 
+// Defines values for CustomRoleLineageEntryType.
+const (
+	CustomRoleLineageEntryTypeCUSTOM CustomRoleLineageEntryType = "CUSTOM"
+)
+
+// Valid indicates whether the value is a known member of the CustomRoleLineageEntryType enum.
+func (e CustomRoleLineageEntryType) Valid() bool {
+	switch e {
+	case CustomRoleLineageEntryTypeCUSTOM:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DashboardStatus.
 const (
 	DashboardStatusACTIVE   DashboardStatus = "ACTIVE"
@@ -3112,6 +3127,7 @@ const (
 	PermissionDATASETEXAMPLEREAD              Permission = "DATASET_EXAMPLE_READ"
 	PermissionDATASETEXAMPLEUPDATE            Permission = "DATASET_EXAMPLE_UPDATE"
 	PermissionDATASETREAD                     Permission = "DATASET_READ"
+	PermissionDATASETRESTRICT                 Permission = "DATASET_RESTRICT"
 	PermissionDATASETUPDATE                   Permission = "DATASET_UPDATE"
 	PermissionDATASETVIEWCREATE               Permission = "DATASET_VIEW_CREATE"
 	PermissionDATASETVIEWDELETE               Permission = "DATASET_VIEW_DELETE"
@@ -3306,6 +3322,8 @@ func (e Permission) Valid() bool {
 	case PermissionDATASETEXAMPLEUPDATE:
 		return true
 	case PermissionDATASETREAD:
+		return true
+	case PermissionDATASETRESTRICT:
 		return true
 	case PermissionDATASETUPDATE:
 		return true
@@ -3551,6 +3569,48 @@ func (e PerplexityConfigProvider) Valid() bool {
 	}
 }
 
+// Defines values for PredefinedRoleLineageEntryType.
+const (
+	PredefinedRoleLineageEntryTypePREDEFINED PredefinedRoleLineageEntryType = "PREDEFINED"
+)
+
+// Valid indicates whether the value is a known member of the PredefinedRoleLineageEntryType enum.
+func (e PredefinedRoleLineageEntryType) Valid() bool {
+	switch e {
+	case PredefinedRoleLineageEntryTypePREDEFINED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PredefinedRoleLineageEntryName.
+const (
+	PredefinedRoleLineageEntryNameADMIN        PredefinedRoleLineageEntryName = "ADMIN"
+	PredefinedRoleLineageEntryNameANNOTATOR    PredefinedRoleLineageEntryName = "ANNOTATOR"
+	PredefinedRoleLineageEntryNameMEMBER       PredefinedRoleLineageEntryName = "MEMBER"
+	PredefinedRoleLineageEntryNameMEMBERUIONLY PredefinedRoleLineageEntryName = "MEMBER_UI_ONLY"
+	PredefinedRoleLineageEntryNameREADONLY     PredefinedRoleLineageEntryName = "READ_ONLY"
+)
+
+// Valid indicates whether the value is a known member of the PredefinedRoleLineageEntryName enum.
+func (e PredefinedRoleLineageEntryName) Valid() bool {
+	switch e {
+	case PredefinedRoleLineageEntryNameADMIN:
+		return true
+	case PredefinedRoleLineageEntryNameANNOTATOR:
+		return true
+	case PredefinedRoleLineageEntryNameMEMBER:
+		return true
+	case PredefinedRoleLineageEntryNameMEMBERUIONLY:
+		return true
+	case PredefinedRoleLineageEntryNameREADONLY:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProjectType.
 const (
 	ProjectTypeAPPLICATION ProjectType = "APPLICATION"
@@ -3596,6 +3656,7 @@ func (e RecordGranularity) Valid() bool {
 // Defines values for ResourceRestrictionType.
 const (
 	ResourceRestrictionTypeDASHBOARD ResourceRestrictionType = "DASHBOARD"
+	ResourceRestrictionTypeDATASET   ResourceRestrictionType = "DATASET"
 	ResourceRestrictionTypePROJECT   ResourceRestrictionType = "PROJECT"
 	ResourceRestrictionTypePROMPT    ResourceRestrictionType = "PROMPT"
 )
@@ -3604,6 +3665,8 @@ const (
 func (e ResourceRestrictionType) Valid() bool {
 	switch e {
 	case ResourceRestrictionTypeDASHBOARD:
+		return true
+	case ResourceRestrictionTypeDATASET:
 		return true
 	case ResourceRestrictionTypePROJECT:
 		return true
@@ -3637,16 +3700,46 @@ func (e ResponseFormatType) Valid() bool {
 
 // Defines values for RoleBindingResourceType.
 const (
+	RoleBindingResourceTypeDATASET RoleBindingResourceType = "DATASET"
 	RoleBindingResourceTypePROJECT RoleBindingResourceType = "PROJECT"
+	RoleBindingResourceTypePROMPT  RoleBindingResourceType = "PROMPT"
 	RoleBindingResourceTypeSPACE   RoleBindingResourceType = "SPACE"
 )
 
 // Valid indicates whether the value is a known member of the RoleBindingResourceType enum.
 func (e RoleBindingResourceType) Valid() bool {
 	switch e {
+	case RoleBindingResourceTypeDATASET:
+		return true
 	case RoleBindingResourceTypePROJECT:
 		return true
+	case RoleBindingResourceTypePROMPT:
+		return true
 	case RoleBindingResourceTypeSPACE:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoleResourceType.
+const (
+	RoleResourceTypeACCOUNT      RoleResourceType = "ACCOUNT"
+	RoleResourceTypeORGANIZATION RoleResourceType = "ORGANIZATION"
+	RoleResourceTypePROJECT      RoleResourceType = "PROJECT"
+	RoleResourceTypeSPACE        RoleResourceType = "SPACE"
+)
+
+// Valid indicates whether the value is a known member of the RoleResourceType enum.
+func (e RoleResourceType) Valid() bool {
+	switch e {
+	case RoleResourceTypeACCOUNT:
+		return true
+	case RoleResourceTypeORGANIZATION:
+		return true
+	case RoleResourceTypePROJECT:
+		return true
+	case RoleResourceTypeSPACE:
 		return true
 	default:
 		return false
@@ -4361,6 +4454,24 @@ func (e UserStatus) Valid() bool {
 	case UserStatusEXPIRED:
 		return true
 	case UserStatusINVITED:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for UserType.
+const (
+	UserTypeBOT   UserType = "BOT"
+	UserTypeHUMAN UserType = "HUMAN"
+)
+
+// Valid indicates whether the value is a known member of the UserType enum.
+func (e UserType) Valid() bool {
+	switch e {
+	case UserTypeBOT:
+		return true
+	case UserTypeHUMAN:
 		return true
 	default:
 		return false
@@ -7649,11 +7760,11 @@ type CreateResourceRestrictionRequest struct {
 
 // CreateRoleBindingRequest defines model for CreateRoleBindingRequest.
 type CreateRoleBindingRequest struct {
-	// ResourceId A universally unique identifier (base64-encoded opaque string).
+	// ResourceId Global ID of the space, project, or prompt selected by `resource_type`.
+	// For `PROMPT`, pass the prompt's `id` returned by `GET /v2/prompts`.
 	ResourceId Id `json:"resource_id"`
 
-	// ResourceType Resource type for the binding. Only `SPACE` and `PROJECT` are supported for
-	// single-binding CRUD. `resource_id` must encode the same resource type.
+	// ResourceType Resource type for the binding. `resource_id` must encode the same resource type.
 	ResourceType RoleBindingResourceType `json:"resource_type"`
 
 	// RoleId A universally unique identifier (base64-encoded opaque string).
@@ -8697,6 +8808,24 @@ type CustomRoleAssignmentRequest struct {
 	// Type Discriminator identifying this as a custom RBAC role assignment. Must be `CUSTOM`.
 	Type SpaceRoleAssignmentType `json:"type"`
 }
+
+// CustomRoleLineageEntry A custom RBAC role at a specific level of the resource hierarchy.
+type CustomRoleLineageEntry struct {
+	// Id The unique identifier of the custom RBAC role.
+	Id Id `json:"id"`
+
+	// Name Human-readable name of the custom role.
+	Name string `json:"name"`
+
+	// ResourceType Resource level where a role in the lineage applies. Space user lineage includes `ACCOUNT`, `ORGANIZATION`, and `SPACE`. The `PROJECT` value is reserved for project-level lineage.
+	ResourceType RoleResourceType `json:"resource_type"`
+
+	// Type Discriminator identifying this as a custom role entry. Always `CUSTOM`.
+	Type CustomRoleLineageEntryType `json:"type"`
+}
+
+// CustomRoleLineageEntryType Discriminator identifying this as a custom role entry. Always `CUSTOM`.
+type CustomRoleLineageEntryType string
 
 // CustomUserRoleAssignment A custom RBAC role assignment.
 type CustomUserRoleAssignment struct {
@@ -11247,6 +11376,16 @@ type ListMonitorsResponse struct {
 	Pagination PaginationMetadata `json:"pagination"`
 }
 
+// ListOrganizationUsersResponse defines model for ListOrganizationUsersResponse.
+type ListOrganizationUsersResponse struct {
+	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
+	// request's `cursor` query parameter.
+	Pagination PaginationMetadata `json:"pagination"`
+
+	// Users Users with access to the organization or invitations to join it.
+	Users []OrganizationUser `json:"users"`
+}
+
 // ListOrganizationsResponse defines model for ListOrganizationsResponse.
 type ListOrganizationsResponse struct {
 	// Organizations A list of organizations
@@ -11333,6 +11472,16 @@ type ListSamlRoleMappingsResponse struct {
 
 	// Pagination Pagination state for this response.
 	Pagination PaginationMetadata `json:"pagination"`
+}
+
+// ListSpaceUsersResponse defines model for ListSpaceUsersResponse.
+type ListSpaceUsersResponse struct {
+	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
+	// request's `cursor` query parameter.
+	Pagination PaginationMetadata `json:"pagination"`
+
+	// Users A list of space users
+	Users []SpaceUser `json:"users"`
 }
 
 // ListSpacesResponse defines model for ListSpacesResponse.
@@ -12181,8 +12330,35 @@ type OrganizationRoleAssignmentRequest struct {
 	union json.RawMessage
 }
 
-// OrganizationRoleAssignmentType defines model for OrganizationRoleAssignmentType.
+// OrganizationRoleAssignmentType Whether the assigned organization role is predefined or custom.
 type OrganizationRoleAssignmentType string
+
+// OrganizationUser A user with access to the organization or an invitation to join it.
+type OrganizationUser struct {
+	// CreatedAt Timestamp when the user was created.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Email An email address
+	Email Email `json:"email"`
+
+	// Id A universally unique identifier (base64-encoded opaque string).
+	Id Id `json:"id"`
+
+	// Name Display name of the user.
+	Name string `json:"name"`
+
+	// Roles Assigned or invited roles, ordered from organization to account.
+	Roles []RoleLineageEntry `json:"roles"`
+
+	// Status Current status of the user in the account.
+	// - `ACTIVE`: User has verified their email and can access the platform.
+	// - `INVITED`: User has a pending invitation whose link is still valid.
+	// - `EXPIRED`: The invitation link has expired or is missing. A new invite is required.
+	Status UserStatus `json:"status"`
+
+	// UserType Whether this is a human user or a bot (service account) user.
+	UserType UserType `json:"user_type"`
+}
 
 // PaginationMetadata Cursor-based pagination metadata. Use `next_cursor` in the subsequent
 // request's `cursor` query parameter.
@@ -12440,6 +12616,24 @@ type PredefinedRoleAssignmentRequest struct {
 	// Type Discriminator identifying this as a predefined role assignment. Must be `PREDEFINED`.
 	Type SpaceRoleAssignmentType `json:"type"`
 }
+
+// PredefinedRoleLineageEntry A predefined role at a specific level of the resource hierarchy.
+type PredefinedRoleLineageEntry struct {
+	// Name The predefined role name at the entry's resource scope.
+	Name PredefinedRoleLineageEntryName `json:"name"`
+
+	// ResourceType Resource level where a role in the lineage applies. Space user lineage includes `ACCOUNT`, `ORGANIZATION`, and `SPACE`. The `PROJECT` value is reserved for project-level lineage.
+	ResourceType RoleResourceType `json:"resource_type"`
+
+	// Type Discriminator identifying this as a predefined role entry. Always `PREDEFINED`.
+	Type PredefinedRoleLineageEntryType `json:"type"`
+}
+
+// PredefinedRoleLineageEntryType Discriminator identifying this as a predefined role entry. Always `PREDEFINED`.
+type PredefinedRoleLineageEntryType string
+
+// PredefinedRoleLineageEntryName The predefined role name at the entry's resource scope.
+type PredefinedRoleLineageEntryName string
 
 // PredefinedUserRoleAssignment A predefined account-level role assignment.
 type PredefinedUserRoleAssignment struct {
@@ -12809,16 +13003,18 @@ type ResourceRestriction struct {
 	ResourceId string `json:"resource_id"`
 
 	// ResourceType Type of the restricted resource.
-	// - PROJECT - A project within a space.
+	// - PROJECT - An LLM tracing project within a space.
 	// - DASHBOARD - A dashboard within a space.
 	// - PROMPT - A prompt within a space.
+	// - DATASET - A dataset within a space.
 	ResourceType ResourceRestrictionType `json:"resource_type"`
 }
 
 // ResourceRestrictionType Type of the restricted resource.
-// - PROJECT - A project within a space.
+// - PROJECT - An LLM tracing project within a space.
 // - DASHBOARD - A dashboard within a space.
 // - PROMPT - A prompt within a space.
+// - DATASET - A dataset within a space.
 type ResourceRestrictionType string
 
 // ResponseFormat Response format configuration
@@ -12880,8 +13076,7 @@ type RoleBinding struct {
 	// ResourceId A universally unique identifier (base64-encoded opaque string).
 	ResourceId Id `json:"resource_id"`
 
-	// ResourceType Resource type for the binding. Only `SPACE` and `PROJECT` are supported for
-	// single-binding CRUD. `resource_id` must encode the same resource type.
+	// ResourceType Resource type for the binding. `resource_id` must encode the same resource type.
 	ResourceType RoleBindingResourceType `json:"resource_type"`
 
 	// RoleId A universally unique identifier (base64-encoded opaque string).
@@ -12899,9 +13094,19 @@ type RoleBinding struct {
 	UserId Id `json:"user_id"`
 }
 
-// RoleBindingResourceType Resource type for the binding. Only `SPACE` and `PROJECT` are supported for
-// single-binding CRUD. `resource_id` must encode the same resource type.
+// RoleBindingResourceType Resource type for the binding. `resource_id` must encode the same resource type.
 type RoleBindingResourceType string
+
+// RoleLineageEntry A single role in a user's access lineage chain. Discriminated by `type`:
+// - `PREDEFINED`: a built-in role (`ADMIN`, `MEMBER`, `MEMBER_UI_ONLY`, `READ_ONLY`, `ANNOTATOR`)
+// - `CUSTOM`: a custom RBAC role identified by ID
+// The `resource_type` field indicates at which hierarchy level the role is assigned.
+type RoleLineageEntry struct {
+	union json.RawMessage
+}
+
+// RoleResourceType Resource level where a role in the lineage applies. Space user lineage includes `ACCOUNT`, `ORGANIZATION`, and `SPACE`. The `PROJECT` value is reserved for project-level lineage.
+type RoleResourceType string
 
 // RunConfiguration Experiment execution configuration for a `RUN_EXPERIMENT` task. Exactly one
 // variant must be supplied, identified by `experiment_type`. All fields sit at
@@ -13332,6 +13537,36 @@ type SpaceRoleAssignmentRequest struct {
 
 // SpaceRoleAssignmentType defines model for SpaceRoleAssignmentType.
 type SpaceRoleAssignmentType string
+
+// SpaceUser A user with access to a space and the roles that grant that access.
+type SpaceUser struct {
+	// CreatedAt Timestamp for when the user was created
+	CreatedAt time.Time `json:"created_at"`
+
+	// Email An email address
+	Email Email `json:"email"`
+
+	// Id The unique identifier of the user
+	Id Id `json:"id"`
+
+	// Name Display name of the user
+	Name string `json:"name"`
+
+	// Roles Role assignments that grant access to this space, ordered by scope
+	// from space to organization to account. The resource type identifies
+	// the scope of each assignment. Access can be inherited from roles
+	// assigned at the organization or account level.
+	Roles []RoleLineageEntry `json:"roles"`
+
+	// Status Current status of the user in the account.
+	// - `ACTIVE`: User has verified their email and can access the platform.
+	// - `INVITED`: User has a pending invitation whose link is still valid.
+	// - `EXPIRED`: The invitation link has expired or is missing. A new invite is required.
+	Status UserStatus `json:"status"`
+
+	// UserType Whether this is a human user or a bot (service account) user.
+	UserType UserType `json:"user_type"`
+}
 
 // Span A Span represents a single unit of work within a distributed trace for an LLM application.
 // It captures the operation’s input and output, start and end times, and a span kind indicating its role (such as LLM, Tool, Agent, Retriever, Chain, or Embedding).
@@ -15741,6 +15976,9 @@ type UserSpaceRole string
 // - `EXPIRED`: The invitation link has expired or is missing. A new invite is required.
 type UserStatus string
 
+// UserType Whether this is a human user or a bot (service account) user.
+type UserType string
+
 // VertexAiConfig Config for a Google Vertex AI integration. Vertex stores no credentials: Arize accesses Vertex through the configured GCP project. All fields are returned on read.
 type VertexAiConfig struct {
 	// Location GCP region (e.g. us-central1).
@@ -16361,16 +16599,16 @@ type RequiredDatasetIdQueryParam = Id
 type ResourceIdPathParam = Id
 
 // ResourceRestrictionTypeQueryParam Type of the restricted resource.
-// - PROJECT - A project within a space.
+// - PROJECT - An LLM tracing project within a space.
 // - DASHBOARD - A dashboard within a space.
 // - PROMPT - A prompt within a space.
+// - DATASET - A dataset within a space.
 type ResourceRestrictionTypeQueryParam = ResourceRestrictionType
 
 // RoleBindingIdPathParam A universally unique identifier (base64-encoded opaque string).
 type RoleBindingIdPathParam = Id
 
-// RoleBindingsResourceTypeQueryParam Resource type for the binding. Only `SPACE` and `PROJECT` are supported for
-// single-binding CRUD. `resource_id` must encode the same resource type.
+// RoleBindingsResourceTypeQueryParam Resource type for the binding. `resource_id` must encode the same resource type.
 type RoleBindingsResourceTypeQueryParam = RoleBindingResourceType
 
 // RoleBindingsUserIdQueryParam A universally unique identifier (base64-encoded opaque string).
@@ -17341,6 +17579,20 @@ type ListOrganizationsParams struct {
 	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
+// ListOrganizationUsersParams defines parameters for ListOrganizationUsers.
+type ListOrganizationUsersParams struct {
+	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor returned from a previous response
+	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
+	// attempt to parse or construct it.
+	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// UserType Filter by human or bot user type. When omitted, users of both types are returned.
+	UserType *UserType `form:"user_type,omitempty" json:"user_type,omitempty"`
+}
+
 // ListProjectsParams defines parameters for ListProjects.
 type ListProjectsParams struct {
 	// SpaceId Filter search results to a particular space ID
@@ -17454,6 +17706,7 @@ type ListRoleBindingsParams struct {
 	// ResourceType Filter role bindings by resource type.
 	// - `SPACE` — Return only space-level bindings.
 	// - `PROJECT` — Return only project-level bindings.
+	// - `PROMPT` — Return only prompt-level bindings.
 	ResourceType RoleBindingsResourceTypeQueryParam `form:"resource_type" json:"resource_type"`
 }
 
@@ -17515,6 +17768,20 @@ type ListSpacesParams struct {
 	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
 	// attempt to parse or construct it.
 	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+}
+
+// ListSpaceUsersParams defines parameters for ListSpaceUsers.
+type ListSpaceUsersParams struct {
+	// Limit Maximum items to return. Defaults to 50 if omitted; maximum is 100.
+	Limit *LimitQueryParam `form:"limit,omitempty" json:"limit,omitempty"`
+
+	// Cursor Opaque pagination cursor returned from a previous response
+	// (`pagination.next_cursor`). Treat it as an unreadable token; do not
+	// attempt to parse or construct it.
+	Cursor *CursorQueryParam `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// UserType Filter by human or bot user type.
+	UserType *UserType `form:"user_type,omitempty" json:"user_type,omitempty"`
 }
 
 // ListSpansParams defines parameters for ListSpans.
@@ -17714,6 +17981,9 @@ type CreateDashboardJSONRequestBody = CreateDashboardRequest
 
 // UpdateDashboardJSONRequestBody defines body for UpdateDashboard for application/json ContentType.
 type UpdateDashboardJSONRequestBody = UpdateDashboardRequest
+
+// AddDashboardTagsJSONRequestBody defines body for AddDashboardTags for application/json ContentType.
+type AddDashboardTagsJSONRequestBody = AddTagsRequest
 
 // CreateDashboardWidgetJSONRequestBody defines body for CreateDashboardWidget for application/json ContentType.
 type CreateDashboardWidgetJSONRequestBody = CreateDashboardWidgetRequest
@@ -26547,6 +26817,95 @@ func (t *ProviderMetadataRequest) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsPredefinedRoleLineageEntry returns the union data inside the RoleLineageEntry as a PredefinedRoleLineageEntry
+func (t RoleLineageEntry) AsPredefinedRoleLineageEntry() (PredefinedRoleLineageEntry, error) {
+	var body PredefinedRoleLineageEntry
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPredefinedRoleLineageEntry overwrites any union data inside the RoleLineageEntry as the provided PredefinedRoleLineageEntry
+func (t *RoleLineageEntry) FromPredefinedRoleLineageEntry(v PredefinedRoleLineageEntry) error {
+	v.Type = "PREDEFINED"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePredefinedRoleLineageEntry performs a merge with any union data inside the RoleLineageEntry, using the provided PredefinedRoleLineageEntry
+func (t *RoleLineageEntry) MergePredefinedRoleLineageEntry(v PredefinedRoleLineageEntry) error {
+	v.Type = "PREDEFINED"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCustomRoleLineageEntry returns the union data inside the RoleLineageEntry as a CustomRoleLineageEntry
+func (t RoleLineageEntry) AsCustomRoleLineageEntry() (CustomRoleLineageEntry, error) {
+	var body CustomRoleLineageEntry
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCustomRoleLineageEntry overwrites any union data inside the RoleLineageEntry as the provided CustomRoleLineageEntry
+func (t *RoleLineageEntry) FromCustomRoleLineageEntry(v CustomRoleLineageEntry) error {
+	v.Type = "CUSTOM"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCustomRoleLineageEntry performs a merge with any union data inside the RoleLineageEntry, using the provided CustomRoleLineageEntry
+func (t *RoleLineageEntry) MergeCustomRoleLineageEntry(v CustomRoleLineageEntry) error {
+	v.Type = "CUSTOM"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t RoleLineageEntry) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t RoleLineageEntry) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "CUSTOM":
+		return t.AsCustomRoleLineageEntry()
+	case "PREDEFINED":
+		return t.AsPredefinedRoleLineageEntry()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t RoleLineageEntry) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *RoleLineageEntry) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsLlmGenerationRunConfig returns the union data inside the RunConfiguration as a LlmGenerationRunConfig
 func (t RunConfiguration) AsLlmGenerationRunConfig() (LlmGenerationRunConfig, error) {
 	var body LlmGenerationRunConfig
@@ -29248,6 +29607,11 @@ type ClientInterface interface {
 	// ListDashboardTags request
 	ListDashboardTags(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AddDashboardTagsWithBody request with any body
+	AddDashboardTagsWithBody(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AddDashboardTags(ctx context.Context, dashboardId DashboardIdPathParam, body AddDashboardTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListDashboardWidgets request
 	ListDashboardWidgets(ctx context.Context, dashboardId DashboardIdPathParam, params *ListDashboardWidgetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -29498,6 +29862,9 @@ type ClientInterface interface {
 
 	UpdateOrganization(ctx context.Context, orgId OrgIdPathParam, body UpdateOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListOrganizationUsers request
+	ListOrganizationUsers(ctx context.Context, orgId OrgIdPathParam, params *ListOrganizationUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AddOrganizationUserWithBody request with any body
 	AddOrganizationUserWithBody(ctx context.Context, orgId OrgIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -29694,6 +30061,9 @@ type ClientInterface interface {
 	UpdateSpaceWithBody(ctx context.Context, spaceId SpaceIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	UpdateSpace(ctx context.Context, spaceId SpaceIdPathParam, body UpdateSpaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListSpaceUsers request
+	ListSpaceUsers(ctx context.Context, spaceId SpaceIdPathParam, params *ListSpaceUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AddSpaceUserWithBody request with any body
 	AddSpaceUserWithBody(ctx context.Context, spaceId SpaceIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -30520,6 +30890,30 @@ func (c *Client) UpdateDashboard(ctx context.Context, dashboardId DashboardIdPat
 
 func (c *Client) ListDashboardTags(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListDashboardTagsRequest(c.Server, dashboardId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AddDashboardTagsWithBody(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddDashboardTagsRequestWithBody(c.Server, dashboardId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AddDashboardTags(ctx context.Context, dashboardId DashboardIdPathParam, body AddDashboardTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAddDashboardTagsRequest(c.Server, dashboardId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -31658,6 +32052,18 @@ func (c *Client) UpdateOrganization(ctx context.Context, orgId OrgIdPathParam, b
 	return c.Client.Do(req)
 }
 
+func (c *Client) ListOrganizationUsers(ctx context.Context, orgId OrgIdPathParam, params *ListOrganizationUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListOrganizationUsersRequest(c.Server, orgId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AddOrganizationUserWithBody(ctx context.Context, orgId OrgIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAddOrganizationUserRequestWithBody(c.Server, orgId, contentType, body)
 	if err != nil {
@@ -32524,6 +32930,18 @@ func (c *Client) UpdateSpaceWithBody(ctx context.Context, spaceId SpaceIdPathPar
 
 func (c *Client) UpdateSpace(ctx context.Context, spaceId SpaceIdPathParam, body UpdateSpaceJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUpdateSpaceRequest(c.Server, spaceId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ListSpaceUsers(ctx context.Context, spaceId SpaceIdPathParam, params *ListSpaceUsersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListSpaceUsersRequest(c.Server, spaceId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -35330,6 +35748,53 @@ func NewListDashboardTagsRequest(server string, dashboardId DashboardIdPathParam
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewAddDashboardTagsRequest calls the generic AddDashboardTags builder with application/json body
+func NewAddDashboardTagsRequest(server string, dashboardId DashboardIdPathParam, body AddDashboardTagsJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAddDashboardTagsRequestWithBody(server, dashboardId, "application/json", bodyReader)
+}
+
+// NewAddDashboardTagsRequestWithBody generates requests for AddDashboardTags with any type of body
+func NewAddDashboardTagsRequestWithBody(server string, dashboardId DashboardIdPathParam, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "dashboard_id", dashboardId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/dashboards/%s/tags", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -38655,6 +39120,91 @@ func NewUpdateOrganizationRequestWithBody(server string, orgId OrgIdPathParam, c
 	return req, nil
 }
 
+// NewListOrganizationUsersRequest generates requests for ListOrganizationUsers
+func NewListOrganizationUsersRequest(server string, orgId OrgIdPathParam, params *ListOrganizationUsersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "org_id", orgId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/organizations/%s/users", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.UserType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "user_type", *params.UserType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAddOrganizationUserRequest calls the generic AddOrganizationUser builder with application/json body
 func NewAddOrganizationUserRequest(server string, orgId OrgIdPathParam, body AddOrganizationUserJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -41154,6 +41704,91 @@ func NewUpdateSpaceRequestWithBody(server string, spaceId SpaceIdPathParam, cont
 	return req, nil
 }
 
+// NewListSpaceUsersRequest generates requests for ListSpaceUsers
+func NewListSpaceUsersRequest(server string, spaceId SpaceIdPathParam, params *ListSpaceUsersParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "space_id", spaceId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/spaces/%s/users", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.UserType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "user_type", *params.UserType, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewAddSpaceUserRequest calls the generic AddSpaceUser builder with application/json body
 func NewAddSpaceUserRequest(server string, spaceId SpaceIdPathParam, body AddSpaceUserJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -43156,6 +43791,11 @@ type ClientWithResponsesInterface interface {
 	// ListDashboardTagsWithResponse request
 	ListDashboardTagsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, reqEditors ...RequestEditorFn) (*ListDashboardTagsResp, error)
 
+	// AddDashboardTagsWithBodyWithResponse request with any body
+	AddDashboardTagsWithBodyWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddDashboardTagsResp, error)
+
+	AddDashboardTagsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, body AddDashboardTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*AddDashboardTagsResp, error)
+
 	// ListDashboardWidgetsWithResponse request
 	ListDashboardWidgetsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, params *ListDashboardWidgetsParams, reqEditors ...RequestEditorFn) (*ListDashboardWidgetsResp, error)
 
@@ -43406,6 +44046,9 @@ type ClientWithResponsesInterface interface {
 
 	UpdateOrganizationWithResponse(ctx context.Context, orgId OrgIdPathParam, body UpdateOrganizationJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateOrganizationResp, error)
 
+	// ListOrganizationUsersWithResponse request
+	ListOrganizationUsersWithResponse(ctx context.Context, orgId OrgIdPathParam, params *ListOrganizationUsersParams, reqEditors ...RequestEditorFn) (*ListOrganizationUsersResp, error)
+
 	// AddOrganizationUserWithBodyWithResponse request with any body
 	AddOrganizationUserWithBodyWithResponse(ctx context.Context, orgId OrgIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddOrganizationUserResp, error)
 
@@ -43602,6 +44245,9 @@ type ClientWithResponsesInterface interface {
 	UpdateSpaceWithBodyWithResponse(ctx context.Context, spaceId SpaceIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateSpaceResp, error)
 
 	UpdateSpaceWithResponse(ctx context.Context, spaceId SpaceIdPathParam, body UpdateSpaceJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateSpaceResp, error)
+
+	// ListSpaceUsersWithResponse request
+	ListSpaceUsersWithResponse(ctx context.Context, spaceId SpaceIdPathParam, params *ListSpaceUsersParams, reqEditors ...RequestEditorFn) (*ListSpaceUsersResp, error)
 
 	// AddSpaceUserWithBodyWithResponse request with any body
 	AddSpaceUserWithBodyWithResponse(ctx context.Context, spaceId SpaceIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddSpaceUserResp, error)
@@ -45150,6 +45796,42 @@ func (r ListDashboardTagsResp) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r ListDashboardTagsResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type AddDashboardTagsResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListTagsResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r AddDashboardTagsResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AddDashboardTagsResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r AddDashboardTagsResp) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -47354,6 +48036,41 @@ func (r UpdateOrganizationResp) ContentType() string {
 	return ""
 }
 
+type ListOrganizationUsersResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListOrganizationUsersResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListOrganizationUsersResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListOrganizationUsersResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListOrganizationUsersResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type AddOrganizationUserResp struct {
 	Body                      []byte
 	HTTPResponse              *http.Response
@@ -47466,6 +48183,7 @@ type CreateProjectResp struct {
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
 	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON409 *Conflict
 	ApplicationproblemJSON422 *UnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
@@ -47535,6 +48253,7 @@ type GetProjectResp struct {
 	JSON200                   *Project
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
@@ -48445,6 +49164,7 @@ type UpdateRoleBindingResp struct {
 	JSON200                   *RoleBinding
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON409 *Conflict
 	ApplicationproblemJSON422 *UnprocessableEntity
@@ -49147,6 +49867,41 @@ func (r UpdateSpaceResp) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r UpdateSpaceResp) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type ListSpaceUsersResp struct {
+	Body                      []byte
+	HTTPResponse              *http.Response
+	JSON200                   *ListSpaceUsersResponse
+	ApplicationproblemJSON400 *BadRequest
+	ApplicationproblemJSON401 *Unauthorized
+	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON404 *NotFound
+	ApplicationproblemJSON429 *RateLimitExceeded
+}
+
+// Status returns HTTPResponse.Status
+func (r ListSpaceUsersResp) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListSpaceUsersResp) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListSpaceUsersResp) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -50930,6 +51685,23 @@ func (c *ClientWithResponses) ListDashboardTagsWithResponse(ctx context.Context,
 	return ParseListDashboardTagsResp(rsp)
 }
 
+// AddDashboardTagsWithBodyWithResponse request with arbitrary body returning *AddDashboardTagsResp
+func (c *ClientWithResponses) AddDashboardTagsWithBodyWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddDashboardTagsResp, error) {
+	rsp, err := c.AddDashboardTagsWithBody(ctx, dashboardId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddDashboardTagsResp(rsp)
+}
+
+func (c *ClientWithResponses) AddDashboardTagsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, body AddDashboardTagsJSONRequestBody, reqEditors ...RequestEditorFn) (*AddDashboardTagsResp, error) {
+	rsp, err := c.AddDashboardTags(ctx, dashboardId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAddDashboardTagsResp(rsp)
+}
+
 // ListDashboardWidgetsWithResponse request returning *ListDashboardWidgetsResp
 func (c *ClientWithResponses) ListDashboardWidgetsWithResponse(ctx context.Context, dashboardId DashboardIdPathParam, params *ListDashboardWidgetsParams, reqEditors ...RequestEditorFn) (*ListDashboardWidgetsResp, error) {
 	rsp, err := c.ListDashboardWidgets(ctx, dashboardId, params, reqEditors...)
@@ -51744,6 +52516,15 @@ func (c *ClientWithResponses) UpdateOrganizationWithResponse(ctx context.Context
 	return ParseUpdateOrganizationResp(rsp)
 }
 
+// ListOrganizationUsersWithResponse request returning *ListOrganizationUsersResp
+func (c *ClientWithResponses) ListOrganizationUsersWithResponse(ctx context.Context, orgId OrgIdPathParam, params *ListOrganizationUsersParams, reqEditors ...RequestEditorFn) (*ListOrganizationUsersResp, error) {
+	rsp, err := c.ListOrganizationUsers(ctx, orgId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListOrganizationUsersResp(rsp)
+}
+
 // AddOrganizationUserWithBodyWithResponse request with arbitrary body returning *AddOrganizationUserResp
 func (c *ClientWithResponses) AddOrganizationUserWithBodyWithResponse(ctx context.Context, orgId OrgIdPathParam, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AddOrganizationUserResp, error) {
 	rsp, err := c.AddOrganizationUserWithBody(ctx, orgId, contentType, body, reqEditors...)
@@ -52377,6 +53158,15 @@ func (c *ClientWithResponses) UpdateSpaceWithResponse(ctx context.Context, space
 		return nil, err
 	}
 	return ParseUpdateSpaceResp(rsp)
+}
+
+// ListSpaceUsersWithResponse request returning *ListSpaceUsersResp
+func (c *ClientWithResponses) ListSpaceUsersWithResponse(ctx context.Context, spaceId SpaceIdPathParam, params *ListSpaceUsersParams, reqEditors ...RequestEditorFn) (*ListSpaceUsersResp, error) {
+	rsp, err := c.ListSpaceUsers(ctx, spaceId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListSpaceUsersResp(rsp)
 }
 
 // AddSpaceUserWithBodyWithResponse request with arbitrary body returning *AddSpaceUserResp
@@ -55348,6 +56138,74 @@ func ParseListDashboardTagsResp(rsp *http.Response) (*ListDashboardTagsResp, err
 			return nil, err
 		}
 		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAddDashboardTagsResp parses an HTTP response from a AddDashboardTagsWithResponse call
+func ParseAddDashboardTagsResp(rsp *http.Response) (*AddDashboardTagsResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AddDashboardTagsResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListTagsResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest UnprocessableEntity
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON422 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest RateLimitExceeded
@@ -59339,6 +60197,67 @@ func ParseUpdateOrganizationResp(rsp *http.Response) (*UpdateOrganizationResp, e
 	return response, nil
 }
 
+// ParseListOrganizationUsersResp parses an HTTP response from a ListOrganizationUsersWithResponse call
+func ParseListOrganizationUsersResp(rsp *http.Response) (*ListOrganizationUsersResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListOrganizationUsersResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListOrganizationUsersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAddOrganizationUserResp parses an HTTP response from a AddOrganizationUserWithResponse call
 func ParseAddOrganizationUserResp(rsp *http.Response) (*AddOrganizationUserResp, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -59564,6 +60483,13 @@ func ParseCreateProjectResp(rsp *http.Response) (*CreateProjectResp, error) {
 		}
 		response.ApplicationproblemJSON403 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest Conflict
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -59678,6 +60604,13 @@ func ParseGetProjectResp(rsp *http.Response) (*GetProjectResp, error) {
 			return nil, err
 		}
 		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
@@ -61265,6 +62198,13 @@ func ParseUpdateRoleBindingResp(rsp *http.Response) (*UpdateRoleBindingResp, err
 		}
 		response.ApplicationproblemJSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest NotFound
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -62535,6 +63475,67 @@ func ParseUpdateSpaceResp(rsp *http.Response) (*UpdateSpaceResp, error) {
 			return nil, err
 		}
 		response.ApplicationproblemJSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListSpaceUsersResp parses an HTTP response from a ListSpaceUsersWithResponse call
+func ParseListSpaceUsersResp(rsp *http.Response) (*ListSpaceUsersResp, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListSpaceUsersResp{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ListSpaceUsersResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFound
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest RateLimitExceeded

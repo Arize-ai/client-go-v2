@@ -6,7 +6,6 @@ Runnable examples for every subclient on `*arize.Client`. Each subdirectory is a
 
 ```
 examples/
-├── aiintegrations/       client.AIIntegrations.{List, Get, Create, Update, Delete}
 ├── alignment/            client.Alignment.{ListTasks, CreateTask, GetTask, CreateRun, ListRuns}
 ├── annotationconfigs/    client.AnnotationConfigs.{List, Get, CreateCategorical, CreateContinuous, CreateFreeform, Delete}
 ├── annotationqueues/     client.AnnotationQueues.{List, Get, Create, Update, Delete, ListRecords, AddRecords, DeleteRecords, Annotate, Assign}

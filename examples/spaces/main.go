@@ -33,6 +33,7 @@ func main() {
 	space := createSpace(ctx, client, spaceName, organization)
 	getSpace(ctx, client, space.Name)
 	updateSpace(ctx, client, space.Id, "example-space-renamed")
+	listSpaceUsers(ctx, client, space.Id)
 
 	// Membership management (these require a real user id).
 	if userID := os.Getenv("ARIZE_EXAMPLE_USER_ID"); userID != "" {
@@ -43,6 +44,23 @@ func main() {
 	}
 
 	deleteSpace(ctx, client, space.Id)
+}
+
+func listSpaceUsers(ctx context.Context, client *arize.Client, spaceID string) {
+	cursor := ""
+	for {
+		page, err := client.Spaces.ListUsers(ctx, spaces.ListUsersRequest{Space: spaceID, Cursor: cursor})
+		if err != nil {
+			log.Fatalf("list space users: %v", err)
+		}
+		for _, user := range page.Users {
+			fmt.Printf("  %s\t%s\n", user.Id, user.Name)
+		}
+		if !page.Pagination.HasMore || page.Pagination.NextCursor == nil {
+			return
+		}
+		cursor = *page.Pagination.NextCursor
+	}
 }
 
 func listSpaces(ctx context.Context, client *arize.Client) {

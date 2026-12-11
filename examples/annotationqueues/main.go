@@ -1,7 +1,7 @@
 // Package main demonstrates how to use the annotationqueues subclient of the
 // Arize Go SDK v2.
 //
-// Annotation queues are an Alpha feature; every call prints a one-time
+// Annotating and assigning records are Beta features and print a one-time
 // pre-release warning.
 //
 // Run with: ARIZE_API_KEY=<key> go run ./examples/annotationqueues

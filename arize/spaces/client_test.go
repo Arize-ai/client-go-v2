@@ -583,6 +583,185 @@ func TestSpaces(t *testing.T) {
 			},
 		},
 		{
+			name: "ListUsers",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				if r.Method != http.MethodGet {
+					t.Errorf("expected GET, got %s", r.Method)
+				}
+				if !strings.HasSuffix(r.URL.Path, "/"+spaceID("space-1")+"/users") {
+					t.Errorf("expected path ending in /<spaceID>/users, got %s", r.URL.Path)
+				}
+				if got := r.URL.Query().Get("limit"); got != "50" {
+					t.Errorf("limit query: want default 50, got %q", got)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(map[string]any{
+					"users": []map[string]any{
+						{
+							"id":         userID("user-1"),
+							"name":       "Alice Smith",
+							"email":      "alice@example.com",
+							"created_at": "2024-01-01T12:00:00Z",
+							"roles": []map[string]any{
+								{"type": "PREDEFINED", "name": "ADMIN", "resource_type": "SPACE"},
+								{"type": "PREDEFINED", "name": "ADMIN", "resource_type": "ACCOUNT"},
+								{"type": "CUSTOM", "id": "role-1", "name": "Reviewer", "resource_type": "SPACE"},
+							},
+							"user_type": "HUMAN",
+							"status":    "ACTIVE",
+						},
+					},
+					"pagination": map[string]any{"has_more": false},
+				})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Spaces.ListUsers(ctx, spaces.ListUsersRequest{Space: spaceID("space-1")})
+			},
+			check: func(t *testing.T, got any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				resp := got.(*spaces.ListSpaceUsers)
+				if len(resp.Users) != 1 {
+					t.Fatalf("expected 1 user, got %d", len(resp.Users))
+				}
+				u := resp.Users[0]
+				if u.Id != userID("user-1") {
+					t.Errorf("id: want %q, got %q", userID("user-1"), u.Id)
+				}
+				if u.Name != "Alice Smith" {
+					t.Errorf("name: want %q, got %q", "Alice Smith", u.Name)
+				}
+				if string(u.Email) != "alice@example.com" {
+					t.Errorf("email: want %q, got %q", "alice@example.com", u.Email)
+				}
+				if u.UserType != spaces.UserTypeHuman {
+					t.Errorf("user_type: want %q, got %q", spaces.UserTypeHuman, u.UserType)
+				}
+				if len(u.Roles) != 3 {
+					t.Fatalf("expected 3 roles, got %d", len(u.Roles))
+				}
+				v0, err := u.Roles[0].ValueByDiscriminator()
+				if err != nil {
+					t.Fatalf("decode role 0: %v", err)
+				}
+				pre, ok := v0.(spaces.PredefinedRoleLineageEntry)
+				if !ok {
+					t.Fatalf("role 0: want PredefinedRoleLineageEntry, got %T", v0)
+				}
+				if pre.Name != spaces.PredefinedRoleLineageEntryNameAdmin {
+					t.Errorf("role name: want ADMIN, got %s", pre.Name)
+				}
+				if pre.ResourceType != spaces.RoleResourceTypeSpace {
+					t.Errorf("resource_type: want space, got %s", pre.ResourceType)
+				}
+				v1, err := u.Roles[1].ValueByDiscriminator()
+				if err != nil {
+					t.Fatalf("decode role 1: %v", err)
+				}
+				accountRole, ok := v1.(spaces.PredefinedRoleLineageEntry)
+				if !ok || accountRole.Name != spaces.PredefinedRoleLineageEntryNameAdmin || accountRole.ResourceType != spaces.RoleResourceTypeAccount {
+					t.Fatalf("unexpected inherited account role: %+v", v1)
+				}
+				v2, err := u.Roles[2].ValueByDiscriminator()
+				if err != nil {
+					t.Fatalf("decode role 2: %v", err)
+				}
+				custom, ok := v2.(spaces.CustomRoleLineageEntry)
+				if !ok {
+					t.Fatalf("role 2: want CustomRoleLineageEntry, got %T", v2)
+				}
+				if custom.Id != "role-1" || custom.Name != "Reviewer" || custom.ResourceType != spaces.RoleResourceTypeSpace {
+					t.Errorf("unexpected custom role: %+v", custom)
+				}
+				if resp.Pagination.HasMore {
+					t.Errorf("expected has_more false")
+				}
+			},
+		},
+		{
+			name: "ListUsers_Pagination",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				if got := r.URL.Query().Get("limit"); got != "1" {
+					t.Errorf("limit query: want 1, got %q", got)
+				}
+				if got := r.URL.Query().Get("cursor"); got != "tok-abc" {
+					t.Errorf("cursor query: want tok-abc, got %q", got)
+				}
+				if got := r.URL.Query().Get("user_type"); got != "BOT" {
+					t.Errorf("user_type query: want BOT, got %q", got)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				json.NewEncoder(w).Encode(map[string]any{
+					"users":      []map[string]any{},
+					"pagination": map[string]any{"has_more": true, "next_cursor": "tok-def"},
+				})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Spaces.ListUsers(ctx, spaces.ListUsersRequest{
+					Space:    spaceID("space-1"),
+					Limit:    1,
+					Cursor:   "tok-abc",
+					UserType: spaces.UserTypeBot,
+				})
+			},
+			check: func(t *testing.T, got any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+				resp := got.(*spaces.ListSpaceUsers)
+				if !resp.Pagination.HasMore || resp.Pagination.NextCursor == nil || *resp.Pagination.NextCursor != "tok-def" {
+					t.Errorf("pagination: want has_more with next_cursor tok-def, got %+v", resp.Pagination)
+				}
+			},
+		},
+		{
+			name: "ListUsers_ResolvesByName",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == "/v2/spaces":
+					json.NewEncoder(w).Encode(spaces.ListSpaces{
+						Spaces:     []spaces.Space{{Id: spaceID("space-1"), Name: "my-space", CreatedAt: time.Now()}},
+						Pagination: arize.PaginationMetadata{HasMore: false},
+					})
+				case r.Method == http.MethodGet && strings.HasSuffix(r.URL.Path, "/"+spaceID("space-1")+"/users"):
+					json.NewEncoder(w).Encode(map[string]any{
+						"users":      []map[string]any{},
+						"pagination": map[string]any{"has_more": false},
+					})
+				default:
+					t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+					w.WriteHeader(http.StatusInternalServerError)
+				}
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Spaces.ListUsers(ctx, spaces.ListUsersRequest{Space: "my-space"})
+			},
+			check: func(t *testing.T, got any, err error) {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+			},
+		},
+		{
+			name: "ListUsers_NotFound",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(404)
+				json.NewEncoder(w).Encode(map[string]any{"title": "not found", "status": 404})
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Spaces.ListUsers(ctx, spaces.ListUsersRequest{Space: spaceID("missing")})
+			},
+			check: func(t *testing.T, got any, err error) {
+				var nfe *arize.NotFoundError
+				if !errors.As(err, &nfe) {
+					t.Errorf("expected *NotFoundError, got %T: %v", err, err)
+				}
+			},
+		},
+		{
 			name: "AddUser_Predefined",
 			handler: func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != http.MethodPost {
