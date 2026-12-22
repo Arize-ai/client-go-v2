@@ -2,6 +2,9 @@ package spans
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"time"
 
 	"github.com/Arize-ai/client-go-v2/arize/internal/apierrors"
 	"github.com/Arize-ai/client-go-v2/arize/internal/generated"
@@ -62,32 +65,81 @@ func (c *Client) List(
 	return resp.JSON200, nil
 }
 
-// Delete removes spans by their IDs. The response always includes Completed
-// (whether a retry is needed), DeletedSpanIds (confirmed deleted), and
-// NotDeletedSpanIds (IDs not deleted — either not found within the supported
-// lookback window, or not reached when Completed is false).
+// ErrNoSpanIDs is returned by DeleteByIDs when SpanIDs is empty.
+var ErrNoSpanIDs = errors.New("spans: SpanIDs is required")
+
+// ErrInvalidDeleteDays is returned by DeleteByTimeRange when Start and End
+// can't be sent as a whole-day delete.
+var ErrInvalidDeleteDays = errors.New("spans: invalid whole-day delete")
+
+// DeleteByIDs permanently deletes spans by ID. It cannot be undone.
 //
-// When Completed is false, the operation could not fully complete. The caller
-// should retry the original full request. The delete operation is idempotent,
-// so re-submitting already-deleted IDs is safe.
+// Spans from the last 30 days are deleted during the call. Older spans are
+// queued, and a daily background run deletes them; retrying queued IDs does
+// not speed this up. When Completed is true, each requested ID is in exactly
+// one of DeletedSpanIds, QueuedForDeletionSpanIds or NotDeletedSpanIds (not
+// found). When Completed is false, some spans may already be deleted: retry,
+// or send fewer IDs per request. Deletes are idempotent.
 //
 // req.Project accepts a name or ID; req.Space is required when req.Project is
 // a name.
-func (c *Client) Delete(
+func (c *Client) DeleteByIDs(
 	ctx context.Context,
-	req DeleteRequest,
+	req DeleteByIDsRequest,
 ) (*DeleteSpans, error) {
-	prerelease.Warn("spans.delete", prerelease.Beta)
+	prerelease.Warn("spans.delete_by_ids", prerelease.Beta)
+	if len(req.SpanIDs) == 0 {
+		return nil, ErrNoSpanIDs
+	}
 	projectID, err := resolve.FindProjectID(ctx, c.gen, req.Project, req.Space)
 	if err != nil {
 		return nil, err
 	}
-	body := generated.DeleteSpansRequest{
+	var body generated.DeleteSpansRequest
+	if err := body.FromDeleteSpansByIdsRequest(generated.DeleteSpansByIdsRequest{
 		ProjectId: projectID,
 		SpanIds:   req.SpanIDs,
-		StartTime: optfields.PtrIfSet(req.Start),
-		EndTime:   optfields.PtrIfSet(req.End),
+	}); err != nil {
+		return nil, err
 	}
+	return c.deleteSpans(ctx, body)
+}
+
+// DeleteByTimeRange permanently deletes every span Arize received for the
+// project in whole UTC days, from Start up to End. It cannot be undone.
+//
+// Days are counted by when Arize received each span, not when it started, and
+// spans received after the delete are kept. The range cannot include the last
+// 7 days. The response has Completed true, empty DeletedSpanIds and
+// NotDeletedSpanIds, a nil QueuedForDeletionSpanIds, and one DeletedIntervals
+// entry for the range.
+//
+// req.Project accepts a name or ID; req.Space is required when req.Project is
+// a name.
+func (c *Client) DeleteByTimeRange(
+	ctx context.Context,
+	req DeleteByTimeRangeRequest,
+) (*DeleteSpans, error) {
+	prerelease.Warn("spans.delete_by_time_range", prerelease.Beta)
+	if err := validateDeleteDays(req.Start, req.End); err != nil {
+		return nil, err
+	}
+	projectID, err := resolve.FindProjectID(ctx, c.gen, req.Project, req.Space)
+	if err != nil {
+		return nil, err
+	}
+	var body generated.DeleteSpansRequest
+	if err := body.FromDeleteSpansByTimeRangeRequest(generated.DeleteSpansByTimeRangeRequest{
+		ProjectId: projectID,
+		StartTime: req.Start.UTC(),
+		EndTime:   req.End.UTC(),
+	}); err != nil {
+		return nil, err
+	}
+	return c.deleteSpans(ctx, body)
+}
+
+func (c *Client) deleteSpans(ctx context.Context, body generated.DeleteSpansRequest) (*DeleteSpans, error) {
 	resp, err := c.gen.DeleteSpansWithResponse(ctx, body)
 	if err != nil {
 		return nil, err
@@ -96,6 +148,27 @@ func (c *Client) Delete(
 		return nil, err
 	}
 	return resp.JSON200, nil
+}
+
+func validateDeleteDays(start, end time.Time) error {
+	if start.IsZero() || end.IsZero() {
+		return fmt.Errorf("%w: Start and End are both required", ErrInvalidDeleteDays)
+	}
+	if !isUTCMidnight(start) {
+		return fmt.Errorf("%w: Start must be exactly 00:00 UTC", ErrInvalidDeleteDays)
+	}
+	if !isUTCMidnight(end) {
+		return fmt.Errorf("%w: End must be exactly 00:00 UTC", ErrInvalidDeleteDays)
+	}
+	if !start.Before(end) {
+		return fmt.Errorf("%w: Start must be before End", ErrInvalidDeleteDays)
+	}
+	return nil
+}
+
+func isUTCMidnight(t time.Time) bool {
+	u := t.UTC()
+	return u.Equal(time.Date(u.Year(), u.Month(), u.Day(), 0, 0, 0, 0, time.UTC))
 }
 
 // Annotate writes human annotations to a batch of records. Annotations are

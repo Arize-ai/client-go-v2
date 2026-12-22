@@ -46,9 +46,10 @@ type wireSpansList struct {
 	TruncateStringLength *int       `json:"truncate_string_length,omitempty"`
 }
 
-// wireDeleteSpans mirrors the JSON shape the API receives for spans.Delete
-// request bodies.
+// wireDeleteSpans mirrors the JSON shape the API receives for spans.DeleteByIDs
+// and spans.DeleteByTimeRange request bodies.
 type wireDeleteSpans struct {
+	DeleteBy  string     `json:"delete_by"`
 	ProjectId string     `json:"project_id"`
 	SpanIds   []string   `json:"span_ids"`
 	StartTime *time.Time `json:"start_time,omitempty"`
@@ -181,7 +182,7 @@ func TestSpans(t *testing.T) {
 			},
 		},
 		{
-			name: "Delete",
+			name: "DeleteByIDs",
 			handler: func(w http.ResponseWriter, r *http.Request) {
 				if r.Method != http.MethodDelete {
 					t.Errorf("expected DELETE, got %s", r.Method)
@@ -190,23 +191,30 @@ func TestSpans(t *testing.T) {
 				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 					t.Errorf("decode body: %v", err)
 				}
+				if body.DeleteBy != "SPAN_IDS" {
+					t.Errorf("body delete_by: want SPAN_IDS, got %q", body.DeleteBy)
+				}
 				if body.ProjectId != projectID("proj-1") {
 					t.Errorf("body project_id: want %q, got %q", projectID("proj-1"), body.ProjectId)
 				}
-				if len(body.SpanIds) != 1 || body.SpanIds[0] != "span-1" {
+				if len(body.SpanIds) != 2 || body.SpanIds[0] != "span-1" || body.SpanIds[1] != "span-old" {
 					t.Errorf("body span_ids: %v", body.SpanIds)
+				}
+				if body.StartTime != nil || body.EndTime != nil {
+					t.Errorf("body start_time/end_time: want unset, got %v/%v", body.StartTime, body.EndTime)
 				}
 				w.Header().Set("Content-Type", "application/json")
 				json.NewEncoder(w).Encode(spans.DeleteSpans{
-					Completed:         true,
-					DeletedSpanIds:    []string{"span-1"},
-					NotDeletedSpanIds: []string{},
+					Completed:                true,
+					DeletedSpanIds:           []string{"span-1"},
+					NotDeletedSpanIds:        []string{},
+					QueuedForDeletionSpanIds: &[]string{"span-old"},
 				})
 			},
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Spans.Delete(ctx, spans.DeleteRequest{
+				return c.Spans.DeleteByIDs(ctx, spans.DeleteByIDsRequest{
 					Project: projectID("proj-1"),
-					SpanIDs: []string{"span-1"},
+					SpanIDs: []string{"span-1", "span-old"},
 				})
 			},
 			check: func(t *testing.T, got any, err error) {
@@ -226,17 +234,29 @@ func TestSpans(t *testing.T) {
 				if len(result.NotDeletedSpanIds) != 0 {
 					t.Errorf("expected empty NotDeletedSpanIds, got %v", result.NotDeletedSpanIds)
 				}
+				if result.QueuedForDeletionSpanIds == nil || len(*result.QueuedForDeletionSpanIds) != 1 || (*result.QueuedForDeletionSpanIds)[0] != "span-old" {
+					t.Errorf("unexpected QueuedForDeletionSpanIds: %v", result.QueuedForDeletionSpanIds)
+				}
 			},
 		},
 		{
-			name: "Delete_WithTimeBounds",
+			name: "DeleteByTimeRange",
 			handler: func(w http.ResponseWriter, r *http.Request) {
 				var body wireDeleteSpans
 				if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 					t.Errorf("decode body: %v", err)
 				}
-				wantStart := time.Date(2024, 6, 1, 0, 0, 0, 0, time.UTC)
-				wantEnd := time.Date(2024, 6, 2, 0, 0, 0, 0, time.UTC)
+				if body.DeleteBy != "TIME_RANGE" {
+					t.Errorf("body delete_by: want TIME_RANGE, got %q", body.DeleteBy)
+				}
+				if body.ProjectId != projectID("proj-1") {
+					t.Errorf("body project_id: want %q, got %q", projectID("proj-1"), body.ProjectId)
+				}
+				if body.SpanIds != nil {
+					t.Errorf("body span_ids: want unset, got %v", body.SpanIds)
+				}
+				wantStart := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+				wantEnd := time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC)
 				if body.StartTime == nil || !body.StartTime.Equal(wantStart) {
 					t.Errorf("body start_time: want %v, got %v", wantStart, body.StartTime)
 				}
@@ -246,16 +266,17 @@ func TestSpans(t *testing.T) {
 				w.Header().Set("Content-Type", "application/json")
 				json.NewEncoder(w).Encode(spans.DeleteSpans{
 					Completed:         true,
-					DeletedSpanIds:    []string{"span-1"},
+					DeletedSpanIds:    []string{},
 					NotDeletedSpanIds: []string{},
+					DeletedIntervals:  &[]spans.DeletedSpanInterval{{StartTime: wantStart, EndTime: wantEnd}},
 				})
 			},
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Spans.Delete(ctx, spans.DeleteRequest{
+				est := time.FixedZone("EST", -5*60*60)
+				return c.Spans.DeleteByTimeRange(ctx, spans.DeleteByTimeRangeRequest{
 					Project: projectID("proj-1"),
-					SpanIDs: []string{"span-1"},
-					Start:   time.Date(2024, 6, 1, 0, 0, 0, 0, time.UTC),
-					End:     time.Date(2024, 6, 2, 0, 0, 0, 0, time.UTC),
+					Start:   time.Date(2025, 12, 31, 19, 0, 0, 0, est),
+					End:     time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC),
 				})
 			},
 			check: func(t *testing.T, got any, err error) {
@@ -266,13 +287,32 @@ func TestSpans(t *testing.T) {
 				if !ok || result == nil {
 					t.Fatalf("expected *DeleteSpans, got %T", got)
 				}
-				if !result.Completed {
-					t.Errorf("expected Completed=true, got false")
+				if result.DeletedIntervals == nil || len(*result.DeletedIntervals) != 1 {
+					t.Fatalf("unexpected DeletedIntervals: %v", result.DeletedIntervals)
+				}
+				if result.QueuedForDeletionSpanIds != nil {
+					t.Errorf("QueuedForDeletionSpanIds: want nil, got %v", *result.QueuedForDeletionSpanIds)
 				}
 			},
 		},
 		{
-			name: "Delete_Incomplete",
+			name: "DeleteByIDs_NoSpanIDs",
+			handler: func(w http.ResponseWriter, r *http.Request) {
+				t.Errorf("expected no request, got %s %s", r.Method, r.URL.Path)
+			},
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Spans.DeleteByIDs(ctx, spans.DeleteByIDsRequest{
+					Project: projectID("proj-1"),
+				})
+			},
+			check: func(t *testing.T, got any, err error) {
+				if !errors.Is(err, spans.ErrNoSpanIDs) {
+					t.Errorf("expected ErrNoSpanIDs, got %v", err)
+				}
+			},
+		},
+		{
+			name: "DeleteByIDs_Incomplete",
 			handler: func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				json.NewEncoder(w).Encode(spans.DeleteSpans{
@@ -282,7 +322,7 @@ func TestSpans(t *testing.T) {
 				})
 			},
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Spans.Delete(ctx, spans.DeleteRequest{
+				return c.Spans.DeleteByIDs(ctx, spans.DeleteByIDsRequest{
 					Project: projectID("proj-1"),
 					SpanIDs: []string{"span-1", "span-2"},
 				})
@@ -307,14 +347,14 @@ func TestSpans(t *testing.T) {
 			},
 		},
 		{
-			name: "Delete_NotFound",
+			name: "DeleteByIDs_NotFound",
 			handler: func(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Content-Type", "application/json")
 				w.WriteHeader(404)
 				json.NewEncoder(w).Encode(map[string]any{"title": "not found", "status": 404})
 			},
 			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
-				return c.Spans.Delete(ctx, spans.DeleteRequest{
+				return c.Spans.DeleteByIDs(ctx, spans.DeleteByIDsRequest{
 					Project: projectID("nonexistent"),
 					SpanIDs: []string{"span-1"},
 				})
@@ -472,6 +512,36 @@ func TestSpans(t *testing.T) {
 			_, client := newTestServer(t, tt.handler)
 			got, err := tt.invoke(context.Background(), client)
 			tt.check(t, got, err)
+		})
+	}
+}
+
+func TestDeleteByTimeRangeInvalidDays(t *testing.T) {
+	jan1 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	jan8 := time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC)
+	tests := []struct {
+		name string
+		req  spans.DeleteByTimeRangeRequest
+	}{
+		{name: "MissingEnd", req: spans.DeleteByTimeRangeRequest{Start: jan1}},
+		{name: "MissingStart", req: spans.DeleteByTimeRangeRequest{End: jan8}},
+		{name: "MissingBoth", req: spans.DeleteByTimeRangeRequest{}},
+		{name: "StartNotMidnight", req: spans.DeleteByTimeRangeRequest{Start: jan1.Add(time.Hour), End: jan8}},
+		{name: "StartOneNanosecondPastMidnight", req: spans.DeleteByTimeRangeRequest{Start: jan1.Add(time.Nanosecond), End: jan8}},
+		{name: "EndNotMidnightUTC", req: spans.DeleteByTimeRangeRequest{Start: jan1, End: time.Date(2026, 1, 8, 0, 0, 0, 0, time.FixedZone("EST", -5*60*60))}},
+		{name: "StartEqualsEnd", req: spans.DeleteByTimeRangeRequest{Start: jan1, End: jan1}},
+		{name: "StartAfterEnd", req: spans.DeleteByTimeRangeRequest{Start: jan8, End: jan1}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				t.Errorf("expected no request, got %s %s", r.Method, r.URL.Path)
+			})
+			tt.req.Project = projectID("proj-1")
+			_, err := client.Spans.DeleteByTimeRange(context.Background(), tt.req)
+			if !errors.Is(err, spans.ErrInvalidDeleteDays) {
+				t.Errorf("expected ErrInvalidDeleteDays, got %v", err)
+			}
 		})
 	}
 }

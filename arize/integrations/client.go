@@ -6,17 +6,16 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/Arize-ai/client-go-v2/arize/internal/apierrors"
 	"github.com/Arize-ai/client-go-v2/arize/internal/generated"
 	"github.com/Arize-ai/client-go-v2/arize/internal/optfields"
-	"github.com/Arize-ai/client-go-v2/arize/internal/prerelease"
 	"github.com/Arize-ai/client-go-v2/arize/internal/resolve"
 )
 
-// Client provides access to the Arize Integrations API (/v2/integrations),
-// covering both LLM (model-provider) and agent (customer-hosted endpoint)
-// integrations.
+// Client provides access to LLM, agent, and evaluator integrations.
 type Client struct {
 	gen *generated.ClientWithResponses
 }
@@ -26,12 +25,9 @@ func New(gen *generated.ClientWithResponses) *Client {
 	return &Client{gen: gen}
 }
 
-// List returns a paginated list of integrations. req.Type is an optional
-// filter: when set, only integrations of that type are returned; when
-// omitted, the list spans every type, each item carrying its `type`
-// discriminator. Defaults to a page size of 50.
+// List returns a paginated list of integrations. An omitted type lists LLM
+// and agent integrations. Set Type to IntegrationTypeEvaluator to list evaluators.
 func (c *Client) List(ctx context.Context, req ListRequest) (*ListIntegrations, error) {
-	prerelease.Warn("integrations.list", prerelease.Beta)
 	params := &generated.ListIntegrationsParams{
 		Type:     optfields.PtrIfSet(req.Type),
 		Provider: optfields.PtrIfSet(req.Provider),
@@ -55,7 +51,6 @@ func (c *Client) List(ctx context.Context, req ListRequest) (*ListIntegrations, 
 // name without a type, like an unresolvable name, returns
 // arize.ResourceNotFoundError.
 func (c *Client) Get(ctx context.Context, req GetRequest) (*Integration, error) {
-	prerelease.Warn("integrations.get", prerelease.Beta)
 	id, err := resolve.FindIntegrationID(ctx, c.gen, req.Integration, req.Space, req.Type)
 	if err != nil {
 		return nil, err
@@ -70,9 +65,39 @@ func (c *Client) Get(ctx context.Context, req GetRequest) (*Integration, error) 
 	return resp.JSON200, nil
 }
 
+// Test sends a model request using the saved LLM integration's configuration.
+// The model must contain 1–256 characters after trimming whitespace.
+// A provider failure returns a result with Success false and an ErrorMessage.
+func (c *Client) Test(ctx context.Context, req TestRequest) (*TriggerIntegrationTest, error) {
+	model := strings.TrimFunc(req.Model, func(r rune) bool {
+		return unicode.IsSpace(r) || r == '\uFEFF'
+	})
+	if model == "" || utf8.RuneCountInString(model) > 256 {
+		return nil, ErrInvalidTestModel
+	}
+	spaceID, err := resolve.FindSpaceID(ctx, c.gen, req.Space)
+	if err != nil {
+		return nil, err
+	}
+	integrationID, err := resolve.FindIntegrationID(ctx, c.gen, req.Integration, spaceID, IntegrationTypeLLM)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := c.gen.TestIntegrationWithResponse(ctx, integrationID, generated.TestIntegrationJSONRequestBody{
+		SpaceId: spaceID,
+		Model:   model,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if err := apierrors.CheckResponse(resp.HTTPResponse, resp.Body); err != nil {
+		return nil, err
+	}
+	return resp.JSON200, nil
+}
+
 // CreateAgent creates a new agent (type=AGENT) integration and returns it.
 func (c *Client) CreateAgent(ctx context.Context, req CreateAgentRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_agent", prerelease.Beta)
 
 	cfg := generated.CreateAgentConfig{
 		Endpoint:    req.Endpoint,
@@ -104,6 +129,32 @@ func (c *Client) CreateAgent(ctx context.Context, req CreateAgentRequest) (*Inte
 	return c.create(ctx, body)
 }
 
+// CreateEvaluator creates a remote evaluator integration. Requires an Enterprise account.
+func (c *Client) CreateEvaluator(ctx context.Context, req CreateEvaluatorRequest) (*Integration, error) {
+	if req.InputSchema == nil {
+		return nil, ErrNilInputSchema
+	}
+	evaluator := generated.CreateEvaluatorIntegrationRequest{
+		Type:        generated.CreateEvaluatorIntegrationRequestTypeEVALUATOR,
+		Name:        req.Name,
+		Description: optfields.PtrIfSet(req.Description),
+		Config: generated.CreateEvaluatorIntegrationConfigInput{
+			Endpoint:    req.Endpoint,
+			InputSchema: req.InputSchema,
+			Headers:     optfields.PtrMapIfSet(req.Headers),
+		},
+	}
+	if req.Scopings != nil {
+		scopings := scopingRequests(req.Scopings)
+		evaluator.Scopings = &scopings
+	}
+	var body generated.CreateIntegrationJSONRequestBody
+	if err := body.FromCreateEvaluatorIntegrationRequest(evaluator); err != nil {
+		return nil, fmt.Errorf("integrations: build evaluator create body: %w", err)
+	}
+	return c.create(ctx, body)
+}
+
 func (c *Client) createLLM(ctx context.Context, name string, scopings []IntegrationScoping, config generated.CreateLlmConfig) (*Integration, error) {
 	llm := generated.CreateLlmIntegrationRequest{
 		Type:   generated.CreateLlmIntegrationRequestTypeLLM,
@@ -124,7 +175,6 @@ func (c *Client) createLLM(ctx context.Context, name string, scopings []Integrat
 
 // CreateOpenAI creates an OpenAI integration.
 func (c *Client) CreateOpenAI(ctx context.Context, req CreateOpenAIRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_openai", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderOpenAI, &req.APIKey, nil, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -144,7 +194,6 @@ func (c *Client) CreateOpenAI(ctx context.Context, req CreateOpenAIRequest) (*In
 
 // CreateAzureOpenAI creates an Azure OpenAI integration.
 func (c *Client) CreateAzureOpenAI(ctx context.Context, req CreateAzureOpenAIRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_azure_openai", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderAzureOpenAI, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -172,7 +221,6 @@ func (c *Client) CreateAzureOpenAI(ctx context.Context, req CreateAzureOpenAIReq
 
 // CreateAnthropic creates an Anthropic integration.
 func (c *Client) CreateAnthropic(ctx context.Context, req CreateAnthropicRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_anthropic", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderAnthropic, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -193,7 +241,6 @@ func (c *Client) CreateAnthropic(ctx context.Context, req CreateAnthropicRequest
 
 // CreateGemini creates a Gemini integration.
 func (c *Client) CreateGemini(ctx context.Context, req CreateGeminiRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_gemini", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderGemini, &req.APIKey, nil, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -213,7 +260,6 @@ func (c *Client) CreateGemini(ctx context.Context, req CreateGeminiRequest) (*In
 
 // CreateAWSBedrock creates an AWS Bedrock integration.
 func (c *Client) CreateAWSBedrock(ctx context.Context, req CreateAWSBedrockRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_aws_bedrock", prerelease.Beta)
 	auth, err := buildCreateBedrockAuth(req.Auth, ErrBlankCreateField)
 	if err != nil {
 		return nil, err
@@ -235,7 +281,6 @@ func (c *Client) CreateAWSBedrock(ctx context.Context, req CreateAWSBedrockReque
 
 // CreateCustom creates a custom OpenAI-compatible integration.
 func (c *Client) CreateCustom(ctx context.Context, req CreateCustomRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_custom", prerelease.Beta)
 	var auth *generated.CreateCustomAuth
 	if reqAuth := optfields.PtrIfSet(req.Auth); reqAuth != nil {
 		if req.APIKey != "" {
@@ -276,7 +321,6 @@ func (c *Client) CreateCustom(ctx context.Context, req CreateCustomRequest) (*In
 
 // CreateVertexAI creates a Vertex AI integration.
 func (c *Client) CreateVertexAI(ctx context.Context, req CreateVertexAIRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_vertex_ai", prerelease.Beta)
 	if err := validateVertexAIFields(&req.ProjectID, &req.Location, &req.ProjectAccessLabel, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -293,7 +337,6 @@ func (c *Client) CreateVertexAI(ctx context.Context, req CreateVertexAIRequest) 
 
 // CreateNvidiaNIM creates an NVIDIA NIM integration.
 func (c *Client) CreateNvidiaNIM(ctx context.Context, req CreateNvidiaNIMRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_nvidia_nim", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderNvidiaNIM, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -321,7 +364,6 @@ func (c *Client) CreateNvidiaNIM(ctx context.Context, req CreateNvidiaNIMRequest
 
 // CreateLiteLLM creates a LiteLLM integration.
 func (c *Client) CreateLiteLLM(ctx context.Context, req CreateLiteLLMRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_litellm", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderLiteLLM, &req.APIKey, &req.BaseURL, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -344,7 +386,6 @@ func (c *Client) CreateLiteLLM(ctx context.Context, req CreateLiteLLMRequest) (*
 
 // CreateFireworks creates a Fireworks integration.
 func (c *Client) CreateFireworks(ctx context.Context, req CreateFireworksRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_fireworks", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderFireworks, &req.APIKey, nil, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -370,7 +411,6 @@ func (c *Client) CreateFireworks(ctx context.Context, req CreateFireworksRequest
 
 // CreateTogetherAi creates a Together AI integration.
 func (c *Client) CreateTogetherAi(ctx context.Context, req CreateTogetherAiRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_together_ai", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderTogetherAi, &req.APIKey, nil, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -396,7 +436,6 @@ func (c *Client) CreateTogetherAi(ctx context.Context, req CreateTogetherAiReque
 
 // CreateDeepSeek creates a DeepSeek integration.
 func (c *Client) CreateDeepSeek(ctx context.Context, req CreateDeepSeekRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_deep_seek", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderDeepSeek, &req.APIKey, nil, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -422,7 +461,6 @@ func (c *Client) CreateDeepSeek(ctx context.Context, req CreateDeepSeekRequest) 
 
 // CreateTypeSafeAi creates a TypeSafe AI integration.
 func (c *Client) CreateTypeSafeAi(ctx context.Context, req CreateTypeSafeAiRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_type_safe_ai", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderTypeSafeAi, &req.APIKey, nil, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -437,7 +475,6 @@ func (c *Client) CreateTypeSafeAi(ctx context.Context, req CreateTypeSafeAiReque
 
 // CreatePerplexity creates a Perplexity integration.
 func (c *Client) CreatePerplexity(ctx context.Context, req CreatePerplexityRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_perplexity", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderPerplexity, &req.APIKey, nil, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -452,7 +489,6 @@ func (c *Client) CreatePerplexity(ctx context.Context, req CreatePerplexityReque
 
 // CreateCloudflare creates a Cloudflare integration.
 func (c *Client) CreateCloudflare(ctx context.Context, req CreateCloudflareRequest) (*Integration, error) {
-	prerelease.Warn("integrations.create_cloudflare", prerelease.Beta)
 	if err := validateLLMConfigStrings(LLMProviderCloudflare, &req.APIKey, nil, ErrBlankCreateField); err != nil {
 		return nil, err
 	}
@@ -607,57 +643,81 @@ func (c *Client) create(ctx context.Context, body generated.CreateIntegrationJSO
 // are set. Nullable fields (Description, Headers) are cleared on the server
 // when set to their empty value — see UpdateAgentRequest.
 func (c *Client) UpdateAgent(ctx context.Context, req UpdateAgentRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_agent", prerelease.Beta)
 
-	config := map[string]any{}
-	if req.Endpoint != nil {
-		config["endpoint"] = *req.Endpoint
-	}
-	if req.InputSchema != nil {
-		config["input_schema"] = *req.InputSchema
-	}
-	if req.Headers != nil {
-		if len(*req.Headers) == 0 {
-			config["headers"] = nil
-		} else {
-			config["headers"] = *req.Headers
-		}
+	config, err := endpointConfigPatch(req.Endpoint, req.InputSchema, req.Headers)
+	if err != nil {
+		return nil, err
 	}
 	if req.RequestPresets != nil {
 		config["request_presets"] = updateAgentPresets(*req.RequestPresets)
 	}
+	patch := endpointIntegrationPatch(req.Name, req.Description, req.Scopings, config)
+	return c.updateEndpointIntegration(ctx, IntegrationTypeAgent, req.Integration, req.Space, patch)
+}
 
-	if req.Name == nil && req.Description == nil && req.Scopings == nil && len(config) == 0 {
-		return nil, ErrNoUpdateFields
-	}
-	id, err := resolve.FindIntegrationID(ctx, c.gen, req.Integration, req.Space, IntegrationTypeAgent)
+// UpdateEvaluator updates a remote evaluator integration by name or ID. Requires an Enterprise account.
+// It returns ErrNoUpdateFields if no patch fields are set.
+func (c *Client) UpdateEvaluator(ctx context.Context, req UpdateEvaluatorRequest) (*Integration, error) {
+	config, err := endpointConfigPatch(req.Endpoint, req.InputSchema, req.Headers)
 	if err != nil {
 		return nil, err
 	}
+	patch := endpointIntegrationPatch(req.Name, req.Description, req.Scopings, config)
+	return c.updateEndpointIntegration(ctx, IntegrationTypeEvaluator, req.Integration, req.Space, patch)
+}
 
-	body := map[string]any{"type": string(IntegrationTypeAgent)}
-	if req.Name != nil {
-		body["name"] = *req.Name
+func endpointConfigPatch(endpoint *string, schema *map[string]any, headers *map[string]string) (map[string]any, error) {
+	config := map[string]any{}
+	if endpoint != nil {
+		config["endpoint"] = *endpoint
 	}
-	if req.Description != nil {
-		if *req.Description == "" {
-			body["description"] = nil
+	if schema != nil {
+		if *schema == nil {
+			return nil, ErrNilInputSchema
+		}
+		config["input_schema"] = *schema
+	}
+	if headers != nil {
+		if len(*headers) == 0 {
+			config["headers"] = nil
 		} else {
-			body["description"] = *req.Description
+			config["headers"] = *headers
 		}
 	}
-	if req.Scopings != nil {
-		body["scopings"] = *req.Scopings
+	return config, nil
+}
+
+func endpointIntegrationPatch(name, description *string, scopings *[]IntegrationScoping, config map[string]any) map[string]any {
+	patch := map[string]any{}
+	if name != nil {
+		patch["name"] = *name
+	}
+	if description != nil {
+		patch["description"] = optfields.PtrIfSet(*description)
+	}
+	if scopings != nil {
+		patch["scopings"] = scopingRequests(*scopings)
 	}
 	if len(config) > 0 {
-		body["config"] = config
+		patch["config"] = config
 	}
-	return c.update(ctx, id, body)
+	return patch
+}
+
+func (c *Client) updateEndpointIntegration(ctx context.Context, typ IntegrationType, integration, space string, patch map[string]any) (*Integration, error) {
+	if len(patch) == 0 {
+		return nil, ErrNoUpdateFields
+	}
+	id, err := resolve.FindIntegrationID(ctx, c.gen, integration, space, typ)
+	if err != nil {
+		return nil, err
+	}
+	patch["type"] = typ
+	return c.update(ctx, id, patch)
 }
 
 // UpdateOpenAI updates an OpenAI integration by name or ID.
 func (c *Client) UpdateOpenAI(ctx context.Context, req UpdateOpenAIRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_openai", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderOpenAI, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
@@ -666,7 +726,6 @@ func (c *Client) UpdateOpenAI(ctx context.Context, req UpdateOpenAIRequest) (*In
 
 // UpdateAzureOpenAI updates an Azure OpenAI integration by name or ID.
 func (c *Client) UpdateAzureOpenAI(ctx context.Context, req UpdateAzureOpenAIRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_azure_openai", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderAzureOpenAI, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.BaseURL = req.BaseURL
@@ -679,7 +738,6 @@ func (c *Client) UpdateAzureOpenAI(ctx context.Context, req UpdateAzureOpenAIReq
 
 // UpdateAnthropic updates an Anthropic integration by name or ID.
 func (c *Client) UpdateAnthropic(ctx context.Context, req UpdateAnthropicRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_anthropic", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderAnthropic, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.BaseURL = req.BaseURL
@@ -689,7 +747,6 @@ func (c *Client) UpdateAnthropic(ctx context.Context, req UpdateAnthropicRequest
 
 // UpdateGemini updates a Gemini integration by name or ID.
 func (c *Client) UpdateGemini(ctx context.Context, req UpdateGeminiRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_gemini", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderGemini, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.FunctionCallingEnabled = req.FunctionCallingEnabled
@@ -698,7 +755,6 @@ func (c *Client) UpdateGemini(ctx context.Context, req UpdateGeminiRequest) (*In
 
 // UpdateAWSBedrock updates an AWS Bedrock integration by name or ID.
 func (c *Client) UpdateAWSBedrock(ctx context.Context, req UpdateAWSBedrockRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_aws_bedrock", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderAWSBedrock, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.Auth = req.Auth
 	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
@@ -708,7 +764,6 @@ func (c *Client) UpdateAWSBedrock(ctx context.Context, req UpdateAWSBedrockReque
 
 // UpdateCustom updates a custom OpenAI-compatible integration by name or ID.
 func (c *Client) UpdateCustom(ctx context.Context, req UpdateCustomRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_custom", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderCustom, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.customAuth = req.Auth
@@ -724,7 +779,6 @@ func (c *Client) UpdateCustom(ctx context.Context, req UpdateCustomRequest) (*In
 
 // UpdateVertexAI updates a Vertex AI integration by name or ID.
 func (c *Client) UpdateVertexAI(ctx context.Context, req UpdateVertexAIRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_vertex_ai", prerelease.Beta)
 	if err := validateVertexAIFields(req.ProjectID, req.Location, req.ProjectAccessLabel, ErrBlankUpdateField); err != nil {
 		return nil, err
 	}
@@ -737,7 +791,6 @@ func (c *Client) UpdateVertexAI(ctx context.Context, req UpdateVertexAIRequest) 
 
 // UpdateNvidiaNIM updates an NVIDIA NIM integration by name or ID.
 func (c *Client) UpdateNvidiaNIM(ctx context.Context, req UpdateNvidiaNIMRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_nvidia_nim", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderNvidiaNIM, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.BaseURL = req.BaseURL
@@ -750,7 +803,6 @@ func (c *Client) UpdateNvidiaNIM(ctx context.Context, req UpdateNvidiaNIMRequest
 
 // UpdateLiteLLM updates a LiteLLM integration by name or ID.
 func (c *Client) UpdateLiteLLM(ctx context.Context, req UpdateLiteLLMRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_litellm", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderLiteLLM, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.BaseURL = req.BaseURL
@@ -762,7 +814,6 @@ func (c *Client) UpdateLiteLLM(ctx context.Context, req UpdateLiteLLMRequest) (*
 
 // UpdateFireworks updates a Fireworks integration by name or ID.
 func (c *Client) UpdateFireworks(ctx context.Context, req UpdateFireworksRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_fireworks", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderFireworks, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
@@ -773,7 +824,6 @@ func (c *Client) UpdateFireworks(ctx context.Context, req UpdateFireworksRequest
 
 // UpdateTogetherAi updates a Together AI integration by name or ID.
 func (c *Client) UpdateTogetherAi(ctx context.Context, req UpdateTogetherAiRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_together_ai", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderTogetherAi, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
@@ -784,7 +834,6 @@ func (c *Client) UpdateTogetherAi(ctx context.Context, req UpdateTogetherAiReque
 
 // UpdateDeepSeek updates a DeepSeek integration by name or ID.
 func (c *Client) UpdateDeepSeek(ctx context.Context, req UpdateDeepSeekRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_deep_seek", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderDeepSeek, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	patch.IsDefaultModelsEnabled = req.IsDefaultModelsEnabled
@@ -795,7 +844,6 @@ func (c *Client) UpdateDeepSeek(ctx context.Context, req UpdateDeepSeekRequest) 
 
 // UpdateTypeSafeAi updates a TypeSafe AI integration by name or ID.
 func (c *Client) UpdateTypeSafeAi(ctx context.Context, req UpdateTypeSafeAiRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_type_safe_ai", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderTypeSafeAi, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	return c.updateLLM(ctx, patch)
@@ -803,7 +851,6 @@ func (c *Client) UpdateTypeSafeAi(ctx context.Context, req UpdateTypeSafeAiReque
 
 // UpdatePerplexity updates a Perplexity integration by name or ID.
 func (c *Client) UpdatePerplexity(ctx context.Context, req UpdatePerplexityRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_perplexity", prerelease.Beta)
 	patch := newProviderUpdate(LLMProviderPerplexity, req.Integration, req.Space, req.Name, req.Scopings)
 	patch.APIKey = req.APIKey
 	return c.updateLLM(ctx, patch)
@@ -811,7 +858,6 @@ func (c *Client) UpdatePerplexity(ctx context.Context, req UpdatePerplexityReque
 
 // UpdateCloudflare updates a Cloudflare integration by name or ID.
 func (c *Client) UpdateCloudflare(ctx context.Context, req UpdateCloudflareRequest) (*Integration, error) {
-	prerelease.Warn("integrations.update_cloudflare", prerelease.Beta)
 	if err := validateNonBlankLLMField("account_id", req.AccountID, true, ErrBlankUpdateField); err != nil {
 		return nil, err
 	}
@@ -1035,7 +1081,6 @@ func (c *Client) update(ctx context.Context, id string, body map[string]any) (*I
 // is a name, req.Type is required; a name without a type, like an
 // unresolvable name, returns arize.ResourceNotFoundError.
 func (c *Client) Delete(ctx context.Context, req DeleteRequest) error {
-	prerelease.Warn("integrations.delete", prerelease.Beta)
 	id, err := resolve.FindIntegrationID(ctx, c.gen, req.Integration, req.Space, req.Type)
 	if err != nil {
 		return err

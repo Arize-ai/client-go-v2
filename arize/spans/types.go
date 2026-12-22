@@ -19,6 +19,8 @@ type (
 	SpanContext = generated.SpanContext
 	// SpanEvent is a timestamped event attached to a span.
 	SpanEvent = generated.SpanEvent
+	// DeletedSpanInterval is the range of whole UTC days listed in DeleteSpans.DeletedIntervals.
+	DeletedSpanInterval = generated.DeletedSpanInterval
 	// Annotation is a human annotation on a span.
 	Annotation = generated.Annotation
 	// AnnotatorUser is a user assigned as an annotator, identified by ID and email.
@@ -106,8 +108,8 @@ type ListRequest struct {
 	Cursor string
 }
 
-// DeleteRequest is the request shape for Client.Delete.
-type DeleteRequest struct {
+// DeleteByIDsRequest is the request shape for Client.DeleteByIDs.
+type DeleteByIDsRequest struct {
 	// Project identifies the target project. Accepts either a project name or
 	// ID.
 	Project string
@@ -115,14 +117,25 @@ type DeleteRequest struct {
 	// name; ignored when Project is an ID.
 	Space string
 
-	// SpanIDs is the list of span IDs to delete (maximum 5000).
+	// SpanIDs is the required list of span IDs from the last two years to
+	// delete (maximum 5000).
 	SpanIDs []string
+}
 
-	// Start is the optional inclusive lower bound on span start time. When
-	// zero, the server searches the full 2-year lookback window.
+// DeleteByTimeRangeRequest is the request shape for Client.DeleteByTimeRange.
+type DeleteByTimeRangeRequest struct {
+	// Project identifies the target project. Accepts either a project name or
+	// ID.
+	Project string
+	// Space accepts either a space name or ID. Required when Project is a
+	// name; ignored when Project is an ID.
+	Space string
+
+	// Start is the required first UTC day to delete (inclusive), at exactly
+	// 00:00 UTC.
 	Start time.Time
-	// End is the optional exclusive upper bound on span start time. When zero,
-	// the server searches up to the current time.
+	// End is the required UTC day after the last day to delete (exclusive), at
+	// exactly 00:00 UTC and after Start.
 	End time.Time
 }
 

@@ -6,7 +6,6 @@ import (
 	"github.com/Arize-ai/client-go-v2/arize/internal/apierrors"
 	"github.com/Arize-ai/client-go-v2/arize/internal/generated"
 	"github.com/Arize-ai/client-go-v2/arize/internal/optfields"
-	"github.com/Arize-ai/client-go-v2/arize/internal/prerelease"
 	"github.com/Arize-ai/client-go-v2/arize/internal/resolve"
 )
 
@@ -27,7 +26,6 @@ func (c *Client) List(
 	ctx context.Context,
 	req ListRequest,
 ) (*ListProjects, error) {
-	prerelease.Warn("projects.list", prerelease.Beta)
 	params := generated.ListProjectsParams{
 		Name:        optfields.PtrIfSet(req.Name),
 		ProjectType: optfields.PtrIfSet(req.ProjectType),
@@ -51,7 +49,6 @@ func (c *Client) Get(
 	ctx context.Context,
 	req GetRequest,
 ) (*Project, error) {
-	prerelease.Warn("projects.get", prerelease.Beta)
 	id, err := resolve.FindProjectID(ctx, c.gen, req.Project, req.Space)
 	if err != nil {
 		return nil, err
@@ -71,7 +68,6 @@ func (c *Client) Create(
 	ctx context.Context,
 	req CreateRequest,
 ) (*Project, error) {
-	prerelease.Warn("projects.create", prerelease.Beta)
 	spaceID, err := resolve.FindSpaceID(ctx, c.gen, req.Space)
 	if err != nil {
 		return nil, err
@@ -96,7 +92,6 @@ func (c *Client) Delete(
 	ctx context.Context,
 	req DeleteRequest,
 ) error {
-	prerelease.Warn("projects.delete", prerelease.Beta)
 	id, err := resolve.FindProjectID(ctx, c.gen, req.Project, req.Space)
 	if err != nil {
 		return err
@@ -113,7 +108,6 @@ func (c *Client) Update(
 	ctx context.Context,
 	req UpdateRequest,
 ) (*Project, error) {
-	prerelease.Warn("projects.update", prerelease.Beta)
 	projectID, err := resolve.FindProjectID(ctx, c.gen, req.Project, req.Space)
 	if err != nil {
 		return nil, err

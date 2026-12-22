@@ -58,12 +58,12 @@ func listSpans(ctx context.Context, client *arize.Client, project, space string)
 	}
 }
 
-// deleteSpans removes a batch of spans by ID. The response always contains
-// Completed, DeletedSpanIds, and NotDeletedSpanIds. When Completed is false,
-// the server could not fully process all data — retry the original full
+// deleteSpans removes a batch of spans by ID. Spans older than 30 days come
+// back in QueuedForDeletionSpanIds; a daily background run deletes them, so
+// retrying them does not help. When Completed is false, retry the original
 // request (the delete is idempotent).
 func deleteSpans(ctx context.Context, client *arize.Client, project, space string, spanIDs []string) {
-	result, err := client.Spans.Delete(ctx, spans.DeleteRequest{
+	result, err := client.Spans.DeleteByIDs(ctx, spans.DeleteByIDsRequest{
 		Project: project,
 		Space:   space,
 		SpanIDs: spanIDs,
@@ -72,11 +72,14 @@ func deleteSpans(ctx context.Context, client *arize.Client, project, space strin
 		log.Fatalf("delete spans: %v", err)
 	}
 	fmt.Printf("deleted %d span(s): %v\n", len(result.DeletedSpanIds), result.DeletedSpanIds)
+	if result.QueuedForDeletionSpanIds != nil && len(*result.QueuedForDeletionSpanIds) > 0 {
+		fmt.Printf("queued %d older span(s) for deletion: %v\n", len(*result.QueuedForDeletionSpanIds), *result.QueuedForDeletionSpanIds)
+	}
 	if len(result.NotDeletedSpanIds) > 0 {
 		fmt.Printf("not deleted %d span(s): %v\n", len(result.NotDeletedSpanIds), result.NotDeletedSpanIds)
 	}
 	if !result.Completed {
-		fmt.Println("server could not fully process all data — retry the original full request")
+		fmt.Println("server could not process every ID — retry the original request")
 	}
 }
 

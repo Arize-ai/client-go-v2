@@ -206,8 +206,7 @@ type AddUserRequest struct {
 	Role SpaceRoleAssignment
 }
 
-// RemoveUserRequest removes a user from a space. Removes both the legacy
-// SpaceMembers row and any RBAC role bindings for the user on this space.
+// RemoveUserRequest describes the user and space for an access removal.
 type RemoveUserRequest struct {
 	// Space accepts either a space name or ID.
 	Space string

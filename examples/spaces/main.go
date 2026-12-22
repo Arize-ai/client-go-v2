@@ -138,7 +138,7 @@ func addSpaceUser(ctx context.Context, client *arize.Client, spaceID, userID str
 	if err != nil {
 		log.Fatalf("add user: %v", err)
 	}
-	fmt.Printf("added user %s to space %s (membership %s)\n", m.UserId, m.SpaceId, m.Id)
+	fmt.Printf("added user %s to space %s\n", m.UserId, m.SpaceId)
 
 	// The server returns the role as a discriminated union. ValueByDiscriminator
 	// reads the discriminator and returns the matching variant; type-switch to

@@ -14,6 +14,9 @@ var ErrBlankCreateField = errors.New("integrations: create field cannot be blank
 // configuration value where a nonblank value is required. Compare with errors.Is.
 var ErrBlankUpdateField = errors.New("integrations: update field cannot be blank")
 
+// ErrNilInputSchema is returned when a write supplies a nil input schema.
+var ErrNilInputSchema = errors.New("integrations: input_schema must be an object")
+
 // ErrInvalidBooleanSetting is returned when an LLM create specifies an
 // unsupported BooleanSetting value. Compare with errors.Is.
 var ErrInvalidBooleanSetting = errors.New("integrations: invalid boolean setting")
@@ -34,3 +37,6 @@ var ErrInvalidCustomAuth = errors.New("integrations: exactly one custom endpoint
 // ErrConflictingCustomCredentials is returned when a Custom integration
 // request supplies both a top-level API key and Auth. Compare with errors.Is.
 var ErrConflictingCustomCredentials = errors.New("integrations: supply either api_key or auth for CUSTOM")
+
+// ErrInvalidTestModel is returned when the trimmed model is empty or too long.
+var ErrInvalidTestModel = errors.New("integrations: model must contain 1–256 characters after trimming")

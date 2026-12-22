@@ -6,8 +6,10 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"reflect"
 	"strings"
 	"testing"
@@ -16,6 +18,19 @@ import (
 	"github.com/Arize-ai/client-go-v2/arize"
 	"github.com/Arize-ai/client-go-v2/arize/integrations"
 )
+
+func TestMain(m *testing.M) {
+	var logs strings.Builder
+	slog.SetDefault(slog.New(slog.NewTextHandler(io.MultiWriter(os.Stderr, &logs), nil)))
+	status := m.Run()
+	for _, marker := range []string{"[ALPHA] integrations.", "[BETA] integrations."} {
+		if strings.Contains(logs.String(), marker) {
+			_, _ = os.Stderr.WriteString("stable integration method emitted a pre-release warning\n")
+			status = 1
+		}
+	}
+	os.Exit(status)
+}
 
 // helperID encodes a fake base64 resource ID (e.g. "Integration:1:foo") so
 // that resolve.IsResourceID returns true and the SDK short-circuits any
@@ -117,6 +132,339 @@ type wireUpdate struct {
 	Name     *string        `json:"name,omitempty"`
 	Config   map[string]any `json:"config,omitempty"`
 	Scopings *[]any         `json:"scopings,omitempty"`
+}
+
+func TestEvaluatorIntegration(t *testing.T) {
+	id := helperID("RemoteEndpointIntegration", "evaluator")
+	spaceID := helperID("Space", "test")
+	endpoint := "https://evaluator.example.com/score"
+	schema := map[string]any{"type": "object"}
+	headers := map[string]string{"X-Token": "test"}
+	scopings := []integrations.IntegrationScoping{{OrganizationId: ptr("org"), SpaceId: &spaceID}}
+	cfg := integrations.EvaluatorIntegrationConfig{Endpoint: endpoint, InputSchema: schema, HasHeaders: ptr(true)}
+	var response integrations.Integration
+	if err := response.FromEvaluatorIntegration(integrations.EvaluatorIntegration{Id: id, Name: "judge", Type: "EVALUATOR", Config: cfg}); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name     string
+		method   string
+		wantBody string
+		invoke   func(context.Context, *integrations.Client) (*integrations.Integration, error)
+	}{
+		{"create minimal", http.MethodPost,
+			`{"type":"EVALUATOR","name":"judge","config":{"endpoint":"https://evaluator.example.com/score","input_schema":{"type":"object"}}}`,
+			func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+				return c.CreateEvaluator(ctx, integrations.CreateEvaluatorRequest{Name: "judge", Endpoint: endpoint, InputSchema: schema})
+			}},
+		{"create with optional fields", http.MethodPost,
+			`{"type":"EVALUATOR","name":"judge","description":"score responses","scopings":[{"organization_id":"org","space_id":"` + spaceID + `"}],"config":{"endpoint":"https://evaluator.example.com/score","input_schema":{"type":"object"},"headers":{"X-Token":"test"}}}`,
+			func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+				return c.CreateEvaluator(ctx, integrations.CreateEvaluatorRequest{Name: "judge", Endpoint: endpoint, InputSchema: schema, Description: "score responses", Headers: headers, Scopings: scopings})
+			}},
+		{"rename by name", http.MethodPatch, `{"type":"EVALUATOR","name":"new name"}`,
+			func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateEvaluator(ctx, integrations.UpdateEvaluatorRequest{Integration: "judge", Space: spaceID, Name: ptr("new name")})
+			}},
+		{"clear nullable fields", http.MethodPatch, `{"type":"EVALUATOR","description":null,"scopings":[],"config":{"headers":null}}`,
+			func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateEvaluator(ctx, integrations.UpdateEvaluatorRequest{Integration: id, Description: ptr(""), Headers: &map[string]string{}, Scopings: &[]integrations.IntegrationScoping{}})
+			}},
+		{"clear scopes from nil slice", http.MethodPatch, `{"type":"EVALUATOR","scopings":[]}`,
+			func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateEvaluator(ctx, integrations.UpdateEvaluatorRequest{Integration: id, Scopings: new([]integrations.IntegrationScoping)})
+			}},
+		{"replace config and scopes", http.MethodPatch,
+			`{"type":"EVALUATOR","description":"new","scopings":[{"organization_id":"org","space_id":"` + spaceID + `"}],"config":{"endpoint":"https://evaluator.example.com/score","input_schema":{"type":"object"},"headers":{"X-Token":"test"}}}`,
+			func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+				return c.UpdateEvaluator(ctx, integrations.UpdateEvaluatorRequest{Integration: id, Description: ptr("new"), Endpoint: &endpoint, InputSchema: &schema, Headers: &headers, Scopings: &scopings})
+			}},
+		{"get by name", http.MethodGet, "", func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+			return c.Get(ctx, integrations.GetRequest{Integration: "judge", Type: integrations.IntegrationTypeEvaluator, Space: spaceID})
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				if r.Method == http.MethodGet && r.URL.Path == "/v2/integrations" {
+					q := r.URL.Query()
+					if q.Get("type") != "EVALUATOR" || q.Get("name") != "judge" || q.Get("space_id") != spaceID {
+						t.Errorf("unexpected lookup query %v", q)
+					}
+					_ = json.NewEncoder(w).Encode(integrations.ListIntegrations{Integrations: []integrations.Integration{response}})
+					return
+				}
+				path := "/v2/integrations/" + id
+				if tt.method == http.MethodPost {
+					path = "/v2/integrations"
+				}
+				if r.Method != tt.method || r.URL.Path != path {
+					t.Errorf("request = %s %s, want %s %s", r.Method, r.URL.Path, tt.method, path)
+				}
+				if tt.wantBody != "" {
+					var want, got map[string]any
+					if err := json.Unmarshal([]byte(tt.wantBody), &want); err != nil {
+						t.Error(err)
+					}
+					if err := json.NewDecoder(r.Body).Decode(&got); err != nil || !reflect.DeepEqual(got, want) {
+						t.Errorf("body = %+v, err = %v, want %+v", got, err, want)
+					}
+				}
+				if tt.method == http.MethodPost {
+					w.WriteHeader(http.StatusCreated)
+				}
+				_ = json.NewEncoder(w).Encode(response)
+			})
+			got, err := tt.invoke(context.Background(), c.Integrations)
+			if err != nil || got == nil {
+				t.Fatalf("integration = %v, err = %v", got, err)
+			}
+			evaluator, err := got.AsEvaluatorIntegration()
+			if err != nil || evaluator.Id != id || !reflect.DeepEqual(evaluator.Config, cfg) {
+				t.Errorf("read evaluator = %+v, err = %v", evaluator, err)
+			}
+		})
+	}
+}
+
+func TestListEvaluatorIntegrations(t *testing.T) {
+	c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/v2/integrations" || r.URL.Query().Get("type") != "EVALUATOR" {
+			t.Errorf("unexpected list request %s %s", r.Method, r.URL)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"integrations":[{"type":"EVALUATOR","name":"judge","config":{"has_headers":false}}],"pagination":{"has_more":false}}`)
+	})
+	resp, err := c.Integrations.List(context.Background(), integrations.ListRequest{Type: integrations.IntegrationTypeEvaluator})
+	if err != nil || resp == nil || len(resp.Integrations) != 1 {
+		t.Fatalf("list = %+v, err = %v", resp, err)
+	}
+	evaluator, err := resp.Integrations[0].AsEvaluatorIntegration()
+	if err != nil || evaluator.Name != "judge" || evaluator.Config.HasHeaders == nil || *evaluator.Config.HasHeaders {
+		t.Errorf("listed evaluator = %+v, err = %v", evaluator, err)
+	}
+}
+
+func TestDeleteEvaluatorIntegrationByName(t *testing.T) {
+	id := helperID("RemoteEndpointIntegration", "evaluator")
+	spaceID := helperID("Space", "test")
+	tests := []struct {
+		name   string
+		status int
+	}{
+		{"success", http.StatusNoContent},
+		{"forbidden", http.StatusForbidden},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				if r.Method == http.MethodGet && r.URL.Path == "/v2/integrations" {
+					q := r.URL.Query()
+					if q.Get("type") != "EVALUATOR" || q.Get("name") != "judge" || q.Get("space_id") != spaceID {
+						t.Errorf("unexpected lookup query %v", q)
+					}
+					_, _ = io.WriteString(w, `{"integrations":[{"id":"`+id+`","name":"judge","type":"EVALUATOR"}],"pagination":{"has_more":false}}`)
+					return
+				}
+				if r.Method != http.MethodDelete || r.URL.Path != "/v2/integrations/"+id {
+					t.Errorf("unexpected delete request %s %s", r.Method, r.URL)
+				}
+				w.WriteHeader(tt.status)
+				if tt.status == http.StatusForbidden {
+					_, _ = io.WriteString(w, `{"status":403,"detail":"write permission required"}`)
+				}
+			})
+			err := c.Integrations.Delete(context.Background(), integrations.DeleteRequest{Integration: "judge", Type: integrations.IntegrationTypeEvaluator, Space: spaceID})
+			if tt.status == http.StatusForbidden {
+				var forbidden *arize.ForbiddenError
+				if !errors.As(err, &forbidden) || forbidden.Detail != "write permission required" {
+					t.Fatalf("delete error = %v, want ForbiddenError with server detail", err)
+				}
+			} else if err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestEndpointWritesRejectNilInputSchemaBeforeRequest(t *testing.T) {
+	nilSchema := new(map[string]any)
+	tests := []struct {
+		name   string
+		invoke func(context.Context, *integrations.Client) (*integrations.Integration, error)
+	}{
+		{"agent", func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+			return c.UpdateAgent(ctx, integrations.UpdateAgentRequest{Integration: "agent", InputSchema: nilSchema})
+		}},
+		{"evaluator update", func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+			return c.UpdateEvaluator(ctx, integrations.UpdateEvaluatorRequest{Integration: "judge", InputSchema: nilSchema})
+		}},
+		{"evaluator create", func(ctx context.Context, c *integrations.Client) (*integrations.Integration, error) {
+			return c.CreateEvaluator(ctx, integrations.CreateEvaluatorRequest{Name: "judge", Endpoint: "https://example.com/evaluate"})
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				t.Errorf("nil input schema contacted %s", r.URL)
+				w.WriteHeader(http.StatusBadRequest)
+			})
+			if _, err := tt.invoke(context.Background(), c.Integrations); !errors.Is(err, integrations.ErrNilInputSchema) {
+				t.Errorf("write error = %v, want ErrNilInputSchema", err)
+			}
+		})
+	}
+}
+
+func TestUpdateEvaluatorRequiresFields(t *testing.T) {
+	c := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		t.Errorf("empty patch contacted %s", r.URL)
+	})
+	_, err := c.Integrations.UpdateEvaluator(context.Background(), integrations.UpdateEvaluatorRequest{Integration: "judge"})
+	if !errors.Is(err, integrations.ErrNoUpdateFields) {
+		t.Errorf("empty patch error = %v", err)
+	}
+}
+
+func TestSavedLLMIntegration(t *testing.T) {
+	integrationID := helperID("LlmIntegration", "saved")
+	spaceID := helperID("Space", "inference")
+	tests := []struct {
+		name        string
+		integration string
+		space       string
+		status      int
+		response    string
+		want        *integrations.TriggerIntegrationTest
+	}{
+		{"success by ID", integrationID, spaceID, http.StatusOK, `{"success":true,"error_message":null}`, &integrations.TriggerIntegrationTest{Success: true}},
+		{"provider failure by name", "saved", "inference", http.StatusOK, `{"success":false,"error_message":"unknown model"}`, &integrations.TriggerIntegrationTest{ErrorMessage: ptr("unknown model")}},
+		{"forbidden in named space", integrationID, "inference", http.StatusForbidden, `{"title":"Forbidden","status":403}`, nil},
+		{"integration unavailable", integrationID, spaceID, http.StatusNotFound, `{"title":"Not Found","status":404}`, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				q := r.URL.Query()
+				switch {
+				case r.Method == http.MethodGet && r.URL.Path == "/v2/spaces" && tt.space == "inference":
+					if q.Get("name") != "inference" {
+						t.Errorf("space lookup query = %v", q)
+					}
+					_, _ = io.WriteString(w, `{"spaces":[{"id":"`+spaceID+`","name":"inference"}]}`)
+				case r.Method == http.MethodGet && r.URL.Path == "/v2/integrations" && tt.integration == "saved":
+					if q.Get("type") != "LLM" || q.Get("name") != "saved" || q.Get("space_id") != spaceID {
+						t.Errorf("integration lookup query = %v", q)
+					}
+					_ = json.NewEncoder(w).Encode(integrations.ListIntegrations{
+						Integrations: []integrations.Integration{llmUnion(t, integrationID, "saved")},
+					})
+				case r.Method == http.MethodPost && r.URL.Path == "/v2/integrations/"+integrationID+"/test":
+					var body struct {
+						SpaceID string `json:"space_id"`
+						Model   string `json:"model"`
+					}
+					dec := json.NewDecoder(r.Body)
+					dec.DisallowUnknownFields()
+					if err := dec.Decode(&body); err != nil || body.SpaceID != spaceID || body.Model != "my-model" {
+						t.Errorf("test request body = %+v, err = %v", body, err)
+					}
+					if tt.status != http.StatusOK {
+						w.Header().Set("Content-Type", "application/problem+json")
+					}
+					w.WriteHeader(tt.status)
+					_, _ = io.WriteString(w, tt.response)
+				default:
+					t.Errorf("unexpected request %s %s", r.Method, r.URL)
+					http.NotFound(w, r)
+				}
+			})
+			got, err := client.Integrations.Test(context.Background(), integrations.TestRequest{
+				Integration: tt.integration, Space: tt.space, Model: "my-model",
+			})
+			if tt.status != http.StatusOK {
+				var apiErr *arize.APIError
+				if !errors.As(err, &apiErr) || apiErr.StatusCode != tt.status || got != nil {
+					t.Fatalf("result = %+v, err = %v, want API error %d", got, err, tt.status)
+				}
+				return
+			}
+			if err != nil || !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("result = %+v, err = %v, want %+v", got, err, tt.want)
+			}
+		})
+	}
+}
+
+func TestSavedLLMIntegrationModel(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		model string
+		want  string
+	}{
+		{name: "empty"},
+		{name: "whitespace only", model: " \t\n"},
+		{name: "padded", model: "  my-model\t", want: "my-model"},
+		{name: "leading byte-order mark", model: "\uFEFF" + strings.Repeat("m", 256), want: strings.Repeat("m", 256)},
+		{name: "maximum length", model: strings.Repeat("m", 256), want: strings.Repeat("m", 256)},
+		{name: "over maximum length", model: strings.Repeat("m", 257)},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			integration := helperID("LlmIntegration", "saved")
+			space := helperID("Space", "inference")
+			if tt.want == "" {
+				integration, space = "saved", "inference"
+			}
+			client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+				if tt.want == "" || r.Method != http.MethodPost {
+					t.Errorf("unexpected request %s %s", r.Method, r.URL)
+					http.NotFound(w, r)
+					return
+				}
+				var body map[string]string
+				if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body["model"] != tt.want {
+					t.Errorf("test request body = %v, err = %v", body, err)
+				}
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = io.WriteString(w, `{"success":true,"error_message":null}`)
+			})
+			got, err := client.Integrations.Test(context.Background(), integrations.TestRequest{
+				Integration: integration, Space: space, Model: tt.model,
+			})
+			if tt.want == "" {
+				if !errors.Is(err, integrations.ErrInvalidTestModel) {
+					t.Fatalf("result = %+v, err = %v, want model validation error", got, err)
+				}
+				return
+			}
+			if err != nil || got == nil || !got.Success {
+				t.Fatalf("result = %+v, err = %v, want successful provider response", got, err)
+			}
+		})
+	}
+}
+
+func TestSavedLLMIntegrationNameNotFound(t *testing.T) {
+	client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/v2/integrations" || r.URL.Query().Get("name") != "missing" {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL)
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"integrations":[],"pagination":{"has_more":false}}`)
+	})
+	got, err := client.Integrations.Test(context.Background(), integrations.TestRequest{
+		Integration: "missing", Space: helperID("Space", "inference"), Model: "my-model",
+	})
+	var notFound *arize.ResourceNotFoundError
+	if got != nil || !errors.As(err, &notFound) {
+		t.Fatalf("result = %+v, err = %v, want ResourceNotFoundError", got, err)
+	}
 }
 
 func TestLLMMutationsRequireProviderSpecificMethods(t *testing.T) {
@@ -1147,6 +1495,25 @@ func TestUpdateLLMProviderMismatch(t *testing.T) {
 	}
 }
 
+func TestListIntegrationsTerminalCursor(t *testing.T) {
+	client := newTestServer(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/v2/integrations" {
+			t.Errorf("unexpected request %s %s", r.Method, r.URL)
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"integrations":[],"pagination":{"has_more":false,"next_cursor":null}}`)
+	})
+	page, err := client.Integrations.List(context.Background(), integrations.ListRequest{})
+	if err != nil || page == nil {
+		t.Fatalf("page = %+v, err = %v", page, err)
+	}
+	if want := (arize.PaginationMetadata{}); page.Pagination != want {
+		t.Errorf("pagination = %+v, want %+v", page.Pagination, want)
+	}
+}
+
 func TestIntegrations(t *testing.T) {
 	// Handler constructors decode the request body, run the caller-supplied
 	// assert closure inside the handler (where the request is in scope, per
@@ -2161,6 +2528,25 @@ func TestIntegrations(t *testing.T) {
 			check: func(t *testing.T, _ any, err error) {
 				if err != nil {
 					t.Fatalf("unexpected error: %v", err)
+				}
+			},
+		},
+		{
+			name: "UpdateAgent_ClearScopesFromNilSlice",
+			handler: agentUpdateHandler("int-a", "my-agent", func(_ wireUpdate, body map[string]any) {
+				if !reflect.DeepEqual(body["scopings"], []any{}) {
+					t.Errorf("scopings = %#v, want []", body["scopings"])
+				}
+			}),
+			invoke: func(ctx context.Context, c *arize.Client) (any, error) {
+				return c.Integrations.UpdateAgent(ctx, integrations.UpdateAgentRequest{
+					Integration: helperID("Integration", "int-a"),
+					Scopings:    new([]integrations.IntegrationScoping),
+				})
+			},
+			check: func(t *testing.T, _ any, err error) {
+				if err != nil {
+					t.Fatal(err)
 				}
 			},
 		},

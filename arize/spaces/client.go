@@ -256,8 +256,7 @@ func (c *Client) AddUser(
 	return resp.JSON200, nil
 }
 
-// RemoveUser removes a user from a space. Removes both the legacy
-// SpaceMembers row and any RBAC role bindings for the user on this space.
+// RemoveUser removes a user's direct role assignments in a space.
 func (c *Client) RemoveUser(
 	ctx context.Context,
 	req RemoveUserRequest,

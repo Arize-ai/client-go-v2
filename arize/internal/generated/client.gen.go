@@ -317,6 +317,7 @@ func (e AnthropicConfigProvider) Valid() bool {
 // Defines values for ApiKeyStatus.
 const (
 	ApiKeyStatusACTIVE  ApiKeyStatus = "ACTIVE"
+	ApiKeyStatusEXPIRED ApiKeyStatus = "EXPIRED"
 	ApiKeyStatusREVOKED ApiKeyStatus = "REVOKED"
 )
 
@@ -324,6 +325,8 @@ const (
 func (e ApiKeyStatus) Valid() bool {
 	switch e {
 	case ApiKeyStatusACTIVE:
+		return true
+	case ApiKeyStatusEXPIRED:
 		return true
 	case ApiKeyStatusREVOKED:
 		return true
@@ -1661,6 +1664,36 @@ const (
 func (e DeepSeekConfigProvider) Valid() bool {
 	switch e {
 	case DeepSeekConfigProviderDEEPSEEK:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteSpansByIdsRequestDeleteBy.
+const (
+	DeleteSpansByIdsRequestDeleteBySPANIDS DeleteSpansByIdsRequestDeleteBy = "SPAN_IDS"
+)
+
+// Valid indicates whether the value is a known member of the DeleteSpansByIdsRequestDeleteBy enum.
+func (e DeleteSpansByIdsRequestDeleteBy) Valid() bool {
+	switch e {
+	case DeleteSpansByIdsRequestDeleteBySPANIDS:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DeleteSpansByTimeRangeRequestDeleteBy.
+const (
+	DeleteSpansByTimeRangeRequestDeleteByTIMERANGE DeleteSpansByTimeRangeRequestDeleteBy = "TIME_RANGE"
+)
+
+// Valid indicates whether the value is a known member of the DeleteSpansByTimeRangeRequestDeleteBy enum.
+func (e DeleteSpansByTimeRangeRequestDeleteBy) Valid() bool {
+	switch e {
+	case DeleteSpansByTimeRangeRequestDeleteByTIMERANGE:
 		return true
 	default:
 		return false
@@ -5560,8 +5593,10 @@ type ApiKey struct {
 }
 
 // ApiKeyStatus Current status of the API key.
-// - ACTIVE - The key is valid for use.
-// - REVOKED - The key has been revoked and is no longer valid.
+//   - ACTIVE - The key is valid for use.
+//   - EXPIRED - The key's `expires_at` has passed and it is no longer valid. It was not revoked.
+//   - REVOKED - The key has been revoked and is no longer valid. A revoked key reports `REVOKED`
+//     even if its `expires_at` has also passed.
 type ApiKeyStatus string
 
 // ApiKeyType Type of the API key.
@@ -6810,6 +6845,9 @@ type CreateCustomOauth2ClientCredentialsAuth struct {
 
 	// ClientSecret OAuth client secret (write-only, never returned).
 	ClientSecret string `json:"client_secret"`
+
+	// Headers Optional encrypted headers sent when requesting an OAuth token, such as `Ocp-Apim-Subscription-Key`. Names must be unique ignoring case. `Accept`, `Authorization`, `Content-Type`, and reserved HTTP transport headers cannot be configured. The JSON-serialized map may be at most 8,175 bytes. An empty object or an omitted field clears saved token headers when replacing the OAuth auth block.
+	Headers *map[string]string `json:"headers,omitempty"`
 
 	// Scopes Space-separated scopes to request at the token endpoint. Defaults to not set.
 	Scopes *string `json:"scopes,omitempty"`
@@ -8455,7 +8493,9 @@ type CreatedServiceApiKey struct {
 
 	// Status Current status of the API key.
 	// - ACTIVE - The key is valid for use.
-	// - REVOKED - The key has been revoked and is no longer valid.
+	// - EXPIRED - The key's `expires_at` has passed and it is no longer valid. It was not revoked.
+	// - REVOKED - The key has been revoked and is no longer valid. A revoked key reports `REVOKED`
+	//   even if its `expires_at` has also passed.
 	Status ApiKeyStatus `json:"status"`
 }
 
@@ -8514,7 +8554,9 @@ type CreatedUserApiKey struct {
 
 	// Status Current status of the API key.
 	// - ACTIVE - The key is valid for use.
-	// - REVOKED - The key has been revoked and is no longer valid.
+	// - EXPIRED - The key's `expires_at` has passed and it is no longer valid. It was not revoked.
+	// - REVOKED - The key has been revoked and is no longer valid. A revoked key reports `REVOKED`
+	//   even if its `expires_at` has also passed.
 	Status ApiKeyStatus `json:"status"`
 }
 
@@ -8776,6 +8818,9 @@ type CustomOauth2ClientCredentialsAuth struct {
 
 	// HasClientSecret Whether a client secret is configured (the secret itself is never returned).
 	HasClientSecret bool `json:"has_client_secret"`
+
+	// HasTokenHeaders Whether custom headers are configured for OAuth token requests.
+	HasTokenHeaders bool `json:"has_token_headers"`
 
 	// Scopes Space-separated scopes requested at the token endpoint. Null when not set.
 	Scopes *string `json:"scopes"`
@@ -9591,6 +9636,44 @@ type DeleteExperimentRunsResponse struct {
 	NotDeletedRunIds []string `json:"not_deleted_run_ids"`
 }
 
+// DeleteSpansByIdsRequest defines model for DeleteSpansByIdsRequest.
+type DeleteSpansByIdsRequest struct {
+	// DeleteBy Must be `"SPAN_IDS"`.
+	DeleteBy DeleteSpansByIdsRequestDeleteBy `json:"delete_by"`
+
+	// ProjectId The project ID containing the spans to delete
+	ProjectId string `json:"project_id"`
+
+	// SpanIds List of span IDs to delete (maximum 5000)
+	SpanIds []string `json:"span_ids"`
+}
+
+// DeleteSpansByIdsRequestDeleteBy Must be `"SPAN_IDS"`.
+type DeleteSpansByIdsRequestDeleteBy string
+
+// DeleteSpansByTimeRangeRequest defines model for DeleteSpansByTimeRangeRequest.
+type DeleteSpansByTimeRangeRequest struct {
+	// DeleteBy Must be `"TIME_RANGE"`.
+	DeleteBy DeleteSpansByTimeRangeRequestDeleteBy `json:"delete_by"`
+
+	// EndTime The day after the last day to delete (exclusive):
+	// `2026-01-03T00:00:00Z` deletes through the end of January 2. Must be
+	// midnight UTC, after `start_time`, and at least 7 days ago. Delete more
+	// recent spans by span ID.
+	EndTime time.Time `json:"end_time"`
+
+	// ProjectId The project ID containing the spans to delete
+	ProjectId string `json:"project_id"`
+
+	// StartTime First day to delete (inclusive), e.g. `2026-01-01T00:00:00Z`. Must be
+	// midnight UTC: only whole UTC days can be deleted for now. Deleting from
+	// a specific time is coming soon.
+	StartTime time.Time `json:"start_time"`
+}
+
+// DeleteSpansByTimeRangeRequestDeleteBy Must be `"TIME_RANGE"`.
+type DeleteSpansByTimeRangeRequestDeleteBy string
+
 // DeleteSpansProblem defines model for DeleteSpansProblem.
 type DeleteSpansProblem struct {
 	// DeletedSpanIds Span IDs confirmed deleted before the failure occurred. Safe to include
@@ -9617,51 +9700,35 @@ type DeleteSpansProblem struct {
 	Type *string `json:"type,omitempty"`
 }
 
-// DeleteSpansRequest defines model for DeleteSpansRequest.
+// DeleteSpansRequest Deletes spans in the project, selected by `delete_by`:
+// - `SPAN_IDS`: by span ID.
+// - `TIME_RANGE`: every span Arize received within whole UTC days.
 type DeleteSpansRequest struct {
-	// EndTime Scope the delete to spans starting before this timestamp (exclusive).
-	// ISO 8601 format (e.g., `2024-01-02T00:00:00Z`). Each bound is independent:
-	// omitting `start_time` defaults to two years ago; omitting `end_time`
-	// defaults to now. You may provide either or both.
-	EndTime *time.Time `json:"end_time,omitempty"`
-
-	// ProjectId The project ID containing the spans to delete
-	ProjectId string `json:"project_id"`
-
-	// SpanIds List of span IDs to delete (maximum 5000)
-	SpanIds []string `json:"span_ids"`
-
-	// StartTime Scope the delete to spans starting at or after this timestamp (inclusive).
-	// ISO 8601 format (e.g., `2024-01-01T00:00:00Z`). Each bound is independent:
-	// omitting `start_time` defaults to two years ago; omitting `end_time`
-	// defaults to now. You may provide either or both.
-	StartTime *time.Time `json:"start_time,omitempty"`
+	union json.RawMessage
 }
 
-// DeleteSpansResponse Result of a DELETE /v2/spans request.
+// DeleteSpansResponse Result of a DELETE /v2/spans request. Which fields are set depends on `delete_by`.
 //
-// `deleted_span_ids` lists every span ID confirmed deleted. `not_deleted_span_ids`
-// lists every requested span ID without a confirmed deletion.
+// **`SPAN_IDS`**: when `completed` is `true`, each requested ID appears in exactly one list:
+//   - `deleted_span_ids`: deleted.
+//   - `queued_for_deletion_span_ids`: older spans that a daily background run will
+//     delete.
+//   - `not_deleted_span_ids`: not found (never ingested or already deleted).
 //
-// `completed` indicates whether the server fully processed all data for the
-// request — **not** whether all spans were found and deleted. A span may appear
-// in `not_deleted_span_ids` even when `completed` is `true` if it was not found
-// in the system (never ingested or already deleted).
+// When `completed` is `false`, the server could not process every ID, and some
+// spans may already be deleted. Retry the same request, or split the IDs across
+// smaller requests.
 //
-// When `completed` is `true`, every requested ID appears in exactly one of
-// `deleted_span_ids` or `not_deleted_span_ids`. No retry is needed.
-//
-// When `completed` is `false`, the server could not fully process all data.
-// Some spans may already have been deleted. The delete is idempotent. If you
-// know when the spans started, retry with narrower time ranges. You can also
-// try fewer IDs per request. To finish the original delete, cover all original
-// IDs and the original time range across the smaller requests.
+// **`TIME_RANGE`**: deletes whole UTC days. The response has `completed: true`
+// and the deleted range in `deleted_intervals`.
 type DeleteSpansResponse struct {
-	// Completed `true` when the server fully processed all data for the request — both
-	// lists are complete and no retry is needed. `false` when processing could
-	// not fully complete and you need to retry. Note: `completed` reflects
-	// whether all data was processed, not whether all requested spans existed.
+	// Completed Whether the server processed every requested span ID. `true` does not
+	// mean every span was found.
 	Completed bool `json:"completed"`
+
+	// DeletedIntervals The range deleted by a `TIME_RANGE` request, as one entry from
+	// `start_time` to `end_time`. Omitted for `SPAN_IDS` requests.
+	DeletedIntervals *[]DeletedSpanInterval `json:"deleted_intervals,omitempty"`
 
 	// DeletedSpanIds Span IDs confirmed deleted in this request.
 	DeletedSpanIds []string `json:"deleted_span_ids"`
@@ -9670,6 +9737,20 @@ type DeleteSpansResponse struct {
 	// `true`, these IDs were not found. If `completed` is `false`, some of
 	// these spans may already have been deleted.
 	NotDeletedSpanIds []string `json:"not_deleted_span_ids"`
+
+	// QueuedForDeletionSpanIds Span IDs already queued for deletion. A daily background run deletes
+	// them. Retrying does not speed this up. Always present, possibly empty, for
+	// `SPAN_IDS` requests; omitted for `TIME_RANGE` requests.
+	QueuedForDeletionSpanIds *[]string `json:"queued_for_deletion_span_ids,omitempty"`
+}
+
+// DeletedSpanInterval A range of whole UTC days whose spans were deleted.
+type DeletedSpanInterval struct {
+	// EndTime Start of the day after the last deleted day, 00:00:00 UTC (exclusive).
+	EndTime time.Time `json:"end_time"`
+
+	// StartTime Start of the first deleted day, 00:00:00 UTC (inclusive).
+	StartTime time.Time `json:"start_time"`
 }
 
 // Dimension defines model for Dimension.
@@ -10824,6 +10905,9 @@ type IntegrationNotificationConfigInput struct {
 // IntegrationNotificationConfigInputType Identifies this notification channel as a connected alert integration.
 type IntegrationNotificationConfigInputType string
 
+// IntegrationPagination Cursor-based pagination for integrations.
+type IntegrationPagination = PaginationMetadata
+
 // IntegrationScoping Visibility scoping for the integration.
 type IntegrationScoping struct {
 	// OrganizationId Organization identifier (base64). Null means account-wide.
@@ -10842,15 +10926,15 @@ type IntegrationScopingRequest struct {
 	SpaceId *string `json:"space_id,omitempty"`
 }
 
-// IntegrationType The integration category. Selects the shape of `config`. Additive — new
-// types (alerting, webhook, ...) are added non-breakingly.
+// IntegrationType The integration category determines the shape of `config`.
+// Additional types require an explicit list filter so clients can continue
+// to read the default list.
 //
 //   - `LLM`       — a model-provider integration (e.g. OpenAI).
 //   - `AGENT`     — connects your own agent, exposed at an HTTP endpoint.
 //   - `EVALUATOR` — connects a remote evaluator endpoint. Only returned when
-//     `?type=EVALUATOR` is passed explicitly; excluded from the
-//     default (`LLM` + `AGENT`) list to keep the cursor contract
-//     stable. Requires the remote evaluators feature to be enabled.
+//     `type=EVALUATOR` is passed explicitly. Requires the remote
+//     evaluators feature to be enabled.
 type IntegrationType string
 
 // InviteMode Controls how the user is invited to the account.
@@ -11361,9 +11445,8 @@ type ListIntegrationsResponse struct {
 	// Integrations A polymorphic, type-tagged list of integrations.
 	Integrations []Integration `json:"integrations"`
 
-	// Pagination Cursor-based pagination metadata. Use `next_cursor` in the subsequent
-	// request's `cursor` query parameter.
-	Pagination PaginationMetadata `json:"pagination"`
+	// Pagination Cursor-based pagination for integrations.
+	Pagination IntegrationPagination `json:"pagination"`
 }
 
 // ListMonitorsResponse defines model for ListMonitorsResponse.
@@ -12940,7 +13023,9 @@ type RefreshApiKeyResponse struct {
 
 	// Status Current status of the API key.
 	// - ACTIVE - The key is valid for use.
-	// - REVOKED - The key has been revoked and is no longer valid.
+	// - EXPIRED - The key's `expires_at` has passed and it is no longer valid. It was not revoked.
+	// - REVOKED - The key has been revoked and is no longer valid. A revoked key reports `REVOKED`
+	//   even if its `expires_at` has also passed.
 	Status ApiKeyStatus `json:"status"`
 }
 
@@ -13370,7 +13455,9 @@ type ServiceApiKey struct {
 
 	// Status Current status of the API key.
 	// - ACTIVE - The key is valid for use.
-	// - REVOKED - The key has been revoked and is no longer valid.
+	// - EXPIRED - The key's `expires_at` has passed and it is no longer valid. It was not revoked.
+	// - REVOKED - The key has been revoked and is no longer valid. A revoked key reports `REVOKED`
+	//   even if its `expires_at` has also passed.
 	Status ApiKeyStatus `json:"status"`
 }
 
@@ -13483,7 +13570,7 @@ type Space struct {
 	GradientStartColor *string `json:"gradient_start_color,omitempty"`
 
 	// Id Unique identifier for the space
-	Id string `json:"id"`
+	Id Id `json:"id"`
 
 	// IsPrivate Whether the space is private. Private spaces are only visible to their
 	// members and account/org/space admins.
@@ -13495,8 +13582,8 @@ type Space struct {
 	// Name Name of the space
 	Name string `json:"name"`
 
-	// OrganizationId The unique identifier of the organization that contains the space. Older server versions may omit this field.
-	OrganizationId *Id `json:"organization_id,omitempty"`
+	// OrganizationId The unique identifier of the organization that contains the space.
+	OrganizationId Id `json:"organization_id"`
 }
 
 // SpaceMembership A space membership record.
@@ -14712,8 +14799,9 @@ type UpdateAgentConfig struct {
 	RequestPresets *[]UpdateAgentRequestPresetInput `json:"request_presets,omitempty"`
 }
 
-// UpdateAgentIntegrationRequest Partial update body for `type=AGENT`. `type` is immutable; if present
-// it must equal `AGENT` (422 otherwise).
+// UpdateAgentIntegrationRequest Partial update body for `type=AGENT`. The required `type` is immutable.
+// A request with this type returns `404` for an `EVALUATOR` integration
+// and `422` for an `LLM` integration.
 type UpdateAgentIntegrationRequest struct {
 	// Config Partial agent config for PATCH. All collection fields are
 	// replace-on-provide.
@@ -15134,8 +15222,9 @@ type UpdateEvaluatorIntegrationConfigInput struct {
 	InputSchema *map[string]interface{} `json:"input_schema,omitempty"`
 }
 
-// UpdateEvaluatorIntegrationRequest Partial update body for `type=EVALUATOR`. `type` is immutable; if present
-// it must equal `EVALUATOR` (422 otherwise).
+// UpdateEvaluatorIntegrationRequest Partial update body for `type=EVALUATOR`. The required `type` is immutable.
+// A request with this type returns `404` for an `AGENT` integration
+// and `422` for an `LLM` integration.
 type UpdateEvaluatorIntegrationRequest struct {
 	// Config Partial evaluator config for PATCH. Omitted fields are left unchanged.
 	Config *UpdateEvaluatorIntegrationConfigInput `json:"config,omitempty"`
@@ -15705,7 +15794,7 @@ type UpdateSpaceRequest struct {
 	DefaultAgentRuntime   *DefaultAgentRuntime   `json:"default_agent_runtime,omitempty"`
 	DefaultLlmIntegration *DefaultLLMIntegration `json:"default_llm_integration,omitempty"`
 
-	// Description Updated description of the space. Set to `null` to clear it. An empty string is rejected.
+	// Description Updated description of the space. Set to `null` to clear it.
 	Description *string `json:"description,omitempty"`
 
 	// GradientEndColor The ending color of the space's visual gradient.
@@ -15934,7 +16023,9 @@ type UserApiKey struct {
 
 	// Status Current status of the API key.
 	// - ACTIVE - The key is valid for use.
-	// - REVOKED - The key has been revoked and is no longer valid.
+	// - EXPIRED - The key's `expires_at` has passed and it is no longer valid. It was not revoked.
+	// - REVOKED - The key has been revoked and is no longer valid. A revoked key reports `REVOKED`
+	//   even if its `expires_at` has also passed.
 	Status ApiKeyStatus `json:"status"`
 }
 
@@ -16414,8 +16505,10 @@ type AnnotationQueueRecordIdPathParam = Id
 type ApiKeyIdPathParam = Id
 
 // ApiKeyStatusQueryParam Current status of the API key.
-// - ACTIVE - The key is valid for use.
-// - REVOKED - The key has been revoked and is no longer valid.
+//   - ACTIVE - The key is valid for use.
+//   - EXPIRED - The key's `expires_at` has passed and it is no longer valid. It was not revoked.
+//   - REVOKED - The key has been revoked and is no longer valid. A revoked key reports `REVOKED`
+//     even if its `expires_at` has also passed.
 type ApiKeyStatusQueryParam = ApiKeyStatus
 
 // ApiKeyTypeQueryParam Type of the API key.
@@ -16491,15 +16584,15 @@ type IntegrationIdPathParam = Id
 // IntegrationProviderQueryParam The LLM vendor for an `LLM` integration. Selects the per-provider `config` member. Supported providers are `ANTHROPIC`, `AWS_BEDROCK`, `AZURE_OPEN_AI`, `CLOUDFLARE`, `CUSTOM`, `DEEP_SEEK`, `FIREWORKS`, `GEMINI`, `LITELLM`, `NVIDIA_NIM`, `OPEN_AI`, `PERPLEXITY`, `TOGETHER_AI`, `TYPE_SAFE_AI`, and `VERTEX_AI`. `CLOUDFLARE`, `PERPLEXITY`, and `TYPE_SAFE_AI` integrations are used only by Decision Judge evaluators and require the corresponding provider to be enabled.
 type IntegrationProviderQueryParam = LlmIntegrationProvider
 
-// IntegrationTypeQueryParam The integration category. Selects the shape of `config`. Additive — new
-// types (alerting, webhook, ...) are added non-breakingly.
+// IntegrationTypeQueryParam The integration category determines the shape of `config`.
+// Additional types require an explicit list filter so clients can continue
+// to read the default list.
 //
 //   - `LLM`       — a model-provider integration (e.g. OpenAI).
 //   - `AGENT`     — connects your own agent, exposed at an HTTP endpoint.
 //   - `EVALUATOR` — connects a remote evaluator endpoint. Only returned when
-//     `?type=EVALUATOR` is passed explicitly; excluded from the
-//     default (`LLM` + `AGENT`) list to keep the cursor contract
-//     stable. Requires the remote evaluators feature to be enabled.
+//     `type=EVALUATOR` is passed explicitly. Requires the remote
+//     evaluators feature to be enabled.
 type IntegrationTypeQueryParam = IntegrationType
 
 // LabelNamePathParam defines model for LabelNamePathParam.
@@ -16713,6 +16806,9 @@ type BadRequest = Problem
 // Conflict RFC 9457 Problem Details
 type Conflict = Problem
 
+// CreateIntegrationUnprocessableEntity RFC 9457 Problem Details
+type CreateIntegrationUnprocessableEntity = Problem
+
 // CreateWebhookSubscriptionResponse A subscription delivers one event from one prompt, evaluator, task or
 // space to one webhook. A webhook that should receive several events from the same
 // resource has one subscription per event.
@@ -16768,6 +16864,9 @@ type RateLimitExceeded = Problem
 // ServiceUnavailable RFC 9457 Problem Details
 type ServiceUnavailable = Problem
 
+// TestIntegrationUnprocessableEntity RFC 9457 Problem Details
+type TestIntegrationUnprocessableEntity = Problem
+
 // Unauthorized RFC 9457 Problem Details
 type Unauthorized = Problem
 
@@ -16778,6 +16877,9 @@ type UnprocessableEntity = Problem
 // Includes the version the examples were written to and the list of
 // affected example IDs.
 type UpdateDatasetExamplesResponse = DatasetVersionWithExampleIds
+
+// UpdateIntegrationUnprocessableEntity RFC 9457 Problem Details
+type UpdateIntegrationUnprocessableEntity = Problem
 
 // AddAnnotationQueueRecordsRequestBody defines model for AddAnnotationQueueRecordsRequestBody.
 type AddAnnotationQueueRecordsRequestBody = AddAnnotationQueueRecordsRequest
@@ -16929,7 +17031,9 @@ type DeleteEvaluatorVersionsRequestBody = DeleteEvaluatorVersionsRequest
 // DeleteExperimentRunsRequestBody defines model for DeleteExperimentRunsRequestBody.
 type DeleteExperimentRunsRequestBody = DeleteExperimentRunsRequest
 
-// DeleteSpansRequestBody defines model for DeleteSpansRequestBody.
+// DeleteSpansRequestBody Deletes spans in the project, selected by `delete_by`:
+// - `SPAN_IDS`: by span ID.
+// - `TIME_RANGE`: every span Arize received within whole UTC days.
 type DeleteSpansRequestBody = DeleteSpansRequest
 
 // InsertDatasetExamplesRequestBody Examples to append (insert) to a dataset version, with auto-generated IDs.
@@ -17203,6 +17307,7 @@ type ListApiKeysParams struct {
 
 	// Status Filter by API key status.
 	// - ACTIVE - Only return keys that are valid for use.
+	// - EXPIRED - Only return keys whose `expires_at` has passed and that were not revoked.
 	// - REVOKED - Only return keys that have been revoked.
 	//
 	// When not specified, defaults to `ACTIVE`.
@@ -17453,7 +17558,7 @@ type ListIntegrationsParams struct {
 	// Type Filter the list to a single integration type. When omitted, `LLM` and `AGENT` integrations are returned; `EVALUATOR` integrations must be requested explicitly with `type=EVALUATOR`. Each item carries its `type` for client-side discrimination.
 	Type *IntegrationTypeQueryParam `form:"type,omitempty" json:"type,omitempty"`
 
-	// Provider Return only `LLM` integrations of this provider. Implies `type=LLM`; any other `type` returns `400`. When omitted, integrations of every provider except `AZURE_OPEN_AI`, `TYPE_SAFE_AI`, `PERPLEXITY`, and `CLOUDFLARE` are returned. Those providers require an explicit filter.
+	// Provider Return only `LLM` integrations of this provider. This implies `type=LLM`. Any other type returns `400`. Without a provider filter, the default LLM providers are `OPEN_AI`, `ANTHROPIC`, `GEMINI`, `AWS_BEDROCK`, `CUSTOM`, `VERTEX_AI`, `NVIDIA_NIM`, `LITELLM`, `FIREWORKS`, `TOGETHER_AI`, and `DEEP_SEEK`. Other supported providers require an explicit filter.
 	Provider *IntegrationProviderQueryParam `form:"provider,omitempty" json:"provider,omitempty"`
 
 	// SpaceId Filter search results to a particular space ID
@@ -25161,6 +25266,95 @@ func (t DecisionJudgeQuestionInput) MarshalJSON() ([]byte, error) {
 }
 
 func (t *DecisionJudgeQuestionInput) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsDeleteSpansByIdsRequest returns the union data inside the DeleteSpansRequest as a DeleteSpansByIdsRequest
+func (t DeleteSpansRequest) AsDeleteSpansByIdsRequest() (DeleteSpansByIdsRequest, error) {
+	var body DeleteSpansByIdsRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDeleteSpansByIdsRequest overwrites any union data inside the DeleteSpansRequest as the provided DeleteSpansByIdsRequest
+func (t *DeleteSpansRequest) FromDeleteSpansByIdsRequest(v DeleteSpansByIdsRequest) error {
+	v.DeleteBy = "SPAN_IDS"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDeleteSpansByIdsRequest performs a merge with any union data inside the DeleteSpansRequest, using the provided DeleteSpansByIdsRequest
+func (t *DeleteSpansRequest) MergeDeleteSpansByIdsRequest(v DeleteSpansByIdsRequest) error {
+	v.DeleteBy = "SPAN_IDS"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsDeleteSpansByTimeRangeRequest returns the union data inside the DeleteSpansRequest as a DeleteSpansByTimeRangeRequest
+func (t DeleteSpansRequest) AsDeleteSpansByTimeRangeRequest() (DeleteSpansByTimeRangeRequest, error) {
+	var body DeleteSpansByTimeRangeRequest
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromDeleteSpansByTimeRangeRequest overwrites any union data inside the DeleteSpansRequest as the provided DeleteSpansByTimeRangeRequest
+func (t *DeleteSpansRequest) FromDeleteSpansByTimeRangeRequest(v DeleteSpansByTimeRangeRequest) error {
+	v.DeleteBy = "TIME_RANGE"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeDeleteSpansByTimeRangeRequest performs a merge with any union data inside the DeleteSpansRequest, using the provided DeleteSpansByTimeRangeRequest
+func (t *DeleteSpansRequest) MergeDeleteSpansByTimeRangeRequest(v DeleteSpansByTimeRangeRequest) error {
+	v.DeleteBy = "TIME_RANGE"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t DeleteSpansRequest) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"delete_by"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t DeleteSpansRequest) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "SPAN_IDS":
+		return t.AsDeleteSpansByIdsRequest()
+	case "TIME_RANGE":
+		return t.AsDeleteSpansByTimeRangeRequest()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t DeleteSpansRequest) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *DeleteSpansRequest) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -47408,7 +47602,7 @@ type CreateIntegrationResp struct {
 	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON409 *Conflict
-	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON422 *CreateIntegrationUnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
 
@@ -47514,7 +47708,7 @@ type UpdateIntegrationResp struct {
 	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON409 *Conflict
-	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON422 *UpdateIntegrationUnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
 
@@ -47550,7 +47744,7 @@ type TestIntegrationResp struct {
 	ApplicationproblemJSON401 *Unauthorized
 	ApplicationproblemJSON403 *Forbidden
 	ApplicationproblemJSON404 *NotFound
-	ApplicationproblemJSON422 *UnprocessableEntity
+	ApplicationproblemJSON422 *TestIntegrationUnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
 }
 
@@ -49060,7 +49254,7 @@ type CreateRoleBindingResp struct {
 	JSON201                   *RoleBinding
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
-	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON403 *ForbiddenOrPlanUpgradeRequired
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON409 *Conflict
 	ApplicationproblemJSON422 *UnprocessableEntity
@@ -49164,7 +49358,7 @@ type UpdateRoleBindingResp struct {
 	JSON200                   *RoleBinding
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
-	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON403 *ForbiddenOrPlanUpgradeRequired
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON409 *Conflict
 	ApplicationproblemJSON422 *UnprocessableEntity
@@ -49235,7 +49429,7 @@ type CreateRoleResp struct {
 	JSON201                   *Role
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
-	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON403 *ForbiddenOrPlanUpgradeRequired
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON409 *Conflict
 	ApplicationproblemJSON422 *UnprocessableEntity
@@ -49342,7 +49536,7 @@ type UpdateRoleResp struct {
 	JSON200                   *Role
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
-	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON403 *ForbiddenOrPlanUpgradeRequired
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON409 *Conflict
 	ApplicationproblemJSON422 *UnprocessableEntity
@@ -49914,7 +50108,7 @@ type AddSpaceUserResp struct {
 	JSON200                   *AddSpaceUserResponse
 	ApplicationproblemJSON400 *BadRequest
 	ApplicationproblemJSON401 *Unauthorized
-	ApplicationproblemJSON403 *Forbidden
+	ApplicationproblemJSON403 *ForbiddenOrPlanUpgradeRequired
 	ApplicationproblemJSON404 *NotFound
 	ApplicationproblemJSON422 *UnprocessableEntity
 	ApplicationproblemJSON429 *RateLimitExceeded
@@ -59107,7 +59301,7 @@ func ParseCreateIntegrationResp(rsp *http.Response) (*CreateIntegrationResp, err
 		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntity
+		var dest CreateIntegrationUnprocessableEntity
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -59297,7 +59491,7 @@ func ParseUpdateIntegrationResp(rsp *http.Response) (*UpdateIntegrationResp, err
 		response.ApplicationproblemJSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntity
+		var dest UpdateIntegrationUnprocessableEntity
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -59365,7 +59559,7 @@ func ParseTestIntegrationResp(rsp *http.Response) (*TestIntegrationResp, error) 
 		response.ApplicationproblemJSON404 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest UnprocessableEntity
+		var dest TestIntegrationUnprocessableEntity
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -62023,7 +62217,7 @@ func ParseCreateRoleBindingResp(rsp *http.Response) (*CreateRoleBindingResp, err
 		response.ApplicationproblemJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
+		var dest ForbiddenOrPlanUpgradeRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -62199,7 +62393,7 @@ func ParseUpdateRoleBindingResp(rsp *http.Response) (*UpdateRoleBindingResp, err
 		response.ApplicationproblemJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
+		var dest ForbiddenOrPlanUpgradeRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -62328,7 +62522,7 @@ func ParseCreateRoleResp(rsp *http.Response) (*CreateRoleResp, error) {
 		response.ApplicationproblemJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
+		var dest ForbiddenOrPlanUpgradeRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -62525,7 +62719,7 @@ func ParseUpdateRoleResp(rsp *http.Response) (*UpdateRoleResp, error) {
 		response.ApplicationproblemJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
+		var dest ForbiddenOrPlanUpgradeRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -63585,7 +63779,7 @@ func ParseAddSpaceUserResp(rsp *http.Response) (*AddSpaceUserResp, error) {
 		response.ApplicationproblemJSON401 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Forbidden
+		var dest ForbiddenOrPlanUpgradeRequired
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

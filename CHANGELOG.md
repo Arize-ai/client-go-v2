@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.28.0](https://github.com/Arize-ai/arize/compare/arize-go-sdk-v2/v0.27.0...arize-go-sdk-v2/v0.28.0) (2026-12-22)
+
+
+### 🎁 New Features
+
+* **api:** promote Projects REST operations to stable ([#100188](https://github.com/Arize-ai/arize/issues/100188)) ([f2234de](https://github.com/Arize-ai/arize/commit/f2234dea64b4ae4aeb700345eb9917f74b377682))
+* **auth:** report EXPIRED status for expired API keys ([#98851](https://github.com/Arize-ai/arize/issues/98851)) ([0b90179](https://github.com/Arize-ai/arize/commit/0b901790b3083505127d982a2c73caa0ba6a8a8c))
+* **sdk:** split span deletes into delete-by-IDs and delete-by-time-range calls ([#99131](https://github.com/Arize-ai/arize/issues/99131)) 
+* **sdk:** promote unified Integrations client methods to Stable ([#99411](https://github.com/Arize-ai/arize/issues/99411)) ([40ff2f7](https://github.com/Arize-ai/arize/commit/40ff2f73433331bfe6d346ee72f9b32f9c0bbe95))
+* **sdk:** split span deletes into delete-by-IDs and delete-by-time-range calls ([#99131](https://github.com/Arize-ai/arize/issues/99131)) ([f49fa9d](https://github.com/Arize-ai/arize/commit/f49fa9d45483ce398b9f6142317d058c9103a0d1))
+
+
+### 🐛 Bug Fixes
+
+* **spaces:** [2/5] align add-user errors and PATCH contracts ([#99782](https://github.com/Arize-ai/arize/issues/99782)) ([e7394b8](https://github.com/Arize-ai/arize/commit/e7394b8e14e70d2ad0ad5c9244400c160aafb2a1))
+
 ## [0.27.0](https://github.com/Arize-ai/arize/compare/arize-go-sdk-v2/v0.26.0...arize-go-sdk-v2/v0.27.0) (2026-12-11)
 
 

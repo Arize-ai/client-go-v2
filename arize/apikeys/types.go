@@ -172,6 +172,7 @@ const (
 	APIKeyTypeUser    APIKeyType = generated.ApiKeyTypeUSER
 
 	APIKeyStatusActive  APIKeyStatus = generated.ApiKeyStatusACTIVE
+	APIKeyStatusExpired APIKeyStatus = generated.ApiKeyStatusEXPIRED
 	APIKeyStatusRevoked APIKeyStatus = generated.ApiKeyStatusREVOKED
 
 	SpaceRoleAdmin    SpaceRole = generated.UserSpaceRoleADMIN

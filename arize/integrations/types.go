@@ -6,21 +6,27 @@ import "github.com/Arize-ai/client-go-v2/arize/internal/generated"
 // shapes so callers can construct and assert on them without importing
 // internal/generated.
 type (
-	// Integration is a single integration returned by the API: a polymorphic,
-	// type-tagged union over the LLM and agent variants. Read the active
-	// variant with Discriminator() and ValueByDiscriminator, or unwrap
-	// directly with AsLlmIntegration / AsAgentIntegration after checking the
-	// discriminator.
+	// Integration is the type-tagged union of LLM, agent, and evaluator integrations.
+	// Read the active variant with Discriminator and ValueByDiscriminator.
 	Integration = generated.Integration
 
 	// ListIntegrations is the cursor-paginated list response shape. Each entry
 	// in Integrations is a polymorphic Integration union.
 	ListIntegrations = generated.ListIntegrationsResponse
 
+	// TriggerIntegrationTest reports whether the provider accepted the model request.
+	TriggerIntegrationTest = generated.TriggerIntegrationTestResponse
+
 	// AgentIntegration is the type=AGENT variant of an Integration: a
 	// customer-hosted HTTPS endpoint plus a JSON Schema describing the request
 	// payload. Obtain it via Integration.AsAgentIntegration.
 	AgentIntegration = generated.AgentIntegration
+
+	// EvaluatorIntegration is a customer-hosted endpoint used for remote evaluation.
+	EvaluatorIntegration = generated.EvaluatorIntegration
+
+	// EvaluatorIntegrationConfig contains the endpoint, input schema, and header-presence flag.
+	EvaluatorIntegrationConfig = generated.EvaluatorIntegrationConfig
 
 	// LLMIntegration is the type=LLM variant of an Integration: a
 	// model-provider integration (e.g. OpenAI, Anthropic). Obtain it via
@@ -133,7 +139,7 @@ type (
 	// space) applied to an integration. Account-wide when the list is empty.
 	IntegrationScoping = generated.IntegrationScoping
 
-	// IntegrationType is the integration category (LLM or AGENT). It selects
+	// IntegrationType is the integration category (LLM, AGENT, or EVALUATOR). It selects
 	// the shape of the integration's config.
 	IntegrationType = generated.IntegrationType
 
@@ -152,6 +158,8 @@ const (
 	IntegrationTypeLLM IntegrationType = generated.IntegrationTypeLLM
 	// IntegrationTypeAgent identifies a customer-hosted agent integration.
 	IntegrationTypeAgent IntegrationType = generated.IntegrationTypeAGENT
+	// IntegrationTypeEvaluator identifies a customer-hosted remote evaluator.
+	IntegrationTypeEvaluator IntegrationType = generated.IntegrationTypeEVALUATOR
 
 	// LLMProviderOpenAI is the OPEN_AI provider discriminator on a read config.
 	LLMProviderOpenAI LLMProvider = generated.LlmIntegrationProviderOPENAI
@@ -206,10 +214,9 @@ type AgentRequestPresetInput struct {
 
 // ListRequest is the request shape for Client.List.
 type ListRequest struct {
-	// Type, when non-empty, filters the list to a single integration category
-	// (IntegrationTypeLLM or IntegrationTypeAgent). When empty, integrations
-	// of every type are returned; each item carries its `type` for
-	// client-side discrimination.
+	// Type optionally filters the list by integration category. When empty,
+	// the API lists LLM and agent integrations. Use IntegrationTypeEvaluator
+	// to retrieve evaluator integrations.
 	Type IntegrationType
 	// Provider, when non-empty, returns only LLM integrations of that provider
 	// and implies IntegrationTypeLLM (any other Type returns 400).
@@ -246,6 +253,16 @@ type GetRequest struct {
 	Space string
 }
 
+// TestRequest identifies the saved LLM integration, space, and model to test.
+type TestRequest struct {
+	// Integration is the saved LLM integration's name or ID. Required.
+	Integration string
+	// Space is the name or ID of the space in which to run the model. Required.
+	Space string
+	// Model is the provider model name to test. Required.
+	Model string
+}
+
 // DeleteRequest is the request shape for Client.Delete.
 type DeleteRequest struct {
 	// Integration is the integration's name or ID. Required.
@@ -258,8 +275,24 @@ type DeleteRequest struct {
 	Space string
 }
 
-// CreateAgentRequest is the request shape for Client.CreateAgent. Integration
-// names are unique within the account per type.
+// CreateEvaluatorRequest configures a remote evaluator integration.
+type CreateEvaluatorRequest struct {
+	// Name is required and shared with agent integration names in the account.
+	Name string
+	// Endpoint is the public HTTPS URL that receives evaluation requests. Required.
+	Endpoint string
+	// InputSchema is the Draft-07 object schema for the request body. Required.
+	InputSchema map[string]any
+	// Description is optional. An empty string omits the description.
+	Description string
+	// Headers optionally supplies write-only endpoint headers. Nil omits them.
+	Headers map[string]string
+	// Scopings optionally restricts visibility. Omitted or empty scopes allow account-wide access.
+	Scopings []IntegrationScoping
+}
+
+// CreateAgentRequest is the request shape for Client.CreateAgent. Agent and
+// evaluator integration names share a namespace within the account.
 type CreateAgentRequest struct {
 	// Name is the integration name. Required.
 	Name string
@@ -715,6 +748,26 @@ type CreateAWSBedrockProxyWithHeadersAuth struct {
 	Headers map[string]string
 }
 
+// UpdateEvaluatorRequest applies the non-nil fields to a remote evaluator integration.
+type UpdateEvaluatorRequest struct {
+	// Integration is the target evaluator integration's name or ID. Required.
+	Integration string
+	// Space optionally narrows a name lookup by space name or ID.
+	Space string
+	// Name replaces the integration name when set.
+	Name *string
+	// Description replaces the description when set. Pass a pointer to "" to clear it.
+	Description *string
+	// Endpoint replaces the public HTTPS endpoint when set.
+	Endpoint *string
+	// InputSchema replaces the entire Draft-07 object schema when set. The supplied map must be non-nil.
+	InputSchema *map[string]any
+	// Headers replaces all headers when set. Pass a pointer to an empty map to clear them.
+	Headers *map[string]string
+	// Scopings replaces all scopes when set. Pass a pointer to an empty slice for account-wide access.
+	Scopings *[]IntegrationScoping
+}
+
 // UpdateAgentRequest is the request shape for Client.UpdateAgent. Only the
 // non-nil patch fields are sent; omitted (nil) fields are left unchanged on
 // the server. Collection fields are replace-on-provide.
@@ -736,7 +789,7 @@ type UpdateAgentRequest struct {
 	Description *string
 	// Endpoint, when non-nil, updates the replay endpoint URL.
 	Endpoint *string
-	// InputSchema, when non-nil, replaces the request-payload JSON Schema.
+	// InputSchema, when set, replaces the request-payload JSON Schema. The supplied map must be non-nil.
 	InputSchema *map[string]any
 	// Headers, when non-nil, replaces the header map. Pass a pointer to an
 	// empty map to clear all headers.

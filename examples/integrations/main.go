@@ -3,6 +3,9 @@
 // (model-provider) and agent (customer-hosted endpoint) integrations.
 //
 // Run with: ARIZE_API_KEY=<key> go run ./examples/integrations
+//
+// To test a saved LLM integration, supply its name or ID, a space, and a model:
+// ARIZE_API_KEY=<key> go run ./examples/integrations "My OpenAI integration" "My space" gpt-4o-mini
 package main
 
 import (
@@ -10,17 +13,31 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"os"
 
 	"github.com/Arize-ai/client-go-v2/arize"
 	"github.com/Arize-ai/client-go-v2/arize/integrations"
 )
 
 func main() {
+	args := os.Args[1:]
+	if len(args) != 0 && len(args) != 3 {
+		log.Fatal("usage: integrations [integration space model]")
+	}
+
 	client, err := arize.NewClient(arize.Config{})
 	if err != nil {
 		log.Fatalf("create client: %v", err)
 	}
 	ctx := context.Background()
+	if len(args) == 3 {
+		testSavedIntegration(ctx, client, integrations.TestRequest{
+			Integration: args[0],
+			Space:       args[1],
+			Model:       args[2],
+		})
+		return
+	}
 
 	// Edit these to match your account before running create/get/update/delete.
 	const (
@@ -50,8 +67,22 @@ func main() {
 	deleteIntegration(ctx, client, agentID)
 }
 
+func testSavedIntegration(ctx context.Context, client *arize.Client, request integrations.TestRequest) {
+	result, err := client.Integrations.Test(ctx, request)
+	if err != nil {
+		log.Fatalf("test saved integration: %v", err)
+	}
+	if !result.Success {
+		if result.ErrorMessage != nil {
+			log.Fatalf("provider test failed: %s", *result.ErrorMessage)
+		}
+		log.Fatal("provider test failed")
+	}
+	fmt.Println("Provider accepted the test")
+}
+
 // listIntegrations lists integrations two ways: filtered to a single type,
-// and untyped — one merged list of every type, where each item is a
+// and untyped — one merged list of LLM and agent integrations, where each item is a
 // type-tagged union discriminated by its `type` field.
 func listIntegrations(ctx context.Context, client *arize.Client) {
 	llms, err := client.Integrations.List(ctx, integrations.ListRequest{

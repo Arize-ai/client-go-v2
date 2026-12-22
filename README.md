@@ -44,7 +44,8 @@
     - [Delete a Project](#delete-a-project)
   - [Operations on Spans](#operations-on-spans)
     - [List Spans](#list-spans)
-    - [Delete Spans](#delete-spans)
+    - [Delete Spans by ID](#delete-spans-by-id)
+    - [Delete Spans by Time Range](#delete-spans-by-time-range)
     - [Annotate Spans](#annotate-spans)
   - [Operations on Traces](#operations-on-traces)
     - [List Traces](#list-traces)
@@ -104,9 +105,11 @@
   - [Operations on Integrations](#operations-on-integrations)
     - [List Integrations](#list-integrations)
     - [Get an Integration](#get-an-integration)
+    - [Test a Saved LLM Integration](#test-a-saved-llm-integration)
     - [Create an LLM Integration](#create-an-llm-integration)
     - [Create a Decision Judge Integration](#create-a-decision-judge-integration)
     - [Create an Agent Integration](#create-an-agent-integration)
+    - [Manage a Remote Evaluator Integration](#manage-a-remote-evaluator-integration)
     - [Update an Integration](#update-an-integration)
     - [Delete an Integration](#delete-an-integration)
   - [Operations on Organizations](#operations-on-organizations)
@@ -191,7 +194,7 @@ We log over 1 trillion inferences and spans, 10 million evaluation runs, and 2 m
 
 # Status
 
-> **Pre-release (`v0.x.y`).** The public API surface is unstable and may change without notice until the first `v1.0.0` release. Each call site logs a one-time pre-release warning.
+> **Pre-release (`v0.x.y`).** The public API surface is unstable and may change without notice until the first `v1.0.0` release. Calls to alpha and beta endpoints log a one-time pre-release warning.
 
 The Go SDK v2 currently exposes the following surface area:
 
@@ -207,6 +210,7 @@ The Go SDK v2 currently exposes the following surface area:
   - **Prompts** — list, get, create, update, delete, and manage versions and labels.
   - **Evaluators** — list, get, create, update, delete, and manage versions.
   - **Annotation Configs** — list, get, create, delete.
+  - **Integrations** — list, get, create, update, delete, and test saved LLM integrations.
   - **Organizations** — list, get, create, update, delete, and manage memberships.
   - **Roles** & **Role Bindings** — manage RBAC roles and their bindings.
   - **API Keys** — list, create, create service keys, refresh, revoke.
@@ -564,15 +568,39 @@ resp, err := client.Spans.List(ctx, spans.ListRequest{
 })
 ```
 
-### Delete Spans
+### Delete Spans by ID
 
-A partial success returns a non-nil `*SpanDeletePartial` (HTTP 200); a full delete returns nil (HTTP 204).
+`DeleteByIDs` permanently deletes up to 5000 spans from the last two years by ID.
+Spans from the last 30 days are deleted during the call. Older spans are
+queued, and a daily background run deletes them; retrying queued IDs does not
+speed this up. When `Completed` is true, each requested ID is in exactly one of
+`DeletedSpanIds`, `QueuedForDeletionSpanIds` or `NotDeletedSpanIds`. If
+`Completed` is false, retry, or send fewer IDs per request.
 
 ```go
-partial, err := client.Spans.Delete(ctx, spans.DeleteRequest{
+resp, err := client.Spans.DeleteByIDs(ctx, spans.DeleteByIDsRequest{
     Project: "<project-id-or-name>",
     Space:   "<space-id-or-name>",
     SpanIDs: []string{"span-1", "span-2"},
+})
+```
+
+### Delete Spans by Time Range
+
+`DeleteByTimeRange` permanently deletes every span in whole UTC days. Set
+`Start` and `End` to exactly 00:00 UTC. `Start` is inclusive and `End` is
+exclusive, so the example below deletes January 1 through January 7. Days are
+counted by when Arize received each span, not when it started, and spans
+received after the delete are kept. The range cannot include the last 7 days, and you need
+permission to delete the project. The response lists the deleted range in
+`DeletedIntervals`. This cannot be undone.
+
+```go
+resp, err := client.Spans.DeleteByTimeRange(ctx, spans.DeleteByTimeRangeRequest{
+    Project: "<project-id-or-name>",
+    Space:   "<space-id-or-name>",
+    Start:   time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
+    End:     time.Date(2026, 1, 8, 0, 0, 0, 0, time.UTC),
 })
 ```
 
@@ -1326,14 +1354,11 @@ err := client.AnnotationConfigs.Delete(ctx, annotationconfigs.DeleteRequest{Anno
 ## Operations on Integrations
 
 Use `client.Integrations` for the polymorphic `/v2/integrations` surface covering
-both LLM (model-provider) and agent (customer-hosted endpoint) integrations.
-Integration names are unique per account and type, so `Type` is required when
-resolving a name; an ID always works on its own.
+LLM providers, agents, and remote evaluator endpoints.
+For `Get` and `Delete`, supply `Type` when resolving a name. Agent and evaluator
+integration names share a namespace within the account.
 
-> **Beta:** integrations are a pre-release feature. Every method emits a
-> one-time pre-release warning and the API may change in a backward-incompatible way.
-
-If you use the alpha `CreateLLM` or `UpdateLLM` methods, switch to the
+If you use an older SDK with `CreateLLM` or `UpdateLLM`, switch to the
 provider-specific methods and request types before upgrading. For OpenAI,
 use `CreateOpenAI` with `CreateOpenAIRequest` and `UpdateOpenAI` with
 `UpdateOpenAIRequest`.
@@ -1342,9 +1367,9 @@ A full runnable example lives in [`examples/integrations`](./examples/integratio
 
 ### List Integrations
 
-`Type` is an optional filter. Omit it to list every type in one call; each item
-is a type-tagged union — read the active variant with `Discriminator()` and
-unwrap with `AsLlmIntegration` / `AsAgentIntegration`.
+With no `Type` filter the API returns LLM and agent integrations. Set
+`Type: integrations.IntegrationTypeEvaluator` to list remote evaluators.
+Each item carries its type discriminator.
 
 ```go
 resp, err := client.Integrations.List(ctx, integrations.ListRequest{Type: integrations.IntegrationTypeLLM, Limit: 25})
@@ -1371,6 +1396,25 @@ By ID, or by name plus `Type`.
 it, err := client.Integrations.Get(ctx, integrations.GetRequest{
     Integration: "my-openai", Type: integrations.IntegrationTypeLLM,
 })
+```
+
+### Test a Saved LLM Integration
+
+Use the saved credentials and configuration to send a model request in a space.
+Both `Integration` and `Space` accept a name or ID. A completed test returns
+the provider's outcome in `Success` and `ErrorMessage`. An API request error,
+such as missing permission to run models in the space, returns a Go error.
+
+```go
+result, err := client.Integrations.Test(ctx, integrations.TestRequest{
+    Integration: "my-openai", Space: "my-space", Model: "gpt-4o",
+})
+if err != nil {
+    return err
+}
+if !result.Success && result.ErrorMessage != nil {
+    fmt.Println(*result.ErrorMessage)
+}
 ```
 
 ### Create an LLM Integration
@@ -1498,6 +1542,33 @@ it, err := client.Integrations.CreateAgent(ctx, integrations.CreateAgentRequest{
     },
 })
 ```
+
+### Manage a Remote Evaluator Integration
+
+Requires an Enterprise account. Register a public HTTPS endpoint and the Draft-07
+object schema for evaluation requests. Header values are write-only. Read `Config.HasHeaders` to check whether
+the integration has headers.
+
+```go
+it, err := client.Integrations.CreateEvaluator(ctx, integrations.CreateEvaluatorRequest{
+    Name: "response-quality", Endpoint: "https://eval.example.com/score",
+    InputSchema: map[string]any{"type": "object"},
+})
+if err != nil {
+    return err
+}
+evaluator, err := it.AsEvaluatorIntegration()
+if err != nil {
+    return err
+}
+_, err = client.Integrations.UpdateEvaluator(ctx, integrations.UpdateEvaluatorRequest{
+    Integration: evaluator.Id, Headers: &map[string]string{},
+})
+```
+
+A nil update field preserves its saved value. A pointer to an empty header map
+clears all headers, a pointer to an empty description clears the description,
+and a pointer to an empty scoping slice restores account-wide visibility.
 
 ### Update an Integration
 
